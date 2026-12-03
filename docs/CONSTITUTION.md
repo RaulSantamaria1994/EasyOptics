@@ -1,6 +1,6 @@
 # Constitución de EasyOptics
 
-- **Versión:** 1.1.1
+- **Versión:** 1.1.2
 - **Fecha:** 2026-12-03
 
 Estos son los principios no negociables de EasyOptics. Obligan a todas las personas y a todos los agentes de IA que trabajan en el proyecto, y también al asistente que resulta de él. Si una tarea choca con un artículo, la tarea se detiene y se pregunta al humano. Un artículo solo cambia mediante una enmienda (ver [Gobernanza](#gobernanza)).
@@ -160,7 +160,7 @@ Este análisis no constituye asesoramiento jurídico.
 - **Rol en el tratamiento:** responsable. El responsable es el autor del proyecto, titular del repositorio (usuario de GitHub `RaulSantamaria1994`).
 - **Interesados:** los profesionales que usan la herramienta.
 - **Categorías especiales de datos:** no. Se prohíbe introducir datos de pacientes (ver [docs/INTENDED-PURPOSE.md](INTENDED-PURPOSE.md), CMP-005).
-- **Estado de la DPIA:** pendiente. Se decide en F0-07.
+- **Estado de la DPIA:** no es obligatoria con la finalidad y los hechos actuales. La justificación y los disparadores de revisión están en [compliance/DPIA.md](compliance/DPIA.md).
 
 ## Gobernanza
 
@@ -179,3 +179,4 @@ Este análisis no constituye asesoramiento jurídico.
 | 1.0.1 | 2026-12-03 | PATCH: enlace a `AGENTS.md` en el artículo XII (#9). |
 | 1.1.0 | 2026-12-03 | MINOR: rama de integración `staging` en los artículos VIII y IX (#11). |
 | 1.1.1 | 2026-12-03 | PATCH: la verificación del artículo VII usa exclusiones locales en lugar de `.gitignore` (#14). |
+| 1.1.2 | 2026-12-03 | PATCH: estado de la DPIA y enlace a su análisis (#17). |
