@@ -26,7 +26,7 @@ El stack exige que el LLM y los embeddings vayan detrás de interfaces intercamb
 
 Se elige un **puerto propio `LLMClient`** con un contrato mínimo: generación con mensajes, definición de herramientas, llamadas a herramientas, límites de tokens y uso devuelto (tokens y coste). Hay un adaptador por proveedor en `infrastructure`. `bootstrap.py` lo elige según la configuración. Un adaptador puede apoyarse internamente en una librería de terceros sin que eso salga de la capa de infraestructura.
 
-La elección del proveedor y su modelo queda fuera de este ADR. Se decide con la evaluación y con el análisis de compliance (F0-07 y F0-09).
+La elección del proveedor y su modelo queda fuera de este ADR. Se decide con la evaluación y con el análisis de compliance ([DPIA.md](../compliance/DPIA.md) y [LICENSING.md](../compliance/LICENSING.md), sección 2.3).
 
 ### Consecuencias
 

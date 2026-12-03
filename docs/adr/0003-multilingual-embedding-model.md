@@ -8,12 +8,12 @@ decision-makers: RaulSantamaria1994
 
 ## Contexto y problema
 
-Los usuarios preguntan en español, pero las fuentes pueden estar en otro idioma, por ejemplo en inglés. El idioma de cada fuente se registra en el manifiesto (F0-09). La recuperación tiene que encontrar fragmentos relevantes aunque la pregunta y el documento estén en idiomas distintos. Hay que decidir qué modelo de embeddings usar.
+Los usuarios preguntan en español, pero las fuentes pueden estar en otro idioma, por ejemplo en inglés. El idioma de cada fuente se registra en el manifiesto ([DATA-SOURCES.md](../compliance/DATA-SOURCES.md)). La recuperación tiene que encontrar fragmentos relevantes aunque la pregunta y el documento estén en idiomas distintos. Hay que decidir qué modelo de embeddings usar.
 
 ## Factores de decisión
 
 - Recuperación entre idiomas, al menos español e inglés.
-- Licencia de los pesos o términos del proveedor compatibles con el proyecto (ver `docs/compliance/LICENSING.md`, F0-09).
+- Licencia de los pesos o términos del proveedor compatibles con el proyecto (ver [LICENSING.md](../compliance/LICENSING.md)).
 - Ejecución local o por API, según su coste y lo que implique para la protección de datos (ver [DPIA.md](../compliance/DPIA.md)).
 - Dimensión del vector compatible con los índices de pgvector.
 - Longitud de contexto suficiente para los fragmentos del [ADR 0002](0002-section-based-chunking.md).

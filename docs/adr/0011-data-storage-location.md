@@ -8,7 +8,7 @@ decision-makers: RaulSantamaria1994
 
 ## Contexto y problema
 
-El artículo VII de la [constitución](../CONSTITUTION.md) prohíbe subir el corpus a git, y las licencias de las fuentes pueden prohibir redistribuirlo (F0-09). Aun así, hay que reproducir la ingesta y saber qué versión de cada fuente se usó. Hay que decidir qué va al repositorio y dónde viven los datos completos.
+El artículo VII de la [constitución](../CONSTITUTION.md) prohíbe subir el corpus a git, y las licencias de las fuentes pueden prohibir redistribuirlo ([COPYRIGHT.md](../compliance/COPYRIGHT.md)). Aun así, hay que reproducir la ingesta y saber qué versión de cada fuente se usó. Hay que decidir qué va al repositorio y dónde viven los datos completos.
 
 ## Factores de decisión
 
