@@ -35,7 +35,7 @@ Además de su criterio propio, ninguna fase se cierra hasta que:
 
 - **Objetivo:** dejar escritos los requisitos, las reglas del proyecto, la arquitectura, el análisis de cumplimiento normativo, la seguridad y el plan de evaluación antes de escribir código.
 - **Entregables:**
-  - `.gitignore` y `.env.example` (F0-01).
+  - `.env.example` (F0-01). El `.gitignore` de F0-01 se retiró del repositorio en #14; las exclusiones son locales (ver `CONTRIBUTING.md`).
   - `ROADMAP.md` y `README.md` ampliado (F0-02).
   - `docs/INTENDED-PURPOSE.md` (F0-03).
   - `docs/CONSTITUTION.md` (F0-04).

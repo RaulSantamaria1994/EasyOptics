@@ -1,6 +1,6 @@
 # Constitución de EasyOptics
 
-- **Versión:** 1.1.0
+- **Versión:** 1.1.1
 - **Fecha:** 2026-12-03
 
 Estos son los principios no negociables de EasyOptics. Obligan a todas las personas y a todos los agentes de IA que trabajan en el proyecto, y también al asistente que resulta de él. Si una tarea choca con un artículo, la tarea se detiene y se pregunta al humano. Un artículo solo cambia mediante una enmienda (ver [Gobernanza](#gobernanza)).
@@ -75,7 +75,9 @@ Cada artículo tiene tres partes: el principio, su justificación y cómo se ver
 **Justificación.** Cada fuente tiene su licencia y, en su caso, su reserva de minería de textos y datos. Para respetarlas hay que saber de dónde viene cada documento y con qué condiciones se puede usar.
 
 **Verificación.**
-- `.gitignore` excluye `data/` salvo el manifiesto (desde F0-01).
+- Exclusiones locales de git (`.git/info/exclude`) documentadas en [CONTRIBUTING.md](../CONTRIBUTING.md): `data/` salvo el manifiesto y los secretos.
+- Revisión humana de la lista de archivos de cada PR.
+- Desde F2, gitleaks.
 - Desde F3, la ingesta rechaza todo documento sin entrada en el manifiesto, con su test.
 
 ## Artículo VIII. Humano en el bucle
@@ -176,3 +178,4 @@ Este análisis no constituye asesoramiento jurídico.
 | 1.0.0 | 2026-12-03 | Versión inicial (#7). |
 | 1.0.1 | 2026-12-03 | PATCH: enlace a `AGENTS.md` en el artículo XII (#9). |
 | 1.1.0 | 2026-12-03 | MINOR: rama de integración `staging` en los artículos VIII y IX (#11). |
+| 1.1.1 | 2026-12-03 | PATCH: la verificación del artículo VII usa exclusiones locales en lugar de `.gitignore` (#14). |
