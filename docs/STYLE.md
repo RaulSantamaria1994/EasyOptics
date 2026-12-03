@@ -7,7 +7,7 @@ Estos son los principios ya fijados. Los parámetros concretos (longitud de lín
 - **Python 3.12.**
 - **PEP 8**, aplicado y formateado con Ruff.
 - **Tipado completo**, comprobado con mypy.
-- **Arquitectura en capas** según `docs/ARCHITECTURE.md` (F0-06) y el artículo X de la [constitución](CONSTITUTION.md).
+- **Arquitectura en capas** según [ARCHITECTURE.md](ARCHITECTURE.md) y el artículo X de la [constitución](CONSTITUTION.md).
 - **YAGNI:** no se escribe código que todavía no hace falta.
 - **Datos validados con Pydantic v2** en los límites del sistema (API, ingesta, salidas del LLM).
 - **SQL solo parametrizado**, nunca construido con cadenas ni generado libremente por el LLM (artículo IV).
