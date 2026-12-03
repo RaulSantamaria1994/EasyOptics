@@ -27,7 +27,7 @@ Cada documento se enlaza cuando se crea. Los que aún no existen se indican con 
 - [Constitución del proyecto](docs/CONSTITUTION.md)
 - Guía para agentes y para contribuir: [AGENTS.md](AGENTS.md) y [CONTRIBUTING.md](CONTRIBUTING.md)
 - Comandos, estilo y configuración de GitHub: [docs/COMMANDS.md](docs/COMMANDS.md), [docs/STYLE.md](docs/STYLE.md) y [docs/GITHUB-SETTINGS.md](docs/GITHUB-SETTINGS.md)
-- Arquitectura, decisiones (ADR) y modelo de datos: `docs/ARCHITECTURE.md`, `docs/adr/` y `docs/DATA-MODEL.md` (F0-06)
+- [Arquitectura](docs/ARCHITECTURE.md), [decisiones (ADR)](docs/adr/) y [modelo de datos](docs/DATA-MODEL.md)
 - Cumplimiento normativo (AI Act, protección de datos, MDR, derechos de autor, licencias y fuentes): `docs/compliance/` (F0-07 a F0-09)
 - Ficha del sistema: `docs/SYSTEM-CARD.md` (F0-07)
 - Seguridad: `docs/security/THREAT-MODEL.md` y `SECURITY.md` (F0-10)
