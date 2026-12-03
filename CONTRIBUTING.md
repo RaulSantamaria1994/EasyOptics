@@ -26,6 +26,36 @@ staging ──┬──────────────┬──────
 
 Cada tarea tiene una issue, una rama y un PR, también los cambios no planificados. Las fases son secuenciales (ver [ROADMAP.md](ROADMAP.md)).
 
+## Exclusiones locales de git
+
+El repositorio no incluye `.gitignore`. Cada copia local configura sus exclusiones en `.git/info/exclude`, que git no versiona. Después de clonar, añade al final de ese archivo:
+
+```gitignore
+# Secretos
+.env
+.env.*
+!.env.example
+
+# Datos: solo el manifiesto entra en git
+data/*
+!data/sources.manifest.yaml
+
+# Entornos virtuales
+.venv/
+venv/
+
+# Cachés de Python y herramientas
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+```
+
+Comprueba que funciona: `git check-ignore -v .env data/prueba` debe mostrar las dos rutas, y `git check-ignore data/sources.manifest.yaml .env.example` no debe mostrar nada.
+
+Como estas reglas no viajan con el repositorio, antes de cada commit revisa `git status` y añade los archivos por nombre. Nunca uses `git add -A` ni `git add .`.
+
 ## Ramas
 
 Formato: `<número de issue>-<tipo>-<descripción-corta>`, en inglés y en kebab-case.
