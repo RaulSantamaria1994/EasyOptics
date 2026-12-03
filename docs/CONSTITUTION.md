@@ -1,6 +1,6 @@
 # Constitución de EasyOptics
 
-- **Versión:** 1.0.1
+- **Versión:** 1.1.0
 - **Fecha:** 2026-12-03
 
 Estos son los principios no negociables de EasyOptics. Obligan a todas las personas y a todos los agentes de IA que trabajan en el proyecto, y también al asistente que resulta de él. Si una tarea choca con un artículo, la tarea se detiene y se pregunta al humano. Un artículo solo cambia mediante una enmienda (ver [Gobernanza](#gobernanza)).
@@ -80,23 +80,28 @@ Cada artículo tiene tres partes: el principio, su justificación y cómo se ver
 
 ## Artículo VIII. Humano en el bucle
 
-**Principio.** Un agente de IA no fusiona, no hace push a `main`, no toca secretos y no desactiva checks. Antes de trabajar, publica su plan en la issue y espera el visto bueno del humano.
+**Principio.** Un agente de IA no fusiona, no hace push a `main` ni a `staging`, no toca secretos y no desactiva checks. Antes de trabajar, publica su plan en la issue y espera el visto bueno del humano. La fusión de `staging` en `main` solo ocurre cuando el humano la pide, y la hace el humano.
 
-**Justificación.** El proyecto se construye con agentes de IA. La supervisión humana es la garantía de que lo que entra en `main` es correcto y está autorizado.
+**Justificación.** El proyecto se construye con agentes de IA. La supervisión humana es la garantía de que lo que entra en `staging`, y después en `main`, es correcto y está autorizado.
 
 **Verificación.**
-- Protección de `main` en GitHub: PR obligatorio y sin push directo, también para administradores.
-- Revisión humana del plan en la issue y del PR.
+- Protección de `main` y de `staging` en GitHub: PR obligatorio y sin push directo, también para administradores.
+- Desde F2, un check de CI requerido en `main` rechaza todo PR cuya rama de origen no sea `staging`.
+- Revisión humana del plan en la issue y de cada PR.
 
 ## Artículo IX. Fases secuenciales; una issue, una rama y un PR por tarea
 
 **Principio.** Las fases se ejecutan en orden y una fase no empieza hasta que se cierra la anterior. Cada tarea, incluidos los cambios no planificados, tiene su issue, su rama `número-tipo-descripcion` y su PR.
 
+`staging` es la rama de trabajo y de integración. Las ramas de las issues se crean desde `staging` actualizada y su PR se abre contra `staging`. `main` solo recibe la fusión de `staging`, cuando el humano la pide. Ningún PR de una tarea va contra `main`.
+
 **Justificación.** Así cada cambio es pequeño, se puede revisar y queda trazado. El estado del proyecto vive en GitHub y no depende de la conversación con un agente.
 
 **Verificación.**
 - Milestones de GitHub y `ROADMAP.md`.
-- Revisión humana: el PR incluye «Closes #<número>».
+- `staging` es la rama por defecto del repositorio, de modo que los PR la usan como base salvo que se indique otra.
+- Revisión humana: el PR incluye «Closes #<número>» y su base es `staging`.
+- Desde F2, el check de CI del artículo VIII.
 
 ## Artículo X. Arquitectura en capas
 
@@ -170,3 +175,4 @@ Este análisis no constituye asesoramiento jurídico.
 |---|---|---|
 | 1.0.0 | 2026-12-03 | Versión inicial (#7). |
 | 1.0.1 | 2026-12-03 | PATCH: enlace a `AGENTS.md` en el artículo XII (#9). |
+| 1.1.0 | 2026-12-03 | MINOR: rama de integración `staging` en los artículos VIII y IX (#11). |

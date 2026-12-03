@@ -4,27 +4,37 @@ Este documento recoge la configuración del repositorio [RaulSantamaria1994/Easy
 
 Cualquier cambio de esta configuración se hace en su propia issue y se refleja aquí.
 
-## Protección de `main`
+## Ramas protegidas
 
-Estado actual, comprobado el 2026-12-03:
+| Rama | Papel |
+|---|---|
+| `staging` | Rama de trabajo e integración y **rama por defecto**. Las ramas de issue salen de ella y sus PR van contra ella. |
+| `main` | Versión estable. Solo recibe la fusión de `staging`, cuando el humano la pide. |
+
+`staging` es la rama por defecto por dos motivos:
+- GitHub solo cierra automáticamente las issues con «Closes #» cuando el PR se fusiona en la rama por defecto.
+- Los PR, incluidos los creados con `gh pr create`, usan `staging` como base sin tener que indicarlo.
+
+Las dos ramas tienen la misma protección. Estado comprobado el 2026-12-03:
 
 | Ajuste | Valor | Motivo |
 |---|---|---|
 | PR obligatorio para fusionar | Sí | Toda fusión pasa por revisión (artículos VIII y IX). |
 | Aprobaciones mínimas | 0 | El repositorio tiene un único humano y GitHub no permite que el autor apruebe su propio PR. La revisión la hace el humano que fusiona. |
-| Aplicar también a administradores | Sí | Nadie, tampoco el propietario, hace push directo a `main`. |
+| Aplicar también a administradores | Sí | Nadie, tampoco el propietario, hace push directo. |
 | Force-push | No permitido | Protege el historial. |
-| Borrado de la rama | No permitido | Protege `main`. |
+| Borrado de la rama | No permitido | Protege la rama. |
 | Checks requeridos | Ninguno todavía | Se activan en la Fase 2 (ver abajo). |
 
-## Ramas
+## Ramas de tarea
 
 - **Borrado automático de las ramas fusionadas:** activado.
 - **Convención de nombres:** `<número de issue>-<tipo>-<descripción-corta>` (ver [CONTRIBUTING.md](../CONTRIBUTING.md)).
+- **Origen y destino:** se crean desde `staging` y su PR va contra `staging`.
 
 ## Checks requeridos (desde la Fase 2)
 
-En la Fase 2 se marcarán como requeridos en `main` los checks de la CI:
+En la Fase 2 se marcarán como requeridos en `staging` y en `main` los checks de la CI:
 
 - tests;
 - Ruff;
@@ -34,7 +44,7 @@ En la Fase 2 se marcarán como requeridos en `main` los checks de la CI:
 - Bandit;
 - CodeQL.
 
-Desde la Fase 4 se añadirá la evaluación frente a la línea base. Los nombres exactos de los checks se fijan al crear la CI y se anotan aquí.
+Solo en `main` se añadirá además un check que rechaza todo PR cuya rama de origen no sea `staging` (artículo VIII). Desde la Fase 4 se añadirá la evaluación frente a la línea base. Los nombres exactos de los checks se fijan al crear la CI y se anotan aquí.
 
 ## Etiquetas de tipo
 
