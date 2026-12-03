@@ -8,7 +8,7 @@ decision-makers: RaulSantamaria1994
 
 ## Contexto y problema
 
-El stack exige que el LLM y los embeddings vayan detrás de interfaces intercambiables. El proveedor todavía no está elegido, y puede cambiar por coste, por calidad, por sus términos de uso o por las transferencias internacionales de datos (F0-07). Hay que decidir cómo se integra el LLM.
+El stack exige que el LLM y los embeddings vayan detrás de interfaces intercambiables. El proveedor todavía no está elegido, y puede cambiar por coste, por calidad, por sus términos de uso o por las transferencias internacionales de datos ([DPIA.md](../compliance/DPIA.md), sección 6). Hay que decidir cómo se integra el LLM.
 
 ## Factores de decisión
 

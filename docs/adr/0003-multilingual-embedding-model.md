@@ -14,7 +14,7 @@ Los usuarios preguntan en español, pero las fuentes pueden estar en otro idioma
 
 - Recuperación entre idiomas, al menos español e inglés.
 - Licencia de los pesos o términos del proveedor compatibles con el proyecto (ver `docs/compliance/LICENSING.md`, F0-09).
-- Ejecución local o por API, según su coste y lo que implique para la protección de datos (ver `docs/compliance/DPIA.md`, F0-07).
+- Ejecución local o por API, según su coste y lo que implique para la protección de datos (ver [DPIA.md](../compliance/DPIA.md)).
 - Dimensión del vector compatible con los índices de pgvector.
 - Longitud de contexto suficiente para los fragmentos del [ADR 0002](0002-section-based-chunking.md).
 - Resultado en la evaluación (artículo III).

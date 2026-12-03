@@ -85,7 +85,7 @@ La calidad se mide antes de construir el RAG y en cada cambio. Las métricas son
 ## 10. Transparencia y aviso
 
 - El aviso de finalidad se muestra en la API y en la interfaz (FR-001 y FR-002). Su texto exacto está en [INTENDED-PURPOSE.md](INTENDED-PURPOSE.md).
-- Antes de la puesta en servicio, el aviso informará de que las respuestas las genera una IA (CMP-008, issue #18).
+- El aviso informa de que las respuestas las genera una IA (CMP-008).
 - Cada respuesta se marcará como generada por IA en un formato legible por máquina (CMP-009).
 
 ## 11. Clasificación normativa

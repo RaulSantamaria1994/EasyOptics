@@ -48,7 +48,7 @@ Texto exacto del aviso:
 
 > EasyOptics ofrece información de referencia para ópticos-optometristas, extraída de guías clínicas y fichas técnicas de fabricantes. Las respuestas las genera un sistema de inteligencia artificial. No diagnostica ni recomienda tratamientos o productos para pacientes concretos, y no sustituye el juicio profesional. No introduzcas datos de pacientes. Comprueba siempre las fuentes citadas.
 
-La segunda oración cumple el requisito CMP-008: informar de que se interactúa con un sistema de IA (artículo 50.1 del Reglamento (UE) 2024/1689). El análisis está en `docs/compliance/AI-ACT.md` (F0-07).
+La segunda oración cumple el requisito CMP-008: informar de que se interactúa con un sistema de IA (artículo 50.1 del Reglamento (UE) 2024/1689). El análisis está en [compliance/AI-ACT.md](compliance/AI-ACT.md).
 
 El aviso está solo en español. Cualquier cambio del texto se hace en este documento mediante su propia issue.
 

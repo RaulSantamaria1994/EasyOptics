@@ -1,6 +1,6 @@
 # Constitución de EasyOptics
 
-- **Versión:** 1.1.2
+- **Versión:** 1.1.3
 - **Fecha:** 2026-12-03
 
 Estos son los principios no negociables de EasyOptics. Obligan a todas las personas y a todos los agentes de IA que trabajan en el proyecto, y también al asistente que resulta de él. Si una tarea choca con un artículo, la tarea se detiene y se pregunta al humano. Un artículo solo cambia mediante una enmienda (ver [Gobernanza](#gobernanza)).
@@ -107,7 +107,7 @@ Cada artículo tiene tres partes: el principio, su justificación y cómo se ver
 
 ## Artículo X. Arquitectura en capas
 
-**Principio.** El código sigue la arquitectura en capas descrita en `docs/ARCHITECTURE.md` (F0-06). Se aplica YAGNI: no se construye nada que no haga falta todavía.
+**Principio.** El código sigue la arquitectura en capas descrita en [ARCHITECTURE.md](ARCHITECTURE.md). Se aplica YAGNI: no se construye nada que no haga falta todavía.
 
 **Justificación.** Separar las capas permite cambiar el LLM, los embeddings o el almacenamiento sin reescribir el sistema. YAGNI mantiene el código pequeño y revisable.
 
@@ -139,7 +139,7 @@ Cada artículo tiene tres partes: el principio, su justificación y cómo se ver
 
 **Verificación.**
 - Desde F3 y F6, tests de idempotencia de la ingesta y del esquema. El esquema exige fuente, versión, mercado y estado de revisión.
-- Desde F9, pruebas de carga contra los objetivos de `docs/DATA-MODEL.md` (F0-06).
+- Desde F9, pruebas de carga contra los objetivos de [DATA-MODEL.md](DATA-MODEL.md).
 
 ## Artículo XIV. Nada inventado
 
@@ -180,3 +180,4 @@ Este análisis no constituye asesoramiento jurídico.
 | 1.1.0 | 2026-12-03 | MINOR: rama de integración `staging` en los artículos VIII y IX (#11). |
 | 1.1.1 | 2026-12-03 | PATCH: la verificación del artículo VII usa exclusiones locales en lugar de `.gitignore` (#14). |
 | 1.1.2 | 2026-12-03 | PATCH: estado de la DPIA y enlace a su análisis (#17). |
+| 1.1.3 | 2026-12-03 | PATCH: enlaces a la arquitectura y al modelo de datos en los artículos X y XIII (#21). |
