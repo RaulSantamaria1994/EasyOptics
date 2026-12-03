@@ -65,9 +65,10 @@ Además de su criterio propio, ninguna fase se cierra hasta que:
   - Alembic.
   - pre-commit.
   - CI con tests, Ruff, mypy, gitleaks, pip-audit, Bandit y CodeQL.
+  - Check que rechaza todo PR a `main` cuya rama de origen no sea `staging`.
   - SBOM.
   - `docs/COMMANDS.md` con los comandos reales.
-- **Criterio de salida:** los checks de CI están activados como requeridos en `main`, `docs/COMMANDS.md` refleja comandos que funcionan y el SBOM se genera.
+- **Criterio de salida:** los checks de CI están activados como requeridos en `staging` y `main`, incluido el que restringe los PR a `main`, `docs/COMMANDS.md` refleja comandos que funcionan y el SBOM se genera.
 - **Estado:** Pendiente.
 
 ### F3 Ingesta y corpus
