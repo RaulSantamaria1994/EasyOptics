@@ -1,0 +1,44 @@
+name: Bug
+description: Un comportamiento incorrecto del sistema o de la documentación.
+labels: ["fix"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Título en inglés y empezando por un verbo (por ejemplo, «Fix range parsing for zero step»). Asigna el milestone de la fase actual.
+        **No pegues datos de pacientes, datos personales ni secretos** (claves, tokens, `.env`). Si el fallo es una vulnerabilidad, no abras una issue: sigue `SECURITY.md`.
+  - type: textarea
+    id: what-happens
+    attributes:
+      label: Qué pasa
+      description: Comportamiento observado.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Qué se esperaba
+      description: Comportamiento correcto y, si la hay, la fuente que lo respalda.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Cómo reproducirlo
+      description: Pasos mínimos, entrada y salida.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Entorno
+      description: Versión o commit, sistema operativo y cómo se ejecuta.
+    validations:
+      required: false
+  - type: textarea
+    id: impact
+    attributes:
+      label: Impacto
+      description: A quién afecta y con qué gravedad (por ejemplo, una cita incorrecta o un parámetro erróneo).
+    validations:
+      required: true

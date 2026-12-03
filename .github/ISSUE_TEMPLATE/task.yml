@@ -1,0 +1,45 @@
+name: Tarea
+description: Una tarea del roadmap (feat, fix, docs, refactor, test o chore) con su spec.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Título en inglés y empezando por un verbo (por ejemplo, «Add PDF loader»). Asigna el milestone de la fase y la etiqueta del tipo.
+        No incluyas datos de pacientes, datos personales ni secretos.
+  - type: textarea
+    id: objective
+    attributes:
+      label: Objetivo
+      description: Qué se quiere conseguir y por qué.
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Alcance
+      description: Qué incluye la tarea (archivos, componentes, documentos).
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Criterios de aceptación
+      description: Condiciones verificables, como lista de casillas.
+      value: |
+        - [ ]
+    validations:
+      required: true
+  - type: textarea
+    id: out-of-scope
+    attributes:
+      label: Fuera de alcance
+      description: Lo que esta tarea no hace.
+    validations:
+      required: true
+  - type: textarea
+    id: open-questions
+    attributes:
+      label: Preguntas abiertas
+      description: Dudas que el humano debe resolver antes de empezar. Ninguna se resuelve por suposición.
+    validations:
+      required: false
