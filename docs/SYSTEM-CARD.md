@@ -41,10 +41,10 @@ El detalle de las capas y los flujos está en [ARCHITECTURE.md](ARCHITECTURE.md)
 ## 5. Datos y fuentes
 
 - **Corpus:**
-  - guías clínicas: TFOS DEWS III, IMI y BCLA CLEAR;
+  - guías clínicas: TFOS DEWS III, IMI y BCLA CLEAR Presbyopia;
   - fichas técnicas de fabricantes.
 
-  Cada documento entra solo con su entrada en el manifiesto de fuentes (artículo VII de la [constitución](CONSTITUTION.md)). Las licencias y condiciones de cada fuente se analizan en `docs/compliance/DATA-SOURCES.md` (F0-09).
+  Cada documento entra solo con su entrada en el manifiesto de fuentes (artículo VII de la [constitución](CONSTITUTION.md)). El inventario con la licencia de cada documento está en [DATA-SOURCES.md](compliance/DATA-SOURCES.md). BCLA CLEAR 2021 queda excluido porque no tiene licencia abierta y su editor reserva la minería de textos.
 - **Catálogos:** dos catálogos de prueba al arrancar, uno de lentes de contacto y otro de lentes oftálmicas. Cada fila guarda fuente, versión, mercado y estado de revisión ([DATA-MODEL.md](DATA-MODEL.md)).
 - **Datos personales:** no se guardan. Se prohíbe introducir datos de pacientes. La detección de datos personales actúa antes de cualquier llamada a un servicio externo (CMP-005 y CMP-012).
 
@@ -95,4 +95,4 @@ La calidad se mide antes de construir el RAG y en cada cambio. Las métricas son
 | AI Act | Situación actual: no se aplica (exclusión de desarrollo, artículo 2.8). Uso profesional: obligaciones de transparencia y alfabetización. No es alto riesgo por el anexo III ni por el anexo I | [AI-ACT.md](compliance/AI-ACT.md) |
 | RGPD | No hace falta una DPIA en ninguna de las dos situaciones analizadas | [DPIA.md](compliance/DPIA.md) |
 | MDR | No es un producto sanitario con su finalidad prevista. Lo sería, de clase IIa o superior, con las funcionalidades a) a d) de CMP-007 | [MDR.md](compliance/MDR.md) |
-| Derechos de autor, licencias y fuentes | Pendiente de análisis | `docs/compliance/COPYRIGHT.md`, `docs/compliance/LICENSING.md` y `docs/compliance/DATA-SOURCES.md` (F0-09) |
+| Derechos de autor, licencias y fuentes | Las fuentes CC BY se pueden usar. Las CC BY-NC-ND exigen una condición previa al uso profesional (CMP-019). Las que no tienen licencia abierta y tienen reserva de minería de textos no entran sin permiso. El corpus no se redistribuye | [COPYRIGHT.md](compliance/COPYRIGHT.md), [LICENSING.md](compliance/LICENSING.md) y [DATA-SOURCES.md](compliance/DATA-SOURCES.md) |

@@ -50,7 +50,7 @@ erDiagram
 | **Categoría** (`category`) | Identificador estable (por ejemplo `contact_lens` o `spectacle_lens`), nombre, versión de su esquema y tabla tipada asociada. |
 | **Atributo de categoría** (`category_attribute`) | Registro de los atributos de cada categoría: nombre, tipo, unidad, si se puede filtrar y dónde vive (tabla tipada, `extra_attributes` o disponibilidad). La herramienta de búsqueda y el importador lo leen ([ADR 0007](adr/0007-extensible-catalog-model.md)). |
 | **Mercado** (`market`) | Código ISO 3166-1 alfa-2 y nombre. |
-| **Fuente** (`source`) | Identificador del manifiesto de fuentes, título, URL, licencia, sha256 y fecha de descarga. Las fuentes de catálogo registran además su mercado y su fecha de vigencia (`docs/compliance/DATA-SOURCES.md`, F0-09). |
+| **Fuente** (`source`) | Identificador del manifiesto de fuentes, título, URL, licencia, sha256 y fecha de descarga. Las fuentes de catálogo registran además su mercado y su fecha de vigencia ([DATA-SOURCES.md](compliance/DATA-SOURCES.md), sección 2). |
 | **Versión de catálogo** (`catalog_version`) | Una carga concreta de una fuente: fuente, sha256 del contenido cargado, fecha de carga y estado. |
 | **Producto** (`product`) | Núcleo común: identificador estable, fabricante, familia, categoría, nombre, mercado, versión de catálogo, vigencia (`valid_from` y `valid_to`), estado de revisión y `extra_attributes` (JSONB validado). |
 | **Atributos tipados** (por ejemplo `contact_lens_attributes`) | Una tabla por categoría, unida 1:1 al producto, con los atributos por los que se filtra. Su contenido lo define el esquema de cada categoría en F6. |

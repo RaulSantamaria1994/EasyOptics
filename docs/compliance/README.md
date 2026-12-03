@@ -11,9 +11,9 @@ Esta carpeta reúne los análisis normativos de EasyOptics. Todos parten de la f
 | [AI-ACT.md](AI-ACT.md) | Reglamento (UE) 2024/1689 (AI Act) | F0-07 | Escrito |
 | [DPIA.md](DPIA.md) | Reglamento (UE) 2016/679 (RGPD): análisis previo de la DPIA | F0-07 | Escrito |
 | [MDR.md](MDR.md) | Reglamento (UE) 2017/745 (productos sanitarios) | F0-08 | Escrito |
-| `COPYRIGHT.md` | Derechos de autor | F0-09 | Pendiente |
-| `LICENSING.md` | Licencias | F0-09 | Pendiente |
-| `DATA-SOURCES.md` | Fuentes de datos | F0-09 | Pendiente |
+| [COPYRIGHT.md](COPYRIGHT.md) | Derechos de autor y bases de datos | F0-09 | Escrito |
+| [LICENSING.md](LICENSING.md) | Política de licencias | F0-09 | Escrito |
+| [DATA-SOURCES.md](DATA-SOURCES.md) | Fuentes de datos: procedimiento, manifiesto e inventario | F0-09 | Escrito |
 
 La [ficha del sistema](../SYSTEM-CARD.md) resume las conclusiones de todos estos documentos.
 
@@ -31,6 +31,13 @@ La [ficha del sistema](../SYSTEM-CARD.md) resume las conclusiones de todos estos
 | CMP-014 | No atribuir a EasyOptics ninguna finalidad médica en la documentación ni en la interfaz | [MDR.md](MDR.md) |
 | CMP-015 | No adaptar las respuestas a un caso o paciente concreto | [MDR.md](MDR.md) |
 | CMP-016 | Revisar el análisis MDR cuando ocurra un disparador | [MDR.md](MDR.md) |
+| CMP-017 | Comprobar y registrar la licencia y la reserva de minería de textos de cada fuente | [COPYRIGHT.md](COPYRIGHT.md) |
+| CMP-018 | No incorporar fuentes sin licencia adecuada o con reserva de minería de textos sin permiso escrito | [COPYRIGHT.md](COPYRIGHT.md) |
+| CMP-019 | Retirar las fuentes no comerciales antes del uso profesional, salvo permiso o análisis aprobado | [COPYRIGHT.md](COPYRIGHT.md) |
+| CMP-020 | Limitar los fragmentos literales de las respuestas y no ofrecer los documentos completos | [COPYRIGHT.md](COPYRIGHT.md) |
+| CMP-021 | Revisar las condiciones de uso de cada fabricante antes de compilar sus datos de catálogo | [COPYRIGHT.md](COPYRIGHT.md) |
+| CMP-022 | Revisar los análisis de derechos de autor, fuentes y licencias cuando ocurra un disparador | [COPYRIGHT.md](COPYRIGHT.md) |
+| CMP-023 | Clasificar cada dependencia y modelo con la política de licencias | [LICENSING.md](LICENSING.md) |
 
 ## Normas para estos documentos
 
