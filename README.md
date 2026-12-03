@@ -1,6 +1,6 @@
 # EasyOptics
 
-> ⚠️ EasyOptics es una herramienta de consulta de información de referencia para ópticos-optometristas. No es una herramienta de diagnóstico, no recomienda tratamientos ni productos para pacientes concretos y no debe usarse con datos de pacientes.
+> ⚠️ EasyOptics ofrece información de referencia para ópticos-optometristas, extraída de guías clínicas y fichas técnicas de fabricantes. No diagnostica ni recomienda tratamientos o productos para pacientes concretos, y no sustituye el juicio profesional. No introduzcas datos de pacientes. Comprueba siempre las fuentes citadas.
 
 EasyOptics es un asistente RAG (generación aumentada por recuperación) para ópticos-optometristas, nunca para pacientes. Tiene tres funciones:
 
@@ -23,7 +23,7 @@ El proyecto avanza por fases secuenciales, de F0 Documentación a F9 Observabili
 Cada documento se enlaza cuando se crea. Los que aún no existen se indican con el encargo que los escribe:
 
 - [Hoja de ruta](ROADMAP.md)
-- Finalidad prevista: `docs/INTENDED-PURPOSE.md` (F0-03)
+- [Finalidad prevista](docs/INTENDED-PURPOSE.md)
 - Constitución del proyecto: `docs/CONSTITUTION.md` (F0-04)
 - Guía para agentes y para contribuir: `AGENTS.md` y `CONTRIBUTING.md` (F0-05)
 - Arquitectura, decisiones (ADR) y modelo de datos: `docs/ARCHITECTURE.md`, `docs/adr/` y `docs/DATA-MODEL.md` (F0-06)

@@ -1,0 +1,57 @@
+# Finalidad prevista de EasyOptics
+
+Este documento fija para qué sirve EasyOptics, quién lo usa y qué queda fuera. Es la referencia del artículo I de la constitución del proyecto y de los análisis del AI Act y del MDR. No contiene análisis jurídico: la calificación normativa se hace en los encargos F0-07 (AI Act) y F0-08 (MDR).
+
+## 1. Declaración de finalidad
+
+EasyOptics es una herramienta de consulta de información de referencia para ópticos-optometristas. Responde preguntas sobre guías clínicas y fichas técnicas de fabricantes, siempre con citas a sus fuentes, y permite buscar productos ópticos en catálogos por sus parámetros publicados. No interviene en decisiones sobre pacientes concretos.
+
+## 2. Usuarios previstos
+
+- **CMP-001.** Los usuarios previstos son ópticos-optometristas en ejercicio. EasyOptics no está pensado para ningún otro colectivo.
+
+## 3. Uso previsto
+
+- **CMP-002.** EasyOptics se usa para consultar información de referencia mediante dos funciones:
+  - **Preguntas sobre guías clínicas y fichas técnicas.** Las fuentes son TFOS DEWS III, IMI, BCLA CLEAR y las fichas técnicas de los fabricantes. Cada respuesta cita el documento, la sección y la página. Si las fuentes no contienen evidencia suficiente, el sistema lo dice y no responde.
+  - **Búsqueda paramétrica en catálogos de productos ópticos.** Devuelve todos los productos cuyos parámetros publicados incluyen los valores consultados, sin ordenarlos por idoneidad para una persona ni seleccionar uno. Los valores se tratan como parámetros de búsqueda, no como datos de un paciente, y no se asocian a ninguna persona.
+
+Un router con tool calling decide cuál de las dos funciones atiende cada consulta.
+
+## 4. Exclusiones explícitas
+
+- **CMP-003.** EasyOptics no diagnostica, no hace cribados y no interpreta signos, síntomas ni resultados de pruebas de una persona.
+- **CMP-004.** EasyOptics no recomienda tratamientos ni productos para un paciente concreto.
+- **CMP-005.** EasyOptics no procesa datos de pacientes. Se prohíbe introducirlos. Los datos identificativos que escriba el usuario se detectan y no se guardan ni se registran.
+- **CMP-006.** EasyOptics no está destinado a pacientes ni al público general.
+
+## 5. Funcionalidades que cambiarían la finalidad
+
+Cualquiera de estas funcionalidades cambia la finalidad prevista. Para añadirla habría que enmendar la constitución y rehacer los análisis del AI Act y del MDR:
+
+- **CMP-007.**
+  - a) Interpretar signos, síntomas o resultados de pruebas para orientar un diagnóstico o un cribado.
+  - b) Recomendar, ordenar por idoneidad o seleccionar un tratamiento o producto para un paciente concreto.
+  - c) Calcular parámetros de adaptación o de prescripción a partir de medidas de un paciente, como la compensación por distancia al vértice, el cálculo de una lente tórica o la altura de montaje.
+  - d) Predecir o seguir la evolución de una persona, por ejemplo la progresión de la miopía.
+  - e) Guardar o procesar historias clínicas o datos de pacientes, o integrarse con sistemas de gestión clínica o con equipos de diagnóstico.
+  - f) Abrir el uso a pacientes o al público general.
+
+El análisis MDR (F0-08) estudia cuáles de ellas convertirían EasyOptics en software sanitario y qué implicaría.
+
+## 6. Aviso
+
+- **FR-001.** La API incluye el aviso en cada respuesta.
+- **FR-002.** La interfaz muestra el aviso de forma visible.
+
+Texto exacto del aviso:
+
+> EasyOptics ofrece información de referencia para ópticos-optometristas, extraída de guías clínicas y fichas técnicas de fabricantes. No diagnostica ni recomienda tratamientos o productos para pacientes concretos, y no sustituye el juicio profesional. No introduzcas datos de pacientes. Comprueba siempre las fuentes citadas.
+
+El aviso está solo en español. Cualquier cambio del texto se hace en este documento mediante su propia issue.
+
+## 7. Documentos relacionados
+
+- Constitución: `docs/CONSTITUTION.md` (F0-04).
+- AI Act, protección de datos y ficha del sistema: `docs/compliance/AI-ACT.md`, `docs/compliance/DPIA.md` y `docs/SYSTEM-CARD.md` (F0-07).
+- Análisis de producto sanitario: `docs/compliance/MDR.md` (F0-08).
