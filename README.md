@@ -24,7 +24,7 @@ Cada documento se enlaza cuando se crea. Los que aún no existen se indican con 
 
 - [Hoja de ruta](ROADMAP.md)
 - [Finalidad prevista](docs/INTENDED-PURPOSE.md)
-- Constitución del proyecto: `docs/CONSTITUTION.md` (F0-04)
+- [Constitución del proyecto](docs/CONSTITUTION.md)
 - Guía para agentes y para contribuir: `AGENTS.md` y `CONTRIBUTING.md` (F0-05)
 - Arquitectura, decisiones (ADR) y modelo de datos: `docs/ARCHITECTURE.md`, `docs/adr/` y `docs/DATA-MODEL.md` (F0-06)
 - Cumplimiento normativo (AI Act, protección de datos, MDR, derechos de autor, licencias y fuentes): `docs/compliance/` (F0-07 a F0-09)

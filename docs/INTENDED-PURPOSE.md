@@ -52,6 +52,6 @@ El aviso está solo en español. Cualquier cambio del texto se hace en este docu
 
 ## 7. Documentos relacionados
 
-- Constitución: `docs/CONSTITUTION.md` (F0-04).
+- [Constitución](CONSTITUTION.md).
 - AI Act, protección de datos y ficha del sistema: `docs/compliance/AI-ACT.md`, `docs/compliance/DPIA.md` y `docs/SYSTEM-CARD.md` (F0-07).
 - Análisis de producto sanitario: `docs/compliance/MDR.md` (F0-08).
