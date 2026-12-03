@@ -1,6 +1,6 @@
 # Constitución de EasyOptics
 
-- **Versión:** 1.0.0
+- **Versión:** 1.0.1
 - **Fecha:** 2026-12-03
 
 Estos son los principios no negociables de EasyOptics. Obligan a todas las personas y a todos los agentes de IA que trabajan en el proyecto, y también al asistente que resulta de él. Si una tarea choca con un artículo, la tarea se detiene y se pregunta al humano. Un artículo solo cambia mediante una enmienda (ver [Gobernanza](#gobernanza)).
@@ -118,7 +118,7 @@ Cada artículo tiene tres partes: el principio, su justificación y cómo se ver
 
 ## Artículo XII. Independencia del agente de IA
 
-**Principio.** `AGENTS.md` (F0-05) es la referencia común para cualquier agente. Ninguna regla ni paso del proceso depende de una herramienta o paquete concreto de un agente.
+**Principio.** [AGENTS.md](../AGENTS.md) es la referencia común para cualquier agente. Ninguna regla ni paso del proceso depende de una herramienta o paquete concreto de un agente.
 
 **Justificación.** Así se puede cambiar de agente entre tareas sin perder reglas ni contexto. Las reglas se hacen cumplir con git y CI, no con funciones de un agente.
 
@@ -169,3 +169,4 @@ Este análisis no constituye asesoramiento jurídico.
 | Versión | Fecha | Cambio |
 |---|---|---|
 | 1.0.0 | 2026-12-03 | Versión inicial (#7). |
+| 1.0.1 | 2026-12-03 | PATCH: enlace a `AGENTS.md` en el artículo XII (#9). |
