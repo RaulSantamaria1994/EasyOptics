@@ -22,7 +22,7 @@ Salvo que se diga otra cosa, cada artículo citado en este documento es del Regl
 | ¿Se aplica el AI Act? | No. Exclusión del artículo 2.8 | Sí |
 | Papel del autor | Ninguno mientras dure la exclusión | Proveedor y responsable del despliegue |
 | ¿Práctica prohibida (artículo 5)? | No | No |
-| ¿Alto riesgo? | No aplica | No por el anexo III. Por el anexo I, depende del análisis MDR (F0-08) |
+| ¿Alto riesgo? | No aplica | No por el anexo III. No por el anexo I, porque EasyOptics no es un producto sanitario ([MDR.md](MDR.md)) |
 | Obligaciones | Ninguna | Transparencia (artículo 50.1, 50.2 y 50.5) y alfabetización en IA (artículo 4) |
 
 ## 3. EasyOptics como sistema de IA
@@ -86,7 +86,7 @@ Un sistema es de alto riesgo por el artículo 6.1 cuando se cumplen las dos cond
 - está destinado a ser componente de seguridad de un producto regulado por la legislación del anexo I, o es él mismo uno de esos productos;
 - ese producto debe someterse a una evaluación de la conformidad por un tercero.
 
-El anexo I, sección A, incluye el Reglamento (UE) 2017/745 sobre los productos sanitarios (MDR). Por tanto, la clasificación por esta vía depende de si EasyOptics es un producto sanitario y de qué clase. Esa pregunta la responde el análisis MDR, `docs/compliance/MDR.md` (F0-08). Este documento no la adelanta.
+El anexo I, sección A, incluye el Reglamento (UE) 2017/745 sobre los productos sanitarios (MDR). Por tanto, la clasificación por esta vía depende de si EasyOptics es un producto sanitario y de qué clase. Esa pregunta la responde el análisis MDR, [MDR.md](MDR.md): con su finalidad prevista, EasyOptics no es un producto sanitario. **Conclusión:** no es de alto riesgo por el anexo I. Si se añadiera una funcionalidad de CMP-007 que lo convirtiera en producto sanitario de clase IIa o superior, sí lo sería (sección 7 de [MDR.md](MDR.md)).
 
 El Ómnibus añadió el artículo 6.1 bis: los sistemas de IA usados solo para aspectos no relacionados con la seguridad, como la asistencia al usuario, la eficiencia del servicio o la comodidad, no se consideran componentes de seguridad. El artículo 6.1 ter lo matiza: sí se consideran componentes de seguridad los sistemas cuyo fallo pueda poner en peligro la salud y la seguridad.
 
@@ -153,7 +153,7 @@ Hay que rehacer este análisis si ocurre cualquiera de estas cosas:
 - **Uso por terceros:** otras personas usan EasyOptics, sea gratis o de pago. Cambian los papeles y puede haber introducción en el mercado.
 - **Actividad comercial** relacionada con EasyOptics.
 - **Cambio de finalidad:** cualquier funcionalidad de CMP-007 o cualquier cambio de [INTENDED-PURPOSE.md](../INTENDED-PURPOSE.md).
-- **Conclusión del análisis MDR** (F0-08) de que EasyOptics es un producto sanitario.
+- **Cambio de la conclusión del análisis MDR** ([MDR.md](MDR.md)), que hoy dice que EasyOptics no es un producto sanitario.
 - **Nueva versión consolidada** del Reglamento (UE) 2024/1689 en EUR-Lex, posterior a la de 2026-07-27.
 
 ## 11. Documentos relacionados
@@ -161,4 +161,4 @@ Hay que rehacer este análisis si ocurre cualquiera de estas cosas:
 - [Finalidad prevista](../INTENDED-PURPOSE.md).
 - [Análisis de protección de datos](DPIA.md).
 - [Ficha del sistema](../SYSTEM-CARD.md).
-- Análisis de producto sanitario: `docs/compliance/MDR.md` (F0-08).
+- [Análisis de producto sanitario](MDR.md).
