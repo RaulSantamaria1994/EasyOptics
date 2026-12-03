@@ -2,14 +2,27 @@
 
 EasyOptics se construye con agentes de IA bajo supervisión humana. Estas normas valen igual para personas y agentes. Los agentes, además, siguen [AGENTS.md](AGENTS.md). Por encima de todo está la [constitución](docs/CONSTITUTION.md).
 
+## Ramas de larga duración
+
+| Rama | Papel | Quién fusiona en ella |
+|---|---|---|
+| `staging` | Rama de trabajo e integración y rama por defecto del repositorio. Todas las ramas de issue salen de aquí. | El humano, desde los PR de las tareas. |
+| `main` | Versión estable. Solo recibe `staging`. | El humano, cuando decide pasar `staging` a `main`. |
+
+```
+staging ──┬──────────────┬──────────► (PR a main solo cuando el humano lo pide)
+          └─ 12-feat-x ──┘ PR → staging
+```
+
 ## Ciclo de una tarea
 
 1. **Issue.** Se abre con una de las plantillas: tarea o bug. Va al milestone de la fase actual y lleva la etiqueta de su tipo. La descripción es la spec: objetivo, alcance, criterios de aceptación y lo que queda fuera.
-2. **Rama.** Se crea desde `main` actualizado (ver la convención más abajo).
+2. **Rama.** Se crea desde `staging` actualizada (ver la convención más abajo).
 3. **Plan.** Se publica como comentario en la issue. El trabajo no empieza hasta que el humano da el visto bueno.
 4. **Commits.** Son pequeños y siguen Conventional Commits.
-5. **PR en borrador.** Se abre con `Closes #<número>` y la plantilla rellena.
-6. **Revisión y fusión.** Solo el humano fusiona. `main` está protegida: el PR es obligatorio y no se admite push directo.
+5. **PR en borrador contra `staging`.** Se abre con `Closes #<número>` y la plantilla rellena.
+6. **Revisión y fusión.** Solo el humano fusiona, en `staging`. `staging` y `main` están protegidas: el PR es obligatorio y no se admite push directo.
+7. **Paso a `main`.** Cuando el humano lo decide, se abre un PR de `staging` a `main` y lo fusiona el humano. Ninguna otra rama se fusiona en `main`.
 
 Cada tarea tiene una issue, una rama y un PR, también los cambios no planificados. Las fases son secuenciales (ver [ROADMAP.md](ROADMAP.md)).
 
