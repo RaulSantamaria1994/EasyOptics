@@ -1,0 +1,166 @@
+# Hoja de ruta de EasyOptics
+
+EasyOptics se construye por fases secuenciales: una fase no empieza hasta que se cierra la anterior. Cada fase corresponde a un milestone de GitHub y cada tarea de una fase es una issue con su rama y su pull request.
+
+El estado del proyecto vive en este archivo y en GitHub (issues, PRs y milestones), nunca solo en la conversación con un agente.
+
+## Resumen
+
+| Fase | Milestone | Estado |
+|---|---|---|
+| F0 Documentación | [F0 Documentación](https://github.com/RaulSantamaria1994/EasyOptics/milestone/1) | En curso |
+| F1 Desglose en issues | [F1 Desglose](https://github.com/RaulSantamaria1994/EasyOptics/milestone/2) | Pendiente |
+| F2 Cimientos técnicos | [F2 Cimientos](https://github.com/RaulSantamaria1994/EasyOptics/milestone/3) | Pendiente |
+| F3 Ingesta y corpus | [F3 Ingesta](https://github.com/RaulSantamaria1994/EasyOptics/milestone/4) | Pendiente |
+| F4 Evaluación | [F4 Evaluación](https://github.com/RaulSantamaria1994/EasyOptics/milestone/5) | Pendiente |
+| F5 RAG de guías | [F5 RAG de guías](https://github.com/RaulSantamaria1994/EasyOptics/milestone/6) | Pendiente |
+| F6 Catálogos de productos | [F6 Catálogos](https://github.com/RaulSantamaria1994/EasyOptics/milestone/7) | Pendiente |
+| F7 Router | [F7 Router](https://github.com/RaulSantamaria1994/EasyOptics/milestone/8) | Pendiente |
+| F8 Guardrails y seguridad | [F8 Guardrails](https://github.com/RaulSantamaria1994/EasyOptics/milestone/9) | Pendiente |
+| F9 Observabilidad y despliegue | [F9 Observabilidad](https://github.com/RaulSantamaria1994/EasyOptics/milestone/10) | Pendiente |
+
+Estados posibles: Pendiente, En curso, Completada.
+
+## Criterio de salida común
+
+Además de su criterio propio, ninguna fase se cierra hasta que:
+
+- todas las issues de su milestone están cerradas;
+- `ROADMAP.md` está actualizado en una issue `docs` de esa fase;
+- el milestone está cerrado en GitHub.
+
+## Fases
+
+### F0 Documentación
+
+- **Objetivo:** dejar escritos los requisitos, las reglas del proyecto, la arquitectura, el análisis de cumplimiento normativo, la seguridad y el plan de evaluación antes de escribir código.
+- **Entregables:**
+  - `.gitignore` y `.env.example` (F0-01).
+  - `ROADMAP.md` y `README.md` ampliado (F0-02).
+  - `docs/INTENDED-PURPOSE.md` (F0-03).
+  - `docs/CONSTITUTION.md` (F0-04).
+  - `AGENTS.md`, adaptadores por agente, `CONTRIBUTING.md`, plantillas de GitHub, `docs/COMMANDS.md`, `docs/STYLE.md` y `docs/GITHUB-SETTINGS.md` (F0-05).
+  - `docs/ARCHITECTURE.md`, ADRs en `docs/adr/` y `docs/DATA-MODEL.md` (F0-06).
+  - `docs/compliance/AI-ACT.md`, `docs/compliance/DPIA.md`, `docs/SYSTEM-CARD.md` y `docs/compliance/README.md` (F0-07).
+  - `docs/compliance/MDR.md` (F0-08).
+  - `docs/compliance/COPYRIGHT.md`, `docs/compliance/LICENSING.md`, `docs/compliance/DATA-SOURCES.md` y `NOTICE` (F0-09).
+  - `docs/security/THREAT-MODEL.md` y `SECURITY.md` (F0-10).
+  - `docs/EVALUATION.md` (F0-11).
+- **Criterio de salida:** todos los documentos de F0-01 a F0-11 están fusionados y son coherentes entre sí. Ningún documento contiene datos sin fuente o sin confirmar. Las preguntas que quedaron pendientes con permiso del humano están listadas en este archivo.
+- **Estado:** En curso.
+
+### F1 Desglose en issues
+
+- **Objetivo:** convertir cada funcionalidad en historias de usuario y en issues lo bastante pequeñas para revisarse en un único PR.
+- **Entregables:** un `docs/features/NNN-nombre.md` por funcionalidad, con historias de usuario, criterios de aceptación y la lista de issues en que se divide.
+- **Criterio de salida:** cada funcionalidad tiene su documento y su lista de issues, y cada issue cabe en un único PR pequeño.
+- **Estado:** Pendiente.
+
+### F2 Cimientos técnicos
+
+- **Objetivo:** montar el esqueleto técnico y las puertas de calidad que bloquean la fusión.
+- **Entregables:**
+  - `pyproject.toml` gestionado con uv.
+  - Docker Compose con PostgreSQL y pgvector.
+  - Alembic.
+  - pre-commit.
+  - CI con tests, Ruff, mypy, gitleaks, pip-audit, Bandit y CodeQL.
+  - SBOM.
+  - `docs/COMMANDS.md` con los comandos reales.
+- **Criterio de salida:** los checks de CI están activados como requeridos en `main`, `docs/COMMANDS.md` refleja comandos que funcionan y el SBOM se genera.
+- **Estado:** Pendiente.
+
+### F3 Ingesta y corpus
+
+- **Objetivo:** incorporar los documentos del corpus de forma trazable, incremental e idempotente.
+- **Entregables:**
+  - Manifiesto de fuentes.
+  - Loaders de PDF.
+  - Chunking por secciones.
+  - CLI de ingesta incremental que solo procesa lo nuevo o lo cambiado, detectado por hash.
+- **Criterio de salida:** la ingesta incremental está probada. Si una fuente no ha cambiado, volver a ingerirla no hace nada, y ningún documento entra sin su entrada en el manifiesto.
+- **Estado:** Pendiente.
+
+### F4 Evaluación
+
+- **Objetivo:** poder medir la calidad del sistema antes de construir el RAG, para que cada cambio se compare con una línea base.
+- **Entregables:**
+  - Dataset dorado, escrito y validado por el experto.
+  - Runner de métricas en CI.
+- **Criterio de salida:** el dataset dorado está validado por el experto y la línea base está medida en CI.
+- **Estado:** Pendiente.
+
+### F5 RAG de guías
+
+- **Objetivo:** responder preguntas sobre guías clínicas con citas de documento, sección y página.
+- **Entregables:**
+  - Búsqueda híbrida.
+  - Reranker.
+  - Respuesta con citas.
+  - Aviso de finalidad.
+  - Medición frente a la línea base.
+- **Criterio de salida:** el RAG de guías responde con citas y la evaluación no muestra regresión frente a la línea base.
+- **Estado:** Pendiente.
+
+### F6 Catálogos de productos
+
+- **Objetivo:** permitir la búsqueda paramétrica en catálogos de productos ópticos almacenados en SQL, con un modelo que admita nuevas categorías sin cambiar la arquitectura.
+- **Entregables:**
+  - Modelo de catálogo extensible según `docs/DATA-MODEL.md`.
+  - Importador genérico que valida cada categoría con su esquema.
+  - Primeras cargas de las hojas «Catálogo de lentes de contacto» y «Catálogo de lentes oftálmicas». Solo entran las filas en estado «Correcto» o «Corregido», con su fuente y con los rangos convertidos a datos estructurados.
+  - Una herramienta de búsqueda que se apoya en el esquema de cada categoría.
+- **Criterio de salida:** las primeras cargas están publicadas con sus rangos estructurados. La búsqueda funciona con una sola herramienta para todas las categorías, de modo que una categoría nueva no exige otra herramienta.
+- **Estado:** Pendiente.
+
+### F7 Router
+
+- **Objetivo:** dirigir cada consulta a las guías o a los catálogos.
+- **Entregables:** router con tool calling entre las guías y los catálogos.
+- **Criterio de salida:** la evaluación mide si el router elige la herramienta correcta y no muestra regresión frente a la línea base.
+- **Estado:** Pendiente.
+
+### F8 Guardrails y seguridad
+
+- **Objetivo:** proteger el sistema y a sus usuarios frente a usos indebidos y entradas maliciosas.
+- **Entregables:**
+  - Detección de PII.
+  - Defensa ante inyección de prompt.
+  - Abstención.
+  - Límites de coste.
+- **Criterio de salida:** el sistema pasa las preguntas adversariales y las de fuera de la finalidad prevista del dataset dorado.
+- **Estado:** Pendiente.
+
+### F9 Observabilidad y despliegue
+
+- **Objetivo:** operar el sistema con visibilidad y comprobar que cumple los objetivos de volumen.
+- **Entregables:**
+  - Trazas.
+  - Métricas.
+  - Pruebas de carga contra los objetivos de `docs/DATA-MODEL.md`.
+  - Despliegue.
+- **Criterio de salida:** hay trazas y métricas, las pruebas de carga cumplen los objetivos NFR de `docs/DATA-MODEL.md` y el sistema está desplegado.
+- **Estado:** Pendiente.
+
+## Preguntas pendientes
+
+Aquí se listan las preguntas que quedaron como `[PENDIENTE]` en algún documento con permiso expreso del humano.
+
+Ninguna por ahora.
+
+## Riesgos
+
+Probabilidad e impacto: A = alta, M = media, B = baja.
+
+| # | Riesgo | Prob. | Impacto | Mitigación |
+|---|---|---|---|---|
+| R1 | Las licencias o la reserva de TDM de alguna guía o ficha impiden incorporarla al corpus | M | A | Comprobación por fuente en el manifiesto (F0-09). Fuentes alternativas. El corpus no se redistribuye. |
+| R2 | El asistente inventa datos o da citas incorrectas | M | A | Artículos II y XIV de la constitución. Abstención. Evaluación de faithfulness y de exactitud de citas (F4 y F5). |
+| R3 | Inyección de prompt indirecta en los documentos ingeridos | M | A | Los documentos se tratan como no confiables. Guardrails (F8). Preguntas adversariales en el dataset. |
+| R4 | La finalidad deriva hacia el diagnóstico o la recomendación a pacientes, lo que convertiría el sistema en software sanitario (MDSW) de alto riesgo | B | A | Finalidad prevista (F0-03). Análisis MDR (F0-08). Cambiarla exige enmendar la constitución. |
+| R5 | Los usuarios introducen datos de pacientes | M | A | Aviso. Detección de PII sin guardarla ni registrarla (F8). |
+| R6 | Un agente de IA inventa datos o decisiones durante el desarrollo | M | A | Toda duda es una pregunta. Plan con visto bueno. Revisión humana de cada PR. |
+| R7 | La extracción de los PDF (tablas, columnas) es deficiente y empeora el chunking y las citas | A | M | ADR de chunking por secciones. Métricas de recuperación por fuente (F3 y F4). |
+| R8 | Los datos del catálogo quedan desactualizados o difieren entre mercados | A | M | Vigencia, mercado y estado de revisión en cada fila. Ingesta incremental (F6). |
+| R9 | El coste de la API del LLM se descontrola | M | M | Límites de tokens y de coste por petición (F8). Coste por consulta como métrica (F4). |
+| R10 | La disponibilidad del experto bloquea el dataset dorado y las revisiones | M | M | Dataset por categorías que crece de forma incremental. Las fases no avanzan sin él. |

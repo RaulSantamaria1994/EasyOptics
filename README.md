@@ -1,1 +1,37 @@
 # EasyOptics
+
+> ⚠️ EasyOptics es una herramienta de consulta de información de referencia para ópticos-optometristas. No es una herramienta de diagnóstico, no recomienda tratamientos ni productos para pacientes concretos y no debe usarse con datos de pacientes.
+
+EasyOptics es un asistente RAG (generación aumentada por recuperación) para ópticos-optometristas, nunca para pacientes. Tiene tres funciones:
+
+- **Preguntas sobre guías clínicas:** TFOS DEWS III, IMI, BCLA CLEAR y fichas técnicas de fabricantes. Cada respuesta cita el documento, la sección y la página.
+- **Búsqueda paramétrica en catálogos de productos ópticos** almacenados en SQL. Arranca con dos catálogos de prueba, uno de lentes de contacto y otro de lentes oftálmicas. El modelo de datos admite más categorías, fabricantes, mercados y versiones sin cambios de arquitectura.
+- **Un router con tool calling** que dirige cada consulta a las guías o a los catálogos.
+
+Es un proyecto personal, no comercial, de aprendizaje y portfolio para AI Engineering. Se construye íntegramente con agentes de IA bajo supervisión humana.
+
+## Stack
+
+Python 3.12, uv, FastAPI, PostgreSQL 16 con pgvector, SQLAlchemy 2 con Alembic, Pydantic v2, pytest, Ruff, mypy y Docker Compose. El LLM y los embeddings van detrás de interfaces intercambiables.
+
+## Estado
+
+El proyecto avanza por fases secuenciales, de F0 Documentación a F9 Observabilidad y despliegue. El estado de cada fase, sus entregables y los riesgos están en [ROADMAP.md](ROADMAP.md).
+
+## Documentación
+
+Cada documento se enlaza cuando se crea. Los que aún no existen se indican con el encargo que los escribe:
+
+- [Hoja de ruta](ROADMAP.md)
+- Finalidad prevista: `docs/INTENDED-PURPOSE.md` (F0-03)
+- Constitución del proyecto: `docs/CONSTITUTION.md` (F0-04)
+- Guía para agentes y para contribuir: `AGENTS.md` y `CONTRIBUTING.md` (F0-05)
+- Arquitectura, decisiones (ADR) y modelo de datos: `docs/ARCHITECTURE.md`, `docs/adr/` y `docs/DATA-MODEL.md` (F0-06)
+- Cumplimiento normativo (AI Act, protección de datos, MDR, derechos de autor, licencias y fuentes): `docs/compliance/` (F0-07 a F0-09)
+- Ficha del sistema: `docs/SYSTEM-CARD.md` (F0-07)
+- Seguridad: `docs/security/THREAT-MODEL.md` y `SECURITY.md` (F0-10)
+- Plan de evaluación: `docs/EVALUATION.md` (F0-11)
+
+## Licencia
+
+El código se publica bajo licencia MIT. Consulta [LICENSE](LICENSE).
