@@ -1,6 +1,6 @@
 # EasyOptics
 
-> ⚠️ EasyOptics ofrece información de referencia para ópticos-optometristas, extraída de guías clínicas y fichas técnicas de fabricantes. No diagnostica ni recomienda tratamientos o productos para pacientes concretos, y no sustituye el juicio profesional. No introduzcas datos de pacientes. Comprueba siempre las fuentes citadas.
+> ⚠️ EasyOptics ofrece información de referencia para ópticos-optometristas, extraída de guías clínicas y fichas técnicas de fabricantes. Las respuestas las genera un sistema de inteligencia artificial. No diagnostica ni recomienda tratamientos o productos para pacientes concretos, y no sustituye el juicio profesional. No introduzcas datos de pacientes. Comprueba siempre las fuentes citadas.
 
 EasyOptics es un asistente RAG (generación aumentada por recuperación) para ópticos-optometristas, nunca para pacientes. Tiene tres funciones:
 
