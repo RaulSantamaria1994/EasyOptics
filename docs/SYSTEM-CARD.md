@@ -1,0 +1,98 @@
+# Ficha del sistema EasyOptics
+
+Esta ficha resume en un solo sitio qué es EasyOptics, cómo funciona, con qué datos, qué límites tiene y cómo se clasifica normativamente. No tiene un formato oficial: EasyOptics no es un sistema de alto riesgo y su estructura es propia del proyecto. Cada sección remite al documento que contiene el detalle y se actualiza cuando ese documento cambia.
+
+También es la medida de alfabetización en IA del requisito CMP-010 ([AI-ACT.md](compliance/AI-ACT.md)).
+
+## 1. Identificación
+
+| Campo | Valor |
+|---|---|
+| Nombre | EasyOptics |
+| Tipo | Asistente RAG (generación aumentada por recuperación) con búsqueda paramétrica en catálogos |
+| Estado | En desarrollo (F0 Documentación). No está puesto en servicio |
+| Versión | Sin versión publicada |
+| Responsable | El autor del proyecto, titular del repositorio (usuario de GitHub `RaulSantamaria1994`) |
+| Licencia del código | MIT ([LICENSE](../LICENSE)) |
+
+## 2. Finalidad prevista y exclusiones
+
+EasyOptics es una herramienta de consulta de información de referencia para ópticos-optometristas. Responde preguntas sobre guías clínicas y fichas técnicas con citas a sus fuentes, y busca productos ópticos en catálogos por sus parámetros publicados. No interviene en decisiones sobre pacientes concretos.
+
+No diagnostica, no recomienda tratamientos ni productos para un paciente, no procesa datos de pacientes y no está destinado a pacientes ni al público.
+
+El texto completo y los requisitos CMP-001 a CMP-007 están en [INTENDED-PURPOSE.md](INTENDED-PURPOSE.md).
+
+## 3. Usuarios
+
+- **Previstos:** ópticos-optometristas en ejercicio (CMP-001).
+- **Actuales:** solo el autor, para desarrollo y pruebas.
+
+## 4. Componentes y flujo
+
+- **Router con tool calling:** el LLM elige entre dos herramientas permitidas.
+- **Herramienta de guías:** búsqueda híbrida con reranker sobre fragmentos del corpus, en PostgreSQL 16 con pgvector. Devuelve fragmentos con fuente, sección y página.
+- **Herramienta de catálogo:** consultas SQL parametrizadas, sin text-to-SQL libre. Devuelve productos publicados y vigentes cuyos parámetros incluyen los valores consultados.
+- **Generación:** el LLM redacta la respuesta con las citas o se abstiene si no hay evidencia.
+- **Aviso:** la API y la interfaz muestran el aviso de finalidad (FR-001 y FR-002).
+
+El detalle de las capas y los flujos está en [ARCHITECTURE.md](ARCHITECTURE.md), y las decisiones en los [ADRs](adr/).
+
+## 5. Datos y fuentes
+
+- **Corpus:**
+  - guías clínicas: TFOS DEWS III, IMI y BCLA CLEAR;
+  - fichas técnicas de fabricantes.
+
+  Cada documento entra solo con su entrada en el manifiesto de fuentes (artículo VII de la [constitución](CONSTITUTION.md)). Las licencias y condiciones de cada fuente se analizan en `docs/compliance/DATA-SOURCES.md` (F0-09).
+- **Catálogos:** dos catálogos de prueba al arrancar, uno de lentes de contacto y otro de lentes oftálmicas. Cada fila guarda fuente, versión, mercado y estado de revisión ([DATA-MODEL.md](DATA-MODEL.md)).
+- **Datos personales:** no se guardan. Se prohíbe introducir datos de pacientes. La detección de datos personales actúa antes de cualquier llamada a un servicio externo (CMP-005 y CMP-012).
+
+## 6. Modelos
+
+| Modelo | Estado | Decisión |
+|---|---|---|
+| LLM | Sin elegir. Proveedor de la UE o de EE. UU. | [ADR 0006](adr/0006-llm-provider-abstraction.md). Requisito de transferencias CMP-013 ([DPIA.md](compliance/DPIA.md)) |
+| Embeddings | Sin elegir | [ADR 0003](adr/0003-multilingual-embedding-model.md) |
+| Reranker | Sin elegir | [ADR 0004](adr/0004-hybrid-search-with-reranker.md) |
+
+Cuando se elija cada modelo, esta sección recoge:
+- su nombre y su versión;
+- su licencia;
+- sus capacidades y limitaciones, según la documentación que el proveedor del modelo de uso general debe facilitar (artículo 53.1.b del AI Act).
+
+## 7. Limitaciones y riesgos conocidos
+
+Los riesgos y su mitigación se gestionan en la tabla de riesgos de [ROADMAP.md](../ROADMAP.md). Los que afectan al uso son:
+
+- **Datos o citas inventados.** El LLM puede inventar datos o dar citas incorrectas (R2). Toda afirmación clínica debe llevar cita y, sin evidencia, el sistema se abstiene (artículo II de la constitución). El usuario debe comprobar siempre la fuente citada.
+- **Extracción deficiente de los PDF.** Tablas y columnas mal extraídas pueden empeorar la recuperación y las citas (R7).
+- **Catálogos desactualizados.** Los datos pueden estar desactualizados o diferir entre mercados (R8). Cada fila lleva vigencia y mercado.
+- **Inyección de prompt** a través de los documentos ingeridos (R3).
+- **Datos de pacientes escritos por error** (R5).
+- **Cobertura limitada.** EasyOptics solo conoce lo que está en su corpus y en sus catálogos. No sustituye el juicio profesional.
+
+## 8. Evaluación
+
+La calidad se mide antes de construir el RAG y en cada cambio. Las métricas son faithfulness, exactitud de las citas, abstención correcta y elección de herramienta del router, entre otras, comparadas con una línea base (artículo III de la constitución). Los umbrales y el dataset dorado se definen en `docs/EVALUATION.md` (F0-11). Esta sección recogerá los resultados cuando existan.
+
+## 9. Supervisión humana
+
+- **Uso:** EasyOptics no toma decisiones. El óptico-optometrista interpreta la información, comprueba las fuentes y decide.
+- **Datos:** cada documento y cada fila del catálogo pasa por la revisión del experto antes de publicarse ([ARCHITECTURE.md](ARCHITECTURE.md), flujo de ingesta).
+- **Desarrollo:** los agentes de IA trabajan con un plan aprobado y cada PR lo revisa y fusiona un humano (artículo VIII de la constitución).
+
+## 10. Transparencia y aviso
+
+- El aviso de finalidad se muestra en la API y en la interfaz (FR-001 y FR-002). Su texto exacto está en [INTENDED-PURPOSE.md](INTENDED-PURPOSE.md).
+- Antes de la puesta en servicio, el aviso informará de que las respuestas las genera una IA (CMP-008, issue #18).
+- Cada respuesta se marcará como generada por IA en un formato legible por máquina (CMP-009).
+
+## 11. Clasificación normativa
+
+| Norma | Conclusión | Documento |
+|---|---|---|
+| AI Act | Situación actual: no se aplica (exclusión de desarrollo, artículo 2.8). Uso profesional: obligaciones de transparencia y alfabetización. No es alto riesgo por el anexo III. La vía del anexo I depende del MDR | [AI-ACT.md](compliance/AI-ACT.md) |
+| RGPD | No hace falta una DPIA en ninguna de las dos situaciones analizadas | [DPIA.md](compliance/DPIA.md) |
+| MDR | Pendiente de análisis | `docs/compliance/MDR.md` (F0-08) |
+| Derechos de autor, licencias y fuentes | Pendiente de análisis | `docs/compliance/COPYRIGHT.md`, `docs/compliance/LICENSING.md` y `docs/compliance/DATA-SOURCES.md` (F0-09) |
