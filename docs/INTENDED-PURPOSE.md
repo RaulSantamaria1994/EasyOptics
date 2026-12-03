@@ -37,7 +37,7 @@ Cualquiera de estas funcionalidades cambia la finalidad prevista. Para añadirla
   - e) Guardar o procesar historias clínicas o datos de pacientes, o integrarse con sistemas de gestión clínica o con equipos de diagnóstico.
   - f) Abrir el uso a pacientes o al público general.
 
-El análisis MDR (F0-08) estudia cuáles de ellas convertirían EasyOptics en software sanitario y qué implicaría.
+El [análisis MDR](compliance/MDR.md) estudia cuáles de ellas convertirían EasyOptics en producto sanitario y qué implicaría.
 
 ## 6. Aviso
 
@@ -56,4 +56,4 @@ El aviso está solo en español. Cualquier cambio del texto se hace en este docu
 
 - [Constitución](CONSTITUTION.md).
 - AI Act, protección de datos y ficha del sistema: [compliance/AI-ACT.md](compliance/AI-ACT.md), [compliance/DPIA.md](compliance/DPIA.md) y [SYSTEM-CARD.md](SYSTEM-CARD.md).
-- Análisis de producto sanitario: `docs/compliance/MDR.md` (F0-08).
+- [Análisis de producto sanitario](compliance/MDR.md).

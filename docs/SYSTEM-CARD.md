@@ -92,7 +92,7 @@ La calidad se mide antes de construir el RAG y en cada cambio. Las métricas son
 
 | Norma | Conclusión | Documento |
 |---|---|---|
-| AI Act | Situación actual: no se aplica (exclusión de desarrollo, artículo 2.8). Uso profesional: obligaciones de transparencia y alfabetización. No es alto riesgo por el anexo III. La vía del anexo I depende del MDR | [AI-ACT.md](compliance/AI-ACT.md) |
+| AI Act | Situación actual: no se aplica (exclusión de desarrollo, artículo 2.8). Uso profesional: obligaciones de transparencia y alfabetización. No es alto riesgo por el anexo III ni por el anexo I | [AI-ACT.md](compliance/AI-ACT.md) |
 | RGPD | No hace falta una DPIA en ninguna de las dos situaciones analizadas | [DPIA.md](compliance/DPIA.md) |
-| MDR | Pendiente de análisis | `docs/compliance/MDR.md` (F0-08) |
+| MDR | No es un producto sanitario con su finalidad prevista. Lo sería, de clase IIa o superior, con las funcionalidades a) a d) de CMP-007 | [MDR.md](compliance/MDR.md) |
 | Derechos de autor, licencias y fuentes | Pendiente de análisis | `docs/compliance/COPYRIGHT.md`, `docs/compliance/LICENSING.md` y `docs/compliance/DATA-SOURCES.md` (F0-09) |
