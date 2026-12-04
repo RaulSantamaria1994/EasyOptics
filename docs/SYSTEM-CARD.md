@@ -63,7 +63,7 @@ Cuando se elija cada modelo, esta sección recoge:
 
 ## 7. Limitaciones y riesgos conocidos
 
-Los riesgos y su mitigación se gestionan en la tabla de riesgos de [ROADMAP.md](../ROADMAP.md). Los que afectan al uso son:
+Los riesgos y su mitigación se gestionan en la tabla de riesgos de [ROADMAP.md](../ROADMAP.md). Las amenazas de seguridad se analizan en el [modelo de amenazas](security/THREAT-MODEL.md). Los riesgos que afectan al uso son:
 
 - **Datos o citas inventados.** El LLM puede inventar datos o dar citas incorrectas (R2). Toda afirmación clínica debe llevar cita y, sin evidencia, el sistema se abstiene (artículo II de la constitución). El usuario debe comprobar siempre la fuente citada.
 - **Extracción deficiente de los PDF.** Tablas y columnas mal extraídas pueden empeorar la recuperación y las citas (R7).

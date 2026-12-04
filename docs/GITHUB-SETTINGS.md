@@ -46,6 +46,12 @@ En la Fase 2 se marcarán como requeridos en `staging` y en `main` los checks de
 
 Solo en `main` se añadirá además un check que rechaza todo PR cuya rama de origen no sea `staging` (artículo VIII). Desde la Fase 4 se añadirá la evaluación frente a la línea base. Los nombres exactos de los checks se fijan al crear la CI y se anotan aquí.
 
+## Aviso privado de vulnerabilidades
+
+El aviso privado de vulnerabilidades (*private vulnerability reporting*) está activado. Estado comprobado el 2026-12-04 con la API de GitHub. Es el canal que indica [SECURITY.md](../SECURITY.md).
+
+Se gestiona en **Settings** → **Advanced Security** → **Private vulnerability reporting**, según la documentación de GitHub «Configuring private vulnerability reporting for a repository» (`https://docs.github.com/en/code-security/security-advisories/working-with-repository-security-advisories/configuring-private-vulnerability-reporting-for-a-repository`, consultada el 2026-12-04).
+
 ## Etiquetas de tipo
 
 `feat`, `fix`, `docs`, `refactor`, `test` y `chore`. Cada issue lleva una.
