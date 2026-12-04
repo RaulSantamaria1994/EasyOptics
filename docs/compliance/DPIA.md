@@ -114,4 +114,4 @@ Hay que rehacer este análisis, y probablemente hacer una DPIA completa, si ocur
 - [Finalidad prevista](../INTENDED-PURPOSE.md).
 - [Análisis del AI Act](AI-ACT.md).
 - [Ficha del sistema](../SYSTEM-CARD.md).
-- Modelo de amenazas: `docs/security/THREAT-MODEL.md` (F0-10).
+- [Modelo de amenazas](../security/THREAT-MODEL.md).

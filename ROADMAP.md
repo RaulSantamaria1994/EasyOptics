@@ -157,11 +157,11 @@ Probabilidad e impacto: A = alta, M = media, B = baja.
 |---|---|---|---|---|
 | R1 | Las licencias o la reserva de TDM de alguna guía o ficha impiden incorporarla al corpus | M | A | Comprobación por fuente en el manifiesto (F0-09). Fuentes alternativas. El corpus no se redistribuye. |
 | R2 | El asistente inventa datos o da citas incorrectas | M | A | Artículos II y XIV de la constitución. Abstención. Evaluación de faithfulness y de exactitud de citas (F4 y F5). |
-| R3 | Inyección de prompt indirecta en los documentos ingeridos | M | A | Los documentos se tratan como no confiables. Guardrails (F8). Preguntas adversariales en el dataset. |
+| R3 | Inyección de prompt indirecta en los documentos ingeridos | M | A | Los documentos se tratan como no confiables. Guardrails (F8). Preguntas adversariales en el dataset. T-03 y SEC-003 del [modelo de amenazas](docs/security/THREAT-MODEL.md). |
 | R4 | La finalidad deriva hacia el diagnóstico o la recomendación a pacientes, lo que convertiría el sistema en software sanitario (MDSW) de alto riesgo | B | A | Finalidad prevista (F0-03). Análisis MDR (F0-08). Cambiarla exige enmendar la constitución. |
-| R5 | Los usuarios introducen datos de pacientes | M | A | Aviso. Detección de PII sin guardarla ni registrarla (F8). |
-| R6 | Un agente de IA inventa datos o decisiones durante el desarrollo | M | A | Toda duda es una pregunta. Plan con visto bueno. Revisión humana de cada PR. |
+| R5 | Los usuarios introducen datos de pacientes | M | A | Aviso. Detección de PII sin guardarla ni registrarla (F8). T-07, T-08 y SEC-008 del modelo de amenazas. |
+| R6 | Un agente de IA inventa datos o decisiones durante el desarrollo | M | A | Toda duda es una pregunta. Plan con visto bueno. Revisión humana de cada PR. D-01 a D-04 del modelo de amenazas. |
 | R7 | La extracción de los PDF (tablas, columnas) es deficiente y empeora el chunking y las citas | A | M | ADR de chunking por secciones. Métricas de recuperación por fuente (F3 y F4). |
 | R8 | Los datos del catálogo quedan desactualizados o difieren entre mercados | A | M | Vigencia, mercado y estado de revisión en cada fila. Ingesta incremental (F6). |
-| R9 | El coste de la API del LLM se descontrola | M | M | Límites de tokens y de coste por petición (F8). Coste por consulta como métrica (F4). |
+| R9 | El coste de la API del LLM se descontrola | M | M | Límites de tokens y de coste por petición (F8). Coste por consulta como métrica (F4). T-01, T-09, SEC-001 y SEC-002 del modelo de amenazas. |
 | R10 | La disponibilidad del experto bloquea el dataset dorado y las revisiones | M | M | Dataset por categorías que crece de forma incremental. Las fases no avanzan sin él. |
