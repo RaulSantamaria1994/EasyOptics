@@ -31,7 +31,7 @@ Cada documento se enlaza cuando se crea. Los que aún no existen se indican con 
 - [Cumplimiento normativo](docs/compliance/README.md): [AI Act](docs/compliance/AI-ACT.md), [protección de datos](docs/compliance/DPIA.md) [producto sanitario (MDR)](docs/compliance/MDR.md), [derechos de autor](docs/compliance/COPYRIGHT.md), [licencias](docs/compliance/LICENSING.md) y [fuentes de datos](docs/compliance/DATA-SOURCES.md)
 - [Ficha del sistema](docs/SYSTEM-CARD.md)
 - Seguridad: [modelo de amenazas](docs/security/THREAT-MODEL.md) y [política de seguridad](SECURITY.md)
-- Plan de evaluación: `docs/EVALUATION.md` (F0-11)
+- [Plan de evaluación](docs/EVALUATION.md)
 
 ## Licencia
 

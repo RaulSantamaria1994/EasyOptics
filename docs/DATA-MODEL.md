@@ -79,7 +79,7 @@ erDiagram
 1. **Esquema de atributos.** Se definen los atributos de la categoría (nombre, tipo, unidad, obligatorio o no, si se puede filtrar), cada uno con la fuente que lo publica.
 2. **Migración.** Una migración de Alembic crea la tabla tipada de la categoría e inserta su fila en `category` y sus filas en `category_attribute`.
 3. **Reglas de validación.** Se añaden las comprobaciones propias de la categoría (rangos válidos, unidades, campos obligatorios) a las comprobaciones comunes de calidad.
-4. **Evaluación.** Se añaden las preguntas de la categoría al dataset dorado, organizado por categoría y por fuente (`docs/EVALUATION.md`, F0-11).
+4. **Evaluación.** Se añaden las preguntas de la categoría al dataset dorado, organizado por categoría y por fuente ([EVALUATION.md](EVALUATION.md)).
 
 No se modifican el router ni la herramienta de búsqueda ([ADR 0005](adr/0005-sql-catalog-with-tool-calling.md)). Un test lo comprueba (F6).
 

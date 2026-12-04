@@ -24,7 +24,7 @@ Este documento reúne los comandos para trabajar con el proyecto. Los comandos c
 
 ## Evaluación
 
-**Disponible desde la Fase 2.** El runner de evaluación llega en la Fase 4 (ver `docs/EVALUATION.md`, F0-11).
+**Disponible desde la Fase 2.** El runner de evaluación llega en la Fase 4 (ver el [plan de evaluación](EVALUATION.md)).
 
 ## Arranque
 
