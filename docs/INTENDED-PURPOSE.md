@@ -1,6 +1,6 @@
 # Finalidad prevista de EasyOptics
 
-Este documento fija para qué sirve EasyOptics, quién lo usa y qué queda fuera. Es la referencia del artículo I de la constitución del proyecto y de los análisis del AI Act y del MDR. No contiene análisis jurídico: la calificación normativa se hace en los encargos F0-07 (AI Act) y F0-08 (MDR).
+Este documento fija para qué sirve EasyOptics, quién lo usa y qué queda fuera. Es la referencia del artículo I de la constitución del proyecto y de los análisis del AI Act y del MDR. No contiene análisis jurídico: la calificación normativa está en [compliance/AI-ACT.md](compliance/AI-ACT.md) y [compliance/MDR.md](compliance/MDR.md).
 
 ## 1. Declaración de finalidad
 

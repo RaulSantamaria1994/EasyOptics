@@ -8,7 +8,7 @@ El estado del proyecto vive en este archivo y en GitHub (issues, PRs y milestone
 
 | Fase | Milestone | Estado |
 |---|---|---|
-| F0 Documentación | [F0 Documentación](https://github.com/RaulSantamaria1994/EasyOptics/milestone/1) | En curso |
+| F0 Documentación | [F0 Documentación](https://github.com/RaulSantamaria1994/EasyOptics/milestone/1) | Completada |
 | F1 Desglose en issues | [F1 Desglose](https://github.com/RaulSantamaria1994/EasyOptics/milestone/2) | Pendiente |
 | F2 Cimientos técnicos | [F2 Cimientos](https://github.com/RaulSantamaria1994/EasyOptics/milestone/3) | Pendiente |
 | F3 Ingesta y corpus | [F3 Ingesta](https://github.com/RaulSantamaria1994/EasyOptics/milestone/4) | Pendiente |
@@ -46,8 +46,9 @@ Además de su criterio propio, ninguna fase se cierra hasta que:
   - `docs/compliance/COPYRIGHT.md`, `docs/compliance/LICENSING.md`, `docs/compliance/DATA-SOURCES.md` y `NOTICE` (F0-09).
   - `docs/security/THREAT-MODEL.md` y `SECURITY.md` (F0-10).
   - `docs/EVALUATION.md` (F0-11).
+  - Cierre de la fase (#37): `docs/REQUIREMENTS.md`, índice de todos los requisitos.
 - **Criterio de salida:** todos los documentos de F0-01 a F0-11 están fusionados y son coherentes entre sí. Ningún documento contiene datos sin fuente o sin confirmar. Las preguntas que quedaron pendientes con permiso del humano están listadas en este archivo.
-- **Estado:** En curso.
+- **Estado:** Completada el 2026-12-04. La revisión de coherencia del cierre está en el PR de #37.
 
 ### F1 Desglose en issues
 

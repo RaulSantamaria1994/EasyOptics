@@ -19,6 +19,8 @@ La [ficha del sistema](../SYSTEM-CARD.md) resume las conclusiones de todos estos
 
 ## Requisitos de cumplimiento
 
+El índice de todos los requisitos del proyecto, no solo los de cumplimiento, está en [REQUIREMENTS.md](../REQUIREMENTS.md).
+
 | ID | Resumen | Documento |
 |---|---|---|
 | CMP-001 a CMP-007 | Usuarios, uso previsto y exclusiones | [INTENDED-PURPOSE.md](../INTENDED-PURPOSE.md) |
