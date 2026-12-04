@@ -9,7 +9,7 @@ El estado del proyecto vive en este archivo y en GitHub (issues, PRs y milestone
 | Fase | Milestone | Estado |
 |---|---|---|
 | F0 Documentación | [F0 Documentación](https://github.com/RaulSantamaria1994/EasyOptics/milestone/1) | Completada |
-| F1 Desglose en issues | [F1 Desglose](https://github.com/RaulSantamaria1994/EasyOptics/milestone/2) | Pendiente |
+| F1 Desglose en issues | [F1 Desglose](https://github.com/RaulSantamaria1994/EasyOptics/milestone/2) | En curso |
 | F2 Cimientos técnicos | [F2 Cimientos](https://github.com/RaulSantamaria1994/EasyOptics/milestone/3) | Pendiente |
 | F3 Ingesta y corpus | [F3 Ingesta](https://github.com/RaulSantamaria1994/EasyOptics/milestone/4) | Pendiente |
 | F4 Evaluación | [F4 Evaluación](https://github.com/RaulSantamaria1994/EasyOptics/milestone/5) | Pendiente |
@@ -53,9 +53,9 @@ Además de su criterio propio, ninguna fase se cierra hasta que:
 ### F1 Desglose en issues
 
 - **Objetivo:** convertir cada funcionalidad en historias de usuario y en issues lo bastante pequeñas para revisarse en un único PR.
-- **Entregables:** un `docs/features/NNN-nombre.md` por funcionalidad, con historias de usuario, criterios de aceptación y la lista de issues en que se divide.
+- **Entregables:** un `docs/features/NNN-nombre.md` por funcionalidad, con historias de usuario, criterios de aceptación y la lista de issues en que se divide. La lista de funcionalidades, la plantilla y la trazabilidad de requisitos están en [docs/features/README.md](docs/features/README.md) (#39).
 - **Criterio de salida:** cada funcionalidad tiene su documento y su lista de issues, y cada issue cabe en un único PR pequeño.
-- **Estado:** Pendiente.
+- **Estado:** En curso.
 
 ### F2 Cimientos técnicos
 

@@ -29,7 +29,7 @@ Cada documento se enlaza cuando se crea. Los que aún no existen se indican con 
 - Comandos, estilo y configuración de GitHub: [docs/COMMANDS.md](docs/COMMANDS.md), [docs/STYLE.md](docs/STYLE.md) y [docs/GITHUB-SETTINGS.md](docs/GITHUB-SETTINGS.md)
 - [Arquitectura](docs/ARCHITECTURE.md), [decisiones (ADR)](docs/adr/) y [modelo de datos](docs/DATA-MODEL.md)
 - [Cumplimiento normativo](docs/compliance/README.md): [AI Act](docs/compliance/AI-ACT.md), [protección de datos](docs/compliance/DPIA.md) [producto sanitario (MDR)](docs/compliance/MDR.md), [derechos de autor](docs/compliance/COPYRIGHT.md), [licencias](docs/compliance/LICENSING.md) y [fuentes de datos](docs/compliance/DATA-SOURCES.md)
-- [Índice de requisitos](docs/REQUIREMENTS.md)
+- [Índice de requisitos](docs/REQUIREMENTS.md) y [funcionalidades](docs/features/README.md)
 - [Ficha del sistema](docs/SYSTEM-CARD.md)
 - Seguridad: [modelo de amenazas](docs/security/THREAT-MODEL.md) y [política de seguridad](SECURITY.md)
 - [Plan de evaluación](docs/EVALUATION.md)
