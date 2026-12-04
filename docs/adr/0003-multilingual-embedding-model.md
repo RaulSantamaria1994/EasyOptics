@@ -29,6 +29,8 @@ Los usuarios preguntan en español, pero las fuentes pueden estar en otro idioma
 
 Se propone usar un **modelo de embeddings multilingüe** que se accede a través del puerto `EmbeddingModel`. Este ADR no fija un modelo concreto. La lista de candidatos y la elección se hacen en F4, comprobando cada criterio en la ficha oficial del modelo y midiendo con el dataset dorado. Por eso el estado es «Propuesto».
 
+Por decisión del humano (#31), de momento el modelo se ejecuta en local ([ADR 0006](0006-llm-provider-abstraction.md), decisión provisional). Los candidatos deben poder ejecutarse así.
+
 ### Consecuencias
 
 - Bueno: el modelo se puede cambiar sin tocar el resto del sistema, gracias al puerto y al versionado de embeddings ([ADR 0010](0010-embedding-versioning.md)).

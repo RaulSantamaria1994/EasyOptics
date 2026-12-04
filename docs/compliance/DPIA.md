@@ -22,7 +22,7 @@ Los ha confirmado el humano o los fijan los documentos del proyecto:
 - **Datos guardados:** EasyOptics no guarda datos personales.
 - **Datos de pacientes:** está prohibido introducirlos. Los datos identificativos que escriba el usuario se detectan y no se guardan ni se registran (CMP-005 de [INTENDED-PURPOSE.md](../INTENDED-PURPOSE.md) y artículo VI de la [constitución](../CONSTITUTION.md)).
 - **Contenido del corpus y del catálogo:** guías clínicas, fichas técnicas y catálogos de productos. No contienen datos de pacientes.
-- **Proveedor de LLM:** estará establecido en la Unión Europea o en Estados Unidos. Aún no está elegido ([ADR 0006](../adr/0006-llm-provider-abstraction.md)).
+- **Modelos:** de momento, el LLM, el modelo de embeddings y el reranker se ejecutan en local, en la máquina del autor (decisión del humano en #29 y #31, [ADR 0006](../adr/0006-llm-provider-abstraction.md)). Si en el futuro se usa un proveedor externo, estará establecido en la Unión Europea o en Estados Unidos.
 
 ## 3. Qué datos personales podrían tratarse
 
@@ -81,7 +81,9 @@ Se cumple como máximo un criterio (el 10). Con un solo criterio, la lista de la
 
 ## 6. Proveedor de LLM y transferencias internacionales
 
-Las consultas se envían al proveedor del LLM y, si se usa un servicio externo de embeddings, también a ese servicio. Si una consulta contuviera datos personales, enviarla a un proveedor fuera de la Unión sería una transferencia internacional.
+**Situación con modelos locales.** Mientras los modelos se ejecuten en la máquina del autor, las consultas no se envían a ningún tercero y no hay transferencia internacional. Esta sección se aplica si se pasa a un proveedor externo de LLM o de embeddings.
+
+Con un proveedor externo, las consultas se enviarían a ese proveedor. Si una consulta contuviera datos personales, enviarla a un proveedor fuera de la Unión sería una transferencia internacional.
 
 - **Principio general (artículo 44):** solo se transfieren datos personales a un tercer país si se cumplen las condiciones del capítulo V del RGPD.
 - **Decisión de adecuación (artículo 45):** permite transferir sin autorización específica a un país que la Comisión ha declarado adecuado. Para Estados Unidos, la Decisión de Ejecución (UE) 2023/1795 declara adecuado el nivel de protección para los datos transferidos a las entidades estadounidenses que figuran en la lista del Marco de Privacidad de Datos, publicada por el Departamento de Comercio de Estados Unidos (artículo 1 de la Decisión).
@@ -106,6 +108,7 @@ Hay que rehacer este análisis, y probablemente hacer una DPIA completa, si ocur
 - **Uso por terceros:** otras personas usan EasyOptics. Habría datos de usuarios, cuentas o registros de uso.
 - **Datos personales guardados:** se empieza a guardar cualquier dato personal, por ejemplo consultas, registros con identificadores o direcciones IP.
 - **Datos de pacientes:** cualquier funcionalidad de CMP-007, en especial la letra e), que trata datos de pacientes o historias clínicas.
+- **Proveedor externo:** se pasa de los modelos locales a un proveedor externo de LLM o de embeddings.
 - **Proveedor fuera de la UE:** se elige un proveedor de LLM o de embeddings fuera de la Unión Europea, o la Decisión de Ejecución (UE) 2023/1795 deja de estar en vigor.
 - **Cambio de normas o de lista:** cambia el RGPD o la lista de la AEPD.
 

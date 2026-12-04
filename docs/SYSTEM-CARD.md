@@ -46,20 +46,22 @@ El detalle de las capas y los flujos está en [ARCHITECTURE.md](ARCHITECTURE.md)
 
   Cada documento entra solo con su entrada en el manifiesto de fuentes (artículo VII de la [constitución](CONSTITUTION.md)). El inventario con la licencia de cada documento está en [DATA-SOURCES.md](compliance/DATA-SOURCES.md). BCLA CLEAR 2021 queda excluido porque no tiene licencia abierta y su editor reserva la minería de textos.
 - **Catálogos:** dos catálogos de prueba al arrancar, uno de lentes de contacto y otro de lentes oftálmicas. Cada fila guarda fuente, versión, mercado y estado de revisión ([DATA-MODEL.md](DATA-MODEL.md)).
-- **Datos personales:** no se guardan. Se prohíbe introducir datos de pacientes. La detección de datos personales actúa antes de cualquier llamada a un servicio externo (CMP-005 y CMP-012).
+- **Datos personales:** no se guardan. Se prohíbe introducir datos de pacientes. La detección de datos personales actúa antes de cualquier llamada a un servicio externo (CMP-005 y CMP-012). De momento, los modelos se ejecutan en local y las consultas no salen del equipo.
 
 ## 6. Modelos
 
 | Modelo | Estado | Decisión |
 |---|---|---|
-| LLM | Sin elegir. Proveedor de la UE o de EE. UU. | [ADR 0006](adr/0006-llm-provider-abstraction.md). Requisito de transferencias CMP-013 ([DPIA.md](compliance/DPIA.md)) |
-| Embeddings | Sin elegir | [ADR 0003](adr/0003-multilingual-embedding-model.md) |
-| Reranker | Sin elegir | [ADR 0004](adr/0004-hybrid-search-with-reranker.md) |
+| LLM | Modelo local, sin elegir (F4) | [ADR 0006](adr/0006-llm-provider-abstraction.md), decisión provisional |
+| Embeddings | Modelo local, sin elegir (F4) | [ADR 0003](adr/0003-multilingual-embedding-model.md) |
+| Reranker | Modelo local, sin elegir (F5) | [ADR 0004](adr/0004-hybrid-search-with-reranker.md) |
+
+De momento, los tres modelos se ejecutan en la máquina del autor. Si se pasa a un proveedor externo, se aplica el requisito de transferencias CMP-013 ([DPIA.md](compliance/DPIA.md)).
 
 Cuando se elija cada modelo, esta sección recoge:
 - su nombre y su versión;
 - su licencia;
-- sus capacidades y limitaciones, según la documentación que el proveedor del modelo de uso general debe facilitar (artículo 53.1.b del AI Act).
+- sus capacidades y limitaciones. La fuente es la documentación que el proveedor del modelo de uso general debe facilitar (artículo 53.1.b del AI Act) o, si el modelo está exento de esa obligación por el artículo 53.2, la información sobre su uso que publica el proveedor ([AI-ACT.md](compliance/AI-ACT.md), sección 7.3). En los dos casos se completa con los resultados de la evaluación.
 
 ## 7. Limitaciones y riesgos conocidos
 

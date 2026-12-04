@@ -26,7 +26,14 @@ El stack exige que el LLM y los embeddings vayan detrás de interfaces intercamb
 
 Se elige un **puerto propio `LLMClient`** con un contrato mínimo: generación con mensajes, definición de herramientas, llamadas a herramientas, límites de tokens y uso devuelto (tokens y coste). Hay un adaptador por proveedor en `infrastructure`. `bootstrap.py` lo elige según la configuración. Un adaptador puede apoyarse internamente en una librería de terceros sin que eso salga de la capa de infraestructura.
 
-La elección del proveedor y su modelo queda fuera de este ADR. Se decide con la evaluación y con el análisis de compliance ([DPIA.md](../compliance/DPIA.md) y [LICENSING.md](../compliance/LICENSING.md), sección 2.3).
+La elección del proveedor y su modelo queda fuera de este ADR. Se decide con la evaluación y con el análisis de compliance ([DPIA.md](../compliance/DPIA.md) y [LICENSING.md](../compliance/LICENSING.md)).
+
+### Decisión provisional sobre dónde se ejecuta el modelo
+
+Por decisión del humano (#29 y #31), de momento el LLM, el modelo de embeddings y el reranker se ejecutan **en local**, en la máquina del autor, detrás de sus puertos. El LLM local genera las respuestas y hace de juez en la evaluación ([EVALUATION.md](../EVALUATION.md)).
+
+- El entorno de ejecución y los modelos concretos se eligen en F4, con su ADR.
+- La decisión no tiene fecha de fin. Pasar a un proveedor externo exige un ADR propio y revisar [DPIA.md](../compliance/DPIA.md), [AI-ACT.md](../compliance/AI-ACT.md), [COPYRIGHT.md](../compliance/COPYRIGHT.md), [LICENSING.md](../compliance/LICENSING.md) (sección 2.3) y el [modelo de amenazas](../security/THREAT-MODEL.md).
 
 ### Consecuencias
 

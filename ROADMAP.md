@@ -163,5 +163,5 @@ Probabilidad e impacto: A = alta, M = media, B = baja.
 | R6 | Un agente de IA inventa datos o decisiones durante el desarrollo | M | A | Toda duda es una pregunta. Plan con visto bueno. Revisión humana de cada PR. D-01 a D-04 del modelo de amenazas. |
 | R7 | La extracción de los PDF (tablas, columnas) es deficiente y empeora el chunking y las citas | A | M | ADR de chunking por secciones. Métricas de recuperación por fuente (F3 y F4). |
 | R8 | Los datos del catálogo quedan desactualizados o difieren entre mercados | A | M | Vigencia, mercado y estado de revisión en cada fila. Ingesta incremental (F6). |
-| R9 | El coste de la API del LLM se descontrola | M | M | Límites de tokens y de coste por petición (F8). Coste por consulta como métrica (F4). T-01, T-09, SEC-001 y SEC-002 del modelo de amenazas. |
+| R9 | El consumo del LLM se descontrola: agota los recursos de la máquina con el modelo local actual o, con un proveedor externo, dispara el coste de la API | M | M | Límites de tokens y de coste por petición (F8). Coste por consulta como métrica (F4). T-01, T-09, SEC-001 y SEC-002 del modelo de amenazas. |
 | R10 | La disponibilidad del experto bloquea el dataset dorado y las revisiones | M | M | Dataset por categorías que crece de forma incremental. Las fases no avanzan sin él. |

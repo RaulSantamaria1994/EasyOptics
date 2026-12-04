@@ -26,13 +26,13 @@ Cualquier licencia que no aparezca en la tabla sigue el camino de «Requieren re
 
 Se aplica la tabla a cada dependencia directa. La lista de dependencias y sus licencias se obtendrá del SBOM, que es un entregable de F2 ([ROADMAP.md](../../ROADMAP.md)).
 
-### 2.2 Modelos de embeddings y reranker
+### 2.2 Modelos locales: LLM, embeddings y reranker
 
-Los pesos de un modelo pueden tener licencia propia con restricciones de uso, por ejemplo comercial o por número de usuarios. El ADR que elija el modelo ([ADR 0003](../adr/0003-multilingual-embedding-model.md) y [ADR 0004](../adr/0004-hybrid-search-with-reranker.md)) registra su licencia y la clasifica con la tabla. Si se usa por API, se aplican los términos del proveedor (sección 2.3).
+De momento, los tres modelos se ejecutan en local ([ADR 0006](../adr/0006-llm-provider-abstraction.md), decisión provisional). Los pesos de un modelo pueden tener licencia propia con restricciones de uso, por ejemplo comercial o por número de usuarios. El ADR que elija cada modelo (el de F4 para el LLM, el [ADR 0003](../adr/0003-multilingual-embedding-model.md) y el [ADR 0004](../adr/0004-hybrid-search-with-reranker.md)) registra su licencia y la clasifica con la tabla. El entorno de ejecución local es una dependencia de código y sigue la sección 2.1.
 
 ### 2.3 Proveedor de LLM y modelos por API
 
-Al elegir proveedor ([ADR 0006](../adr/0006-llm-provider-abstraction.md)), el ADR registra:
+Esta sección se aplica si se pasa a un proveedor externo. Al elegirlo, su ADR registra:
 - sus términos de uso aplicables al uso previsto, incluido el uso profesional;
 - quién tiene los derechos sobre las salidas;
 - si el proveedor usa las entradas para entrenar sus modelos;
