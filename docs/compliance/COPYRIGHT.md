@@ -42,7 +42,7 @@ Todas las fuentes se consultaron el 2026-12-03.
 | Descargar el documento y guardar una copia local | Reproducción (artículo 2 de la Directiva 2001/29/CE) | La licencia de la fuente o la excepción de minería de textos y datos (sección 5) |
 | Extraer el texto, trocearlo y guardar los fragmentos | Reproducción | Igual que el anterior |
 | Calcular embeddings e índices de búsqueda | Reproducción y análisis automatizado | Igual que el anterior |
-| Enviar fragmentos al LLM para generar una respuesta | Reproducción (copias provisionales en el proveedor) | La licencia de la fuente. El artículo 5.1 de la Directiva 2001/29/CE exime las copias provisionales transitorias o accesorias que forman parte de un proceso tecnológico para una utilización lícita, pero no cubriría las copias que el proveedor conserve más allá de ese proceso |
+| Enviar fragmentos al LLM para generar una respuesta | Reproducción. Con el modelo local actual ([ADR 0006](../adr/0006-llm-provider-abstraction.md)), las copias son provisionales y se hacen en la máquina del autor. Con un proveedor externo, habría copias provisionales en el proveedor | La licencia de la fuente. Con un proveedor externo: el artículo 5.1 de la Directiva 2001/29/CE exime las copias provisionales transitorias o accesorias que forman parte de un proceso tecnológico para una utilización lícita, pero no cubriría las copias que el proveedor conserve más allá de ese proceso |
 | Mostrar en la respuesta fragmentos literales o reformulados, con su cita | Reproducción y, si se reformula, transformación | La licencia de la fuente (secciones 6 y 7) |
 
 ## 5. Minería de textos y datos

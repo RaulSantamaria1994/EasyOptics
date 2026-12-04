@@ -123,7 +123,13 @@ En la redacción del Ómnibus, los proveedores y responsables del despliegue ado
 
 ### 7.3 Modelos de IA de uso general
 
-Las obligaciones del artículo 53 recaen en el proveedor del modelo de uso general, no en EasyOptics. Entre ellas está la de entregar documentación a los proveedores de sistemas que integran el modelo (artículo 53.1.b). Esa documentación es una fuente para la ficha del sistema ([SYSTEM-CARD.md](../SYSTEM-CARD.md)) cuando se elija el proveedor ([ADR 0006](../adr/0006-llm-provider-abstraction.md)).
+Las obligaciones del artículo 53 recaen en el proveedor del modelo de uso general, no en EasyOptics. Entre ellas está la de entregar documentación a los proveedores de sistemas que integran el modelo (artículo 53.1.b). Esa documentación es una fuente para la ficha del sistema ([SYSTEM-CARD.md](../SYSTEM-CARD.md)).
+
+De momento, EasyOptics usa un modelo que se ejecuta en local ([ADR 0006](../adr/0006-llm-provider-abstraction.md), decisión provisional). Usarlo en local no cambia el papel del autor: sigue integrando un modelo de un tercero y sería «proveedor posterior» (artículo 3.68, sección 3).
+
+El **artículo 53.2** dice que las obligaciones del apartado 1, letras a) y b), no se aplican a los proveedores de modelos que se divulguen con una licencia libre y de código abierto que permita el acceso, la utilización, la modificación y la distribución del modelo, y cuyos parámetros, incluidos los pesos, la información sobre la arquitectura y la información sobre el uso del modelo se pongan a disposición del público. La excepción no se aplica a los modelos de uso general con riesgo sistémico. Consulta del artículo en la versión consolidada de 2026-07-27 en EUR-Lex: 2026-12-04. EUR-Lex no muestra una versión consolidada posterior.
+
+Por tanto, si el modelo elegido cumple esas condiciones, su proveedor no tiene que entregar la documentación del artículo 53.1.b. La ficha del sistema usará entonces la información sobre el uso del modelo que el propio artículo 53.2 exige publicar, completada con los resultados de la evaluación. Si el modelo cumple o no esas condiciones se comprueba con su licencia, en el ADR que lo elija (F4).
 
 ## 8. Calendario de aplicación (artículo 113)
 
@@ -154,6 +160,7 @@ Hay que rehacer este análisis si ocurre cualquiera de estas cosas:
 - **Actividad comercial** relacionada con EasyOptics.
 - **Cambio de finalidad:** cualquier funcionalidad de CMP-007 o cualquier cambio de [INTENDED-PURPOSE.md](../INTENDED-PURPOSE.md).
 - **Cambio de la conclusión del análisis MDR** ([MDR.md](MDR.md)), que hoy dice que EasyOptics no es un producto sanitario.
+- **Cambio de modelo o de proveedor:** se elige o se cambia el modelo de uso general, o se pasa de un modelo local a un proveedor externo.
 - **Nueva versión consolidada** del Reglamento (UE) 2024/1689 en EUR-Lex, posterior a la de 2026-07-27.
 
 ## 11. Documentos relacionados
