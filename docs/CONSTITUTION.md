@@ -1,7 +1,7 @@
 # Constitución de EasyOptics
 
-- **Versión:** 1.1.3
-- **Fecha:** 2026-12-03
+- **Versión:** 1.1.4
+- **Fecha:** 2026-12-04
 
 Estos son los principios no negociables de EasyOptics. Obligan a todas las personas y a todos los agentes de IA que trabajan en el proyecto, y también al asistente que resulta de él. Si una tarea choca con un artículo, la tarea se detiene y se pregunta al humano. Un artículo solo cambia mediante una enmienda (ver [Gobernanza](#gobernanza)).
 
@@ -33,7 +33,7 @@ Cada artículo tiene tres partes: el principio, su justificación y cómo se ver
 
 **Justificación.** Los cambios en un sistema RAG tienen efectos difíciles de prever. Solo una medición sistemática permite saber si un cambio mejora o empeora el sistema.
 
-**Verificación.** Desde F4, un check de CI requerido compara con la línea base y bloquea la fusión si hay regresión. Los umbrales se definen en `docs/EVALUATION.md` (F0-11).
+**Verificación.** Desde F4, un check de CI requerido compara con la línea base y bloquea la fusión si hay regresión. Los umbrales se definen en [EVALUATION.md](EVALUATION.md).
 
 ## Artículo IV. Datos estructurados en SQL
 
@@ -53,7 +53,7 @@ Cada artículo tiene tres partes: el principio, su justificación y cómo se ver
 **Justificación.** Un sistema RAG expone superficies de ataque propias: inyección de prompt directa e indirecta, envenenamiento de datos y manejo inseguro de la salida, entre otras.
 
 **Verificación.**
-- Siempre: modelo de amenazas en `docs/security/THREAT-MODEL.md` (F0-10).
+- Siempre: modelo de amenazas en [security/THREAT-MODEL.md](security/THREAT-MODEL.md).
 - Desde F2: gitleaks, pip-audit, Bandit y CodeQL en la CI.
 - Desde F4: preguntas adversariales en la evaluación.
 - Desde F8: tests de los guardrails.
@@ -181,3 +181,4 @@ Este análisis no constituye asesoramiento jurídico.
 | 1.1.1 | 2026-12-03 | PATCH: la verificación del artículo VII usa exclusiones locales en lugar de `.gitignore` (#14). |
 | 1.1.2 | 2026-12-03 | PATCH: estado de la DPIA y enlace a su análisis (#17). |
 | 1.1.3 | 2026-12-03 | PATCH: enlaces a la arquitectura y al modelo de datos en los artículos X y XIII (#21). |
+| 1.1.4 | 2026-12-04 | PATCH: enlaces al plan de evaluación y al modelo de amenazas en los artículos III y V (#32). |
