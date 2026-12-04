@@ -29,7 +29,8 @@ Estos son los principios ya fijados. Los parámetros concretos (longitud de lín
   - `SEC-`: seguridad;
   - `CMP-`: cumplimiento normativo.
 - Un ID no se reutiliza aunque se elimine su requisito.
-- Antes de asignar un ID nuevo, busca el último usado con ese prefijo en el repositorio.
+- Antes de asignar un ID nuevo, consulta el siguiente ID libre en [REQUIREMENTS.md](REQUIREMENTS.md).
+- Cada ID nuevo se añade a [REQUIREMENTS.md](REQUIREMENTS.md) en el mismo PR que lo crea.
 
 ### Fuentes y normas
 
