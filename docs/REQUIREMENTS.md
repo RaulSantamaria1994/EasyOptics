@@ -9,7 +9,7 @@ Los prefijos y las normas para asignar un ID están en [STYLE.md](STYLE.md). Un 
 | ID | Resumen | Documento |
 |---|---|---|
 | FR-001 | La API incluye el aviso en cada respuesta | [INTENDED-PURPOSE.md](INTENDED-PURPOSE.md) |
-| FR-002 | La interfaz muestra el aviso de forma visible | [INTENDED-PURPOSE.md](INTENDED-PURPOSE.md) |
+| FR-002 | La interfaz muestra el aviso de forma visible. Se aplica cuando exista una interfaz (#39) | [INTENDED-PURPOSE.md](INTENDED-PURPOSE.md) |
 | FR-003 | La API indica de forma estructurada el tipo de cada respuesta | [EVALUATION.md](EVALUATION.md) |
 
 ## No funcionales (`NFR-`)
