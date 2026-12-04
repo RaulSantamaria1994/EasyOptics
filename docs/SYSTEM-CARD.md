@@ -74,7 +74,7 @@ Los riesgos y su mitigación se gestionan en la tabla de riesgos de [ROADMAP.md]
 
 ## 8. Evaluación
 
-La calidad se mide antes de construir el RAG y en cada cambio. Las métricas son faithfulness, exactitud de las citas, abstención correcta y elección de herramienta del router, entre otras, comparadas con una línea base (artículo III de la constitución). Los umbrales y el dataset dorado se definen en `docs/EVALUATION.md` (F0-11). Esta sección recogerá los resultados cuando existan.
+La calidad se mide antes de construir el RAG y en cada cambio. Las métricas son faithfulness, exactitud de las citas, abstención correcta y elección de herramienta del router, entre otras, comparadas con una línea base (artículo III de la constitución). El dataset dorado, las métricas y la regla de regresión se definen en el [plan de evaluación](EVALUATION.md). Los umbrales se fijan en F4 con la primera línea base. Esta sección recogerá los resultados cuando existan.
 
 ## 9. Supervisión humana
 

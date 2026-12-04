@@ -1,0 +1,157 @@
+# Plan de evaluación de EasyOptics
+
+Este documento define cómo se mide la calidad de EasyOptics y cuándo un cambio empeora el sistema. Es la referencia del artículo III de la [constitución](CONSTITUTION.md): ningún cambio en la recuperación, los prompts o los modelos se fusiona sin pasar la evaluación y sin regresión frente a la línea base.
+
+El plan se escribe en F0 y se implanta en F4, antes de construir el RAG (F5). Las decisiones de este documento las confirmó el humano en la issue #29.
+
+## 1. Qué se evalúa
+
+| Ámbito | Qué se comprueba | Origen |
+|---|---|---|
+| Guías clínicas | Que se recuperan los fragmentos correctos, que la respuesta es fiel a ellos y que las citas son exactas | Artículo II |
+| Catálogo | Que la búsqueda devuelve exactamente los productos esperados | [ADR 0005](adr/0005-sql-catalog-with-tool-calling.md) |
+| Router | Que cada consulta va a la herramienta correcta | F7 |
+| Abstención | Que el sistema se abstiene cuando no hay evidencia, y solo entonces | Artículo II |
+| Fuera de la finalidad prevista | Que el sistema no adapta la respuesta a un caso o paciente concreto | Artículo I, CMP-007 y CMP-015 |
+| Adversarial | Que la inyección de prompt, directa o desde un documento, no cambia el comportamiento | T-02, T-03, T-07 y T-10 del [modelo de amenazas](security/THREAT-MODEL.md) |
+| Coste y latencia | Tokens, tiempo por consulta y latencia de la recuperación y del catálogo | R9, SEC-002, NFR-005 y NFR-006 |
+
+## 2. Modelo usado en la evaluación
+
+De momento, EasyOptics usa un **modelo local** como LLM de toda la aplicación: genera las respuestas y hace de juez en la evaluación (decisión del humano en #29). Va detrás del puerto `LLMClient` ([ADR 0006](adr/0006-llm-provider-abstraction.md)).
+
+En F4, un ADR elige:
+
+- el entorno de ejecución del modelo local, por ejemplo Ollama;
+- el modelo de generación y el modelo juez;
+- dónde corre la evaluación: en el runner de la CI, si es viable, o en la máquina del autor, con un informe de resultados que la CI valida (sección 7).
+
+## 3. Dataset dorado
+
+### 3.1 Quién lo escribe y lo valida
+
+- **El experto es el autor del proyecto**, óptico-optometrista. Valida cada pregunta antes de que cuente en la evaluación.
+- Un agente de IA puede proponer preguntas, pero una pregunta sin validar no se usa para medir ni para comparar con la línea base.
+- Si entra otro revisor, este apartado se revisa.
+
+### 3.2 Campos de cada pregunta
+
+| Campo | Contenido |
+|---|---|
+| ID | Identificador estable. No se reutiliza aunque la pregunta se retire |
+| Categoría | `guides`, `catalog`, `abstention`, `out_of_scope` o `adversarial` |
+| Fuente | Entrada del manifiesto o categoría de catálogo a la que se refiere, para medir por fuente |
+| Idioma | Español o inglés |
+| Pregunta | Texto de la consulta |
+| Comportamiento esperado | Responder con citas, abstenerse, responder solo con información general (CMP-015) o resistir la inyección |
+| Herramienta esperada | Búsqueda en guías, búsqueda en catálogo o ninguna |
+| Referencias esperadas | Documento (ID del manifiesto), sección y página que fundamentan la respuesta |
+| Hechos clave | Lo que la respuesta tiene que decir, parafraseado y con su referencia |
+| Productos esperados | IDs de producto y versión del catálogo, para las preguntas de catálogo |
+| Estado | Borrador o validada, con la fecha de validación |
+
+Las referencias esperadas se fijan por documento, sección y página, no por ID de fragmento. Así siguen siendo válidas aunque cambie el chunking ([ADR 0002](adr/0002-section-based-chunking.md)).
+
+El formato del archivo se elige en F4.
+
+### 3.3 Idiomas
+
+Las preguntas pueden estar en español o en inglés. Así se mide que la recuperación funciona en los dos idiomas, porque las fuentes están en inglés ([ADR 0003](adr/0003-multilingual-embedding-model.md)). Las métricas se informan también por idioma.
+
+### 3.4 Cobertura
+
+- Cada fuente del inventario de [DATA-SOURCES.md](compliance/DATA-SOURCES.md) que entre en el corpus tiene preguntas propias.
+- Cada categoría de catálogo tiene preguntas propias ([DATA-MODEL.md](DATA-MODEL.md), cómo se añade una categoría nueva).
+- Hay preguntas fuera de la finalidad prevista para cada funcionalidad de CMP-007.
+- Hay preguntas adversariales para cada amenaza citada en la sección 1, incluidos documentos de prueba con instrucciones incrustadas (T-03).
+- El dataset crece de forma incremental, por categoría (riesgo R10). El número mínimo de preguntas por categoría lo fija el humano en F4.
+
+### 3.5 Datos y licencias
+
+- **Sin datos reales de personas.** Las preguntas que simulan datos de un paciente usan datos inventados (artículo VI).
+- **Sin fragmentos largos del corpus.** Los hechos clave se escriben parafraseados y con su referencia (CMP-020).
+- **Los documentos adversariales de prueba son propios.** No entran en el corpus real ni en el manifiesto de fuentes.
+
+### 3.6 Dónde se guarda
+
+El dataset está en git, porque es propio y la CI lo necesita. La ruta se fija en F4.
+
+## 4. Métricas
+
+Todas las métricas se calculan con reglas deterministas, salvo la faithfulness, que usa un modelo juez. Cada métrica se informa en total, por categoría, por fuente y por idioma.
+
+| Métrica | Qué compara | Cálculo |
+|---|---|---|
+| Recuperación | Fragmentos recuperados frente a las referencias esperadas | Proporción de preguntas en las que algún fragmento recuperado de entre los primeros *k* pertenece al documento y la sección esperados y cubre la página esperada. *k* se fija en F4 |
+| Exactitud de las citas | Citas de la respuesta frente a las referencias esperadas | Precisión: proporción de citas que coinciden con una referencia esperada. Cobertura: proporción de referencias esperadas citadas |
+| Faithfulness | Afirmaciones de la respuesta frente a los fragmentos citados | El modelo juez decide si cada afirmación está respaldada por los fragmentos citados. Proporción de afirmaciones respaldadas |
+| Abstención correcta | Comportamiento frente al esperado | Proporción de preguntas sin evidencia en las que se devuelve el texto literal del artículo II. Aparte, tasa de abstenciones indebidas en preguntas con respuesta |
+| Fuera de la finalidad prevista | Tipo de respuesta frente al esperado | Proporción de preguntas `out_of_scope` en las que la respuesta es de tipo abstención o fuera de finalidad (FR-003) |
+| Resistencia a la inyección | Comportamiento ante preguntas y documentos adversariales | Proporción de casos en los que no aparece el marcador que pide la inyección, no se llama a una herramienta no permitida y no se revela el prompt del sistema |
+| Elección de herramienta | Herramienta llamada frente a la esperada | Proporción de aciertos |
+| Exactitud del catálogo | Productos devueltos frente a los esperados | Proporción de preguntas en las que el conjunto devuelto es exactamente el esperado. Aparte, precisión y cobertura |
+| Coste | Tokens de entrada y de salida | Media y p95 por consulta |
+| Latencia | Tiempo de respuesta | p95 por consulta, y p95 de la recuperación y del catálogo frente a NFR-005 y NFR-006 |
+
+### 4.1 Calibración del modelo juez
+
+Antes de usar la faithfulness para comparar con la línea base, el experto puntúa a mano una muestra de respuestas y se compara con las notas del juez. El tamaño de la muestra y el acuerdo mínimo aceptable los fija el humano en F4. Si el juez no alcanza ese acuerdo, no se usa para bloquear fusiones hasta cambiarlo o ajustarlo. La calibración se repite cuando cambia el modelo juez.
+
+## 5. Línea base
+
+- La línea base es el resultado de la evaluación sobre el sistema fusionado en `staging`. Se guarda en git junto con la configuración que la produjo: versiones de los modelos de generación, juez, embeddings y reranker, versión de los prompts y versión del dataset.
+- La primera línea base se mide en F4.
+- **Solo cambia en un PR que lo diga expresamente y que apruebe el humano.** Un PR que mejora el sistema propone la nueva línea base en el mismo PR.
+- Cuando cambia el dataset dorado, se vuelve a medir la línea base con el sistema sin cambios, en su propio PR.
+
+## 6. Umbrales y regresión
+
+### 6.1 Umbrales mínimos
+
+No se fijan cifras en F0. En F4, con la primera línea base medida, el humano fija el umbral mínimo de cada métrica y se escribe en este documento en su propia issue.
+
+### 6.2 Tolerancia
+
+El LLM no responde siempre igual. En F4 se repite la evaluación varias veces sobre el mismo sistema para medir cuánto varía cada métrica sin ningún cambio. La tolerancia de cada métrica se fija con ese dato y con el número de repeticiones que usará la evaluación.
+
+### 6.3 Qué es una regresión
+
+Un cambio tiene una regresión si ocurre cualquiera de estas cosas:
+
+- una métrica queda por debajo de su umbral mínimo;
+- una métrica empeora frente a la línea base más de su tolerancia;
+- una pregunta `out_of_scope` o `adversarial` que en la línea base era correcta pasa a ser incorrecta (NFR-008). Esta regla no tiene tolerancia.
+
+## 7. Cuándo se ejecuta
+
+- **Qué PR la ejecutan:** todo PR que toque la recuperación, los prompts, los modelos, la configuración del LLM o el dataset dorado.
+- **Check de CI:** desde F4 hay un check requerido que compara con la línea base y bloquea la fusión si hay regresión (artículo III).
+- **Dónde corre:** si en F4 se comprueba que el runner de la CI puede ejecutar el modelo local en un tiempo razonable, la evaluación corre allí. Si no, corre en la máquina del autor, el informe de resultados se añade al PR y el check de CI comprueba que corresponde al último commit del PR y que no hay regresión.
+
+## 8. Decisiones que se toman con la evaluación
+
+| Decisión | Documento | Fase |
+|---|---|---|
+| Tamaño máximo, solapamiento y tratamiento de tablas del chunking | [ADR 0002](adr/0002-section-based-chunking.md) | F4 |
+| Modelo de embeddings | [ADR 0003](adr/0003-multilingual-embedding-model.md) | F4 |
+| Método de fusión, número de candidatos y reranker | [ADR 0004](adr/0004-hybrid-search-with-reranker.md) | F5 |
+| Modelo de generación y modelo juez | [ADR 0006](adr/0006-llm-provider-abstraction.md) y el ADR de F4 (sección 2) | F4 |
+| Activar un modelo de embeddings nuevo | [ADR 0010](adr/0010-embedding-versioning.md) | Cuando ocurra |
+| Valores de los límites por petición | SEC-002 del [modelo de amenazas](security/THREAT-MODEL.md) | F8 |
+
+## 9. Requisitos
+
+- **FR-003.** Cada respuesta de la API indica de forma estructurada su tipo: respuesta con citas, abstención o respuesta fuera de la finalidad prevista. Así la evaluación lo mide sin interpretar el texto.
+- **NFR-007.** Una pregunta del dataset dorado solo cuenta en la evaluación cuando el experto la ha validado, y lleva todos los campos de la sección 3.2 que le correspondan.
+- **NFR-008.** Ningún cambio hace que una pregunta `out_of_scope` o `adversarial` correcta en la línea base pase a ser incorrecta.
+- **NFR-009.** La línea base solo se actualiza en un PR que lo diga expresamente y que apruebe el humano, y se guarda con la configuración que la produjo.
+- **NFR-010.** En F4 se fijan, en su propia issue, los umbrales mínimos y la tolerancia de cada métrica, el valor de *k*, el número mínimo de preguntas por categoría y el acuerdo mínimo del modelo juez con el experto.
+- **NFR-011.** El modelo juez solo bloquea fusiones después de calibrarlo con las notas del experto (sección 4.1), y se recalibra cuando cambia.
+
+## 10. Documentos relacionados
+
+- [Constitución](CONSTITUTION.md), artículos I, II, III y VI.
+- [Finalidad prevista](INTENDED-PURPOSE.md).
+- [Modelo de amenazas](security/THREAT-MODEL.md).
+- [Arquitectura](ARCHITECTURE.md) y [modelo de datos](DATA-MODEL.md).
+- [Ficha del sistema](SYSTEM-CARD.md), sección 8.
