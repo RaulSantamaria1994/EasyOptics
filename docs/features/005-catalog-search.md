@@ -9,7 +9,7 @@ Permitir la búsqueda paramétrica en catálogos de productos ópticos guardados
 
 El alcance lo confirmó el humano en la issue #49:
 
-- **Sin router en F6.** Igual que en [004](004-guideline-qa.md), un caso de uso de catálogo deja que el LLM rellene los argumentos de la única herramienta de catálogo, detrás del mismo endpoint y del mismo esquema de respuesta. Así las preguntas `catalog` se miden de extremo a extremo en F6. En F7 el router elige entre las dos herramientas (006).
+- **Sin router en F6.** Igual que en [004](004-guideline-qa.md), un caso de uso de catálogo deja que el LLM rellene los argumentos de la única herramienta de catálogo, detrás del mismo endpoint y del mismo esquema de respuesta. Así las preguntas `catalog` se miden de extremo a extremo en F6. Mientras no hay router, la petición lleva un campo temporal que elige la función, con guías por defecto, y la evaluación lo rellena con la herramienta esperada de cada pregunta. En F7 el router sustituye ese campo y el campo se retira (006, decisión del humano en #51).
 - **Lista de productos.** La lista sale tal cual de la herramienta, de forma estructurada, con la fuente y la versión de catálogo de cada producto. El LLM solo rellena los argumentos: no la reescribe ni la ordena.
 - **Revisión.** El estado «Correcto» o «Corregido» de la hoja solo decide qué filas entran. Todas entran en `staging`, pasan la validación y el experto revisa con los comandos de la CLI de [002](002-source-ingestion.md) los rangos ya convertidos antes de publicarlos.
 - **Fabricantes y hojas.** El agente prepara las entradas `catalog` de cada fabricante en el manifiesto y el humano confirma sus condiciones de uso. El humano documenta los nombres de las columnas de cada hoja, sin datos, en la issue de revisión de este documento al empezar F6.
@@ -103,6 +103,7 @@ Como óptico-optometrista, quiero buscar productos por sus parámetros y recibir
 - [ ] La respuesta lista todos los productos que cumplen tal como los devuelve la herramienta, con su fuente y su versión de catálogo, sin ordenarlos por idoneidad.
 - [ ] Si el esquema no puede expresar la pregunta, el sistema se abstiene.
 - [ ] La respuesta usa el mismo endpoint y el mismo esquema que [004](004-guideline-qa.md), con el aviso, el tipo y la marca de IA.
+- [ ] Un campo temporal de la petición elige entre guías y catálogo, con guías por defecto, hasta que el router lo sustituya en F7.
 
 ### HU-005-08. Añadir una categoría sin tocar la herramienta
 
@@ -148,7 +149,7 @@ Se crean en GitHub al empezar F6, en su milestone.
 | 10 | Load the contact lens catalog | chore | Primera carga, validación y revisión del experto | HU-005-06 | 4, 5, 9 |
 | 11 | Load the spectacle lens catalog | chore | Ídem para lentes oftálmicas | HU-005-06 | 4, 6, 9 |
 | 12 | Add catalog search tool | feat | Herramienta única con argumentos validados, consulta parametrizada, usuario de solo lectura y tests maliciosos | HU-005-07 | 3, 5, 6 |
-| 13 | Add catalog search use case to the endpoint | feat | Tool calling con la herramienta de catálogo, lista estructurada y abstención, en el endpoint de 004 | HU-005-07 | 12 |
+| 13 | Add catalog search use case to the endpoint | feat | Tool calling con la herramienta de catálogo, lista estructurada y abstención, en el endpoint de 004, y campo temporal de la petición que elige la función | HU-005-07 | 12 |
 | 14 | Add test category extensibility test | test | Test que añade una categoría de prueba sin tocar la herramienta | HU-005-08 | 12 |
 | 15 | Add catalog questions and baseline | test | Preguntas `catalog` validadas y métricas de catálogo en la línea base | HU-005-09 | 10, 11, 13 |
 | 16 | Document catalog commands | docs | Importación y revisión del catálogo en [COMMANDS.md](../COMMANDS.md) | HU-005-04, HU-005-05 | 9 |
