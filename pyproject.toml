@@ -13,6 +13,7 @@ build-backend = "uv_build"
 [dependency-groups]
 dev = [
     "bandit>=1.9.4",
+    "cyclonedx-bom>=9.0.2",
     "mypy>=2.4.1",
     "pip-audit>=2.10.1",
     "pytest>=9.2.0",
@@ -21,6 +22,7 @@ dev = [
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["scripts"]
 addopts = ["--strict-markers", "--strict-config"]
 
 [tool.ruff]
@@ -38,7 +40,8 @@ convention = "google"
 [tool.mypy]
 strict = true
 warn_unreachable = true
-files = ["src", "tests"]
+files = ["src", "scripts", "tests"]
+mypy_path = "scripts"
 
 [tool.bandit]
 exclude_dirs = ["tests"]

@@ -115,4 +115,30 @@ jobs:
       - name: Install the project from the lockfile
         run: uv sync --locked
       - name: Scan the source code
-        run: uv run bandit -c pyproject.toml -r src
+        run: uv run bandit -c pyproject.toml -r src scripts
+
+  sbom-licenses:
+    name: sbom-licenses
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.12"
+      - name: Install the project from the lockfile
+        run: uv sync --locked
+      - name: Generate the SBOM (CycloneDX JSON)
+        run: >-
+          uv run cyclonedx-py environment --pyproject pyproject.toml
+          --mc-type application --of JSON --output-reproducible
+          -o sbom.cdx.json .venv
+      - name: Upload the SBOM
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sbom
+          path: sbom.cdx.json
+          if-no-files-found: error
+      - name: Check licenses against the policy
+        run: uv run python scripts/check_licenses.py --sbom sbom.cdx.json
