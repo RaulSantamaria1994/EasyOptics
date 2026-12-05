@@ -1,7 +1,7 @@
 # 002. Ingesta de fuentes
 
 - **Fase:** F3 ([milestone F3 Ingesta](https://github.com/RaulSantamaria1994/EasyOptics/milestone/4)).
-- **Estado del documento:** Borrador.
+- **Estado del documento:** Aprobado.
 
 ## Objetivo
 
@@ -143,13 +143,14 @@ Se crean en GitHub al empezar F3, en su milestone.
 | 5 | Add PDF loader with structure extraction | feat | Loader que devuelve texto, encabezados y páginas, probado con PDF propios | HU-002-03 | 1 |
 | 6 | Add section-based chunker | feat | Chunking por secciones con parámetros configurables y valores provisionales aprobados en el PR | HU-002-04 | 5 |
 | 7 | Add source admission checks | feat | Rechazo por falta de entrada en el manifiesto, por sha256 distinto y por licencia o reserva sin permiso | HU-002-02 | 2 |
-| 8 | Add incremental ingestion CLI | feat | CLI que detecta cambios por hash, carga en `staging`, genera embeddings con el puerto y es idempotente | HU-002-05, HU-002-06 | 3, 4, 6, 7 |
-| 9 | Add automatic validation step | feat | Paso de `staging` a `validated` con las comprobaciones de calidad | HU-002-07 | 8 |
-| 10 | Add review and publish commands | feat | Comandos para listar, revisar y publicar | HU-002-07 | 9 |
-| 11 | Add source retirement and non-commercial report | feat | Retirada sin borrado y listado de fuentes no comerciales con contenido publicado | HU-002-08 | 8 |
-| 12 | Register initial sources in the manifest | chore | Entradas del inventario de [DATA-SOURCES.md](../compliance/DATA-SOURCES.md), con comprobaciones y sha256 confirmados por el humano | HU-002-09 | 2 |
-| 13 | Document ingestion commands | docs | Comandos de ingesta, revisión y retirada en [COMMANDS.md](../COMMANDS.md) | HU-002-05, HU-002-07, HU-002-08 | 10, 11 |
-| 14 | Close phase F3 in roadmap | docs | Comprobar el criterio de salida de F3 y actualizar ROADMAP.md | Todas | 12, 13 |
+| 8 | Add incremental ingestion CLI | feat | CLI que detecta cambios por hash, carga en `staging` y es idempotente | HU-002-05 | 3, 6, 7 |
+| 9 | Add embedding step to ingestion | feat | Generación de embeddings con el puerto `EmbeddingModel` y regeneración solo de los fragmentos cuyo hash cambió | HU-002-05, HU-002-06 | 4, 8 |
+| 10 | Add automatic validation step | feat | Paso de `staging` a `validated` con las comprobaciones de calidad | HU-002-07 | 8 |
+| 11 | Add review and publish commands | feat | Comandos para listar, revisar y publicar | HU-002-07 | 10 |
+| 12 | Add source retirement and non-commercial report | feat | Retirada sin borrado y listado de fuentes no comerciales con contenido publicado | HU-002-08 | 8 |
+| 13 | Register initial sources in the manifest | chore | Entradas del inventario de [DATA-SOURCES.md](../compliance/DATA-SOURCES.md), con comprobaciones y sha256 confirmados por el humano | HU-002-09 | 2 |
+| 14 | Document ingestion commands | docs | Comandos de ingesta, revisión y retirada en [COMMANDS.md](../COMMANDS.md) | HU-002-05, HU-002-07, HU-002-08 | 11, 12 |
+| 15 | Close phase F3 in roadmap | docs | Comprobar el criterio de salida de F3 y actualizar ROADMAP.md | Todas | 9, 13, 14 |
 
 ## Fuera de alcance
 
