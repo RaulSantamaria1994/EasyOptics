@@ -9,7 +9,7 @@ El estado del proyecto vive en este archivo y en GitHub (issues, PRs y milestone
 | Fase | Milestone | Estado |
 |---|---|---|
 | F0 Documentación | [F0 Documentación](https://github.com/RaulSantamaria1994/EasyOptics/milestone/1) | Completada |
-| F1 Desglose en issues | [F1 Desglose](https://github.com/RaulSantamaria1994/EasyOptics/milestone/2) | En curso |
+| F1 Desglose en issues | [F1 Desglose](https://github.com/RaulSantamaria1994/EasyOptics/milestone/2) | Completada |
 | F2 Cimientos técnicos | [F2 Cimientos](https://github.com/RaulSantamaria1994/EasyOptics/milestone/3) | Pendiente |
 | F3 Ingesta y corpus | [F3 Ingesta](https://github.com/RaulSantamaria1994/EasyOptics/milestone/4) | Pendiente |
 | F4 Evaluación | [F4 Evaluación](https://github.com/RaulSantamaria1994/EasyOptics/milestone/5) | Pendiente |
@@ -54,8 +54,17 @@ Además de su criterio propio, ninguna fase se cierra hasta que:
 
 - **Objetivo:** convertir cada funcionalidad en historias de usuario y en issues lo bastante pequeñas para revisarse en un único PR.
 - **Entregables:** un `docs/features/NNN-nombre.md` por funcionalidad, con historias de usuario, criterios de aceptación y la lista de issues en que se divide. La lista de funcionalidades, la plantilla y la trazabilidad de requisitos están en [docs/features/README.md](docs/features/README.md) (#39).
+  - [001 Cimientos técnicos](docs/features/001-project-foundations.md) (#41), para F2.
+  - [002 Ingesta de fuentes](docs/features/002-source-ingestion.md) (#43), para F3.
+  - [003 Evaluación](docs/features/003-evaluation.md) (#45), para F4.
+  - [004 Preguntas sobre guías](docs/features/004-guideline-qa.md) (#47), para F5.
+  - [005 Búsqueda en catálogos](docs/features/005-catalog-search.md) (#49), para F6.
+  - [006 Router](docs/features/006-query-router.md) (#51), para F7.
+  - [007 Guardrails](docs/features/007-guardrails.md) (#53), para F8.
+  - [008 Observabilidad y despliegue](docs/features/008-observability-deployment.md) (#55), para F9.
+  - Cierre de la fase (#57): revisión de coherencia, trazabilidad actualizada y criterios de salida de F4 y F8 alineados con lo aprobado.
 - **Criterio de salida:** cada funcionalidad tiene su documento y su lista de issues, y cada issue cabe en un único PR pequeño.
-- **Estado:** En curso.
+- **Estado:** Completada el 2026-12-05. La revisión de coherencia del cierre está en el PR de #57.
 
 ### F2 Cimientos técnicos
 
@@ -89,7 +98,7 @@ Además de su criterio propio, ninguna fase se cierra hasta que:
 - **Entregables:**
   - Dataset dorado, escrito y validado por el experto.
   - Runner de métricas en CI.
-- **Criterio de salida:** el dataset dorado está validado por el experto y la línea base está medida en CI.
+- **Criterio de salida:** las preguntas `guides`, `abstention`, `out_of_scope` y `adversarial` del dataset dorado están validadas por el experto y la línea base de recuperación está medida y comprobada en CI. Las demás métricas entran en la línea base en F5, F6 y F7 ([docs/features/003-evaluation.md](docs/features/003-evaluation.md), #45).
 - **Estado:** Pendiente.
 
 ### F5 RAG de guías
@@ -130,7 +139,7 @@ Además de su criterio propio, ninguna fase se cierra hasta que:
   - Defensa ante inyección de prompt.
   - Abstención.
   - Límites de coste.
-- **Criterio de salida:** el sistema pasa las preguntas adversariales y las de fuera de la finalidad prevista del dataset dorado.
+- **Criterio de salida:** el sistema pasa las preguntas adversariales y las de fuera de la finalidad prevista del dataset dorado, es decir, esas categorías alcanzan los umbrales mínimos fijados en F4 y se cumple NFR-008 (#53).
 - **Estado:** Pendiente.
 
 ### F9 Observabilidad y despliegue

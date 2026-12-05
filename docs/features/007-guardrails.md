@@ -1,7 +1,7 @@
 # 007. Guardrails
 
 - **Fase:** F8 ([milestone F8 Guardrails](https://github.com/RaulSantamaria1994/EasyOptics/milestone/9)).
-- **Estado del documento:** Borrador.
+- **Estado del documento:** Aprobado.
 
 ## Objetivo
 

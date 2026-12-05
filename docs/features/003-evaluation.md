@@ -1,7 +1,7 @@
 # 003. Evaluación
 
 - **Fase:** F4 ([milestone F4 Evaluación](https://github.com/RaulSantamaria1994/EasyOptics/milestone/5)).
-- **Estado del documento:** Borrador.
+- **Estado del documento:** Aprobado.
 
 ## Objetivo
 
@@ -157,7 +157,7 @@ Se crean en GitHub al empezar F4, en su milestone. La issue 17 se crea al empeza
 
 | # | Título (inglés) | Tipo | Alcance | Historias | Depende de |
 |---|---|---|---|---|---|
-| 1 | Review feature document 003 at the start of F4 | docs | Revisar este documento con lo aprendido en F3. Reflejar en [EVALUATION.md](../EVALUATION.md) y en el criterio de salida de F4 de [ROADMAP.md](../../ROADMAP.md) la línea base por etapas, la calibración en F5 y las categorías que se validan en F4 | Todas | — |
+| 1 | Review feature document 003 at the start of F4 | docs | Revisar este documento con lo aprendido en F3 y pasarlo a «Actualizado al empezar la fase». [EVALUATION.md](../EVALUATION.md) y [ROADMAP.md](../../ROADMAP.md) ya recogen la línea base por etapas, la calibración en F5 y las categorías que se validan en F4 (#57) | Todas | — |
 | 2 | Add ADR for local model runtime and models | docs | ADR del entorno local, los modelos de generación y juez y dónde corre la evaluación, con licencias, versiones y hashes | HU-003-01 | 1 |
 | 3 | Restrict local model service to localhost | chore | Configuración documentada del servicio y comprobación desde otra máquina | HU-003-02 | 2 |
 | 4 | Add golden dataset schema and validation | feat | Formato, ruta, validación de campos por categoría e ID únicos | HU-003-03 | 1 |

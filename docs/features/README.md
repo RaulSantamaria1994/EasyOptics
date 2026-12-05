@@ -49,20 +49,24 @@ Cada requisito de [REQUIREMENTS.md](../REQUIREMENTS.md) está asignado al menos 
 | SEC-002 | 007 |
 | SEC-003 | 004 (fragmentos como datos) y 006 (lista permitida de herramientas) |
 | SEC-004 | 001 (usuarios de base de datos) y 005 |
-| SEC-005, SEC-006, SEC-007 | 004 |
+| SEC-005 | 004 (salida del LLM) y 006 (llamadas a herramientas) |
+| SEC-006, SEC-007 | 004 |
 | SEC-008 | 007 y 008 |
-| SEC-009 | 001 (dependencias y SBOM), 002 y 003 (modelos) |
+| SEC-009 | 001 (dependencias y SBOM), 002, 003 y 004 (modelos) |
 | SEC-010 | 001 |
 | SEC-013 | 003 (se elige el entorno de ejecución local en F4) |
 | CMP-002 | 004 y 005 |
 | CMP-003, CMP-004, CMP-006, CMP-007 | 003 (preguntas fuera de la finalidad) y 007 (abstención) |
 | CMP-005, CMP-012 | 007 |
-| CMP-008, CMP-009, CMP-020 | 004 |
+| CMP-008, CMP-009 | 004, comprobados en 008 antes de la puesta en servicio |
+| CMP-020 | 004 |
 | CMP-010 | 008 (antes de la puesta en servicio) |
 | CMP-015 | 003 y 007 |
-| CMP-017, CMP-018, CMP-019 | 002 |
+| CMP-017, CMP-018 | 002 |
+| CMP-019 | 002, comprobado en 008 antes de la puesta en servicio |
 | CMP-021 | 005 |
 | CMP-023 | 001 y toda funcionalidad que añada dependencias o modelos |
+| SEC-012, CMP-011 | 008 programa las revisiones que disparan el despliegue y la puesta en servicio. Cualquier otro disparador se revisa en su propia issue |
 
 ### Requisitos sin funcionalidad
 
@@ -70,7 +74,7 @@ Cada requisito de [REQUIREMENTS.md](../REQUIREMENTS.md) está asignado al menos 
 |---|---|
 | FR-002 | No hay interfaz de usuario prevista: por ahora EasyOptics es solo una API. Se aplica cuando exista una interfaz, que exigirá su propia funcionalidad y su fase (decisión del humano en #39) |
 | SEC-011 | Regla del proceso de desarrollo, en [AGENTS.md](../../AGENTS.md) |
-| SEC-012, CMP-011, CMP-016, CMP-022 | Revisiones de documentos cuando ocurre un disparador. Se hacen en su propia issue |
+| CMP-016, CMP-022 | Revisiones de documentos cuando ocurre un disparador. Se hacen en su propia issue |
 | CMP-001 | Define los usuarios previstos. Lo aplican los roles de esta página y la finalidad de todo el sistema |
 | CMP-013 | Solo se aplica si se pasa a un proveedor externo ([ADR 0006](../adr/0006-llm-provider-abstraction.md)) |
 | CMP-014 | Se aplica a toda la documentación y al material de presentación. Se comprueba en la revisión de cada PR |

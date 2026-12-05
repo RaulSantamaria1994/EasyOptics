@@ -1,7 +1,7 @@
 # 004. Preguntas sobre guías
 
 - **Fase:** F5 ([milestone F5 RAG de guías](https://github.com/RaulSantamaria1994/EasyOptics/milestone/6)).
-- **Estado del documento:** Borrador.
+- **Estado del documento:** Aprobado.
 
 ## Objetivo
 

@@ -1,7 +1,7 @@
 # 008. Observabilidad y despliegue
 
 - **Fase:** F9 ([milestone F9 Observabilidad](https://github.com/RaulSantamaria1994/EasyOptics/milestone/10)).
-- **Estado del documento:** Borrador.
+- **Estado del documento:** Aprobado.
 
 ## Objetivo
 
