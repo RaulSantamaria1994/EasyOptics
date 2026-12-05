@@ -14,7 +14,6 @@ build-backend = "uv_build"
 dev = [
     "bandit>=1.9.4",
     "cyclonedx-bom>=9.0.2",
-    "html2text>=2025.4.15",
     "mypy>=2.4.1",
     "pip-audit>=2.10.1",
     "pytest>=9.2.0",
