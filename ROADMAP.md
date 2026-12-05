@@ -10,7 +10,7 @@ El estado del proyecto vive en este archivo y en GitHub (issues, PRs y milestone
 |---|---|---|
 | F0 Documentación | [F0 Documentación](https://github.com/RaulSantamaria1994/EasyOptics/milestone/1) | Completada |
 | F1 Desglose en issues | [F1 Desglose](https://github.com/RaulSantamaria1994/EasyOptics/milestone/2) | Completada |
-| F2 Cimientos técnicos | [F2 Cimientos](https://github.com/RaulSantamaria1994/EasyOptics/milestone/3) | Pendiente |
+| F2 Cimientos técnicos | [F2 Cimientos](https://github.com/RaulSantamaria1994/EasyOptics/milestone/3) | En curso |
 | F3 Ingesta y corpus | [F3 Ingesta](https://github.com/RaulSantamaria1994/EasyOptics/milestone/4) | Pendiente |
 | F4 Evaluación | [F4 Evaluación](https://github.com/RaulSantamaria1994/EasyOptics/milestone/5) | Pendiente |
 | F5 RAG de guías | [F5 RAG de guías](https://github.com/RaulSantamaria1994/EasyOptics/milestone/6) | Pendiente |
@@ -79,7 +79,7 @@ Además de su criterio propio, ninguna fase se cierra hasta que:
   - SBOM.
   - `docs/COMMANDS.md` con los comandos reales.
 - **Criterio de salida:** los checks de CI están activados como requeridos en `staging` y `main`, incluido el que restringe los PR a `main`, `docs/COMMANDS.md` refleja comandos que funcionan y el SBOM se genera.
-- **Estado:** Pendiente.
+- **Estado:** En curso desde el 2026-12-05 (#59).
 
 ### F3 Ingesta y corpus
 

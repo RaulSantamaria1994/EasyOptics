@@ -1,7 +1,7 @@
 # 001. Cimientos técnicos
 
 - **Fase:** F2 ([milestone F2 Cimientos](https://github.com/RaulSantamaria1994/EasyOptics/milestone/3)).
-- **Estado del documento:** Aprobado.
+- **Estado del documento:** Actualizado al empezar la fase.
 
 ## Objetivo
 
@@ -19,7 +19,7 @@ El alcance lo confirmó el humano en la issue #41:
 |---|---|
 | SEC-001 | La API escucha solo en local por defecto y un test lo comprueba (T-01). El control de acceso para exponerla es de 008 |
 | SEC-004 | Crea el usuario de base de datos de solo lectura para la consulta y el de escritura para la ingesta. Su uso es de 002 y 005 |
-| SEC-009 | Dependencias con versión fijada en el lockfile de uv, pip-audit en la CI y SBOM. Los modelos son de 002 y 003 |
+| SEC-009 | Dependencias con versión fijada en el lockfile de uv, pip-audit en la CI y SBOM. Los modelos son de 002, 003 y 004 |
 | SEC-010 | La configuración y los secretos se leen solo del entorno (`.env.example`). gitleaks en pre-commit y en la CI (T-14 y D-01) |
 | CMP-023 | Comprobación automática de las licencias de las dependencias a partir del SBOM ([LICENSING.md](../compliance/LICENSING.md), sección 3) |
 
@@ -152,7 +152,7 @@ Se crean en GitHub al empezar F2, en su milestone.
 | 11 | Add CodeQL analysis | chore | Workflow de CodeQL para Python | HU-001-07 | 9 |
 | 12 | Generate SBOM and check licenses in CI | chore | Generación del SBOM y comprobación de licencias contra la política | HU-001-08 | 9 |
 | 13 | Add source branch check for PRs to main | chore | Check que falla si un PR a `main` no sale de `staging` | HU-001-09 | 9 |
-| 14 | Document real commands and required checks | docs | COMMANDS.md y GITHUB-SETTINGS.md con los comandos y los checks reales | HU-001-10 | 3 a 13 |
+| 14 | Document real commands and required checks | docs | COMMANDS.md y GITHUB-SETTINGS.md con los comandos y los checks reales. La sección de evaluación de COMMANDS.md pasa a «Disponible desde la Fase 4» | HU-001-10 | 3 a 13 |
 | 15 | Close phase F2 in roadmap | docs | Comprobar el criterio de salida de F2 y actualizar ROADMAP.md | Todas | 14 |
 
 ## Fuera de alcance
