@@ -44,7 +44,7 @@ convention = "google"
 [tool.mypy]
 strict = true
 warn_unreachable = true
-files = ["src", "scripts", "tests"]
+files = ["src", "scripts", "migrations", "tests"]
 mypy_path = "scripts"
 
 [tool.bandit]
