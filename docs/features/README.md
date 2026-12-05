@@ -8,7 +8,7 @@ Hay una funcionalidad por fase de implementación. Un documento se enlaza cuando
 
 | Nº | Funcionalidad | Fase | Documento |
 |---|---|---|---|
-| 001 | Cimientos técnicos (`project-foundations`): esqueleto, base de datos, CI y puertas de calidad | F2 | Pendiente |
+| 001 | Cimientos técnicos (`project-foundations`): esqueleto, base de datos, CI y puertas de calidad | F2 | [001-project-foundations.md](001-project-foundations.md) |
 | 002 | Ingesta de fuentes (`source-ingestion`): manifiesto, loaders, chunking e ingesta incremental | F3 | Pendiente |
 | 003 | Evaluación (`evaluation`): dataset dorado, runner y línea base | F4 | Pendiente |
 | 004 | Preguntas sobre guías (`guideline-qa`): búsqueda híbrida, reranker, respuesta con citas y aviso | F5 | Pendiente |
