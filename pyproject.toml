@@ -12,7 +12,9 @@ build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
+    "bandit>=1.9.4",
     "mypy>=2.4.1",
+    "pip-audit>=2.10.1",
     "pytest>=9.2.0",
     "ruff>=0.17.6",
 ]
@@ -37,3 +39,6 @@ convention = "google"
 strict = true
 warn_unreachable = true
 files = ["src", "tests"]
+
+[tool.bandit]
+exclude_dirs = ["tests"]
