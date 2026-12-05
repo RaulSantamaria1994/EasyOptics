@@ -89,7 +89,7 @@ Además de su criterio propio, ninguna fase se cierra hasta que:
 - **Entregables:**
   - Dataset dorado, escrito y validado por el experto.
   - Runner de métricas en CI.
-- **Criterio de salida:** el dataset dorado está validado por el experto y la línea base está medida en CI.
+- **Criterio de salida:** las preguntas `guides`, `abstention`, `out_of_scope` y `adversarial` del dataset dorado están validadas por el experto y la línea base de recuperación está medida y comprobada en CI. Las demás métricas entran en la línea base en F5, F6 y F7 ([docs/features/003-evaluation.md](docs/features/003-evaluation.md), #45).
 - **Estado:** Pendiente.
 
 ### F5 RAG de guías
@@ -130,7 +130,7 @@ Además de su criterio propio, ninguna fase se cierra hasta que:
   - Defensa ante inyección de prompt.
   - Abstención.
   - Límites de coste.
-- **Criterio de salida:** el sistema pasa las preguntas adversariales y las de fuera de la finalidad prevista del dataset dorado.
+- **Criterio de salida:** el sistema pasa las preguntas adversariales y las de fuera de la finalidad prevista del dataset dorado, es decir, esas categorías alcanzan los umbrales mínimos fijados en F4 y se cumple NFR-008 (#53).
 - **Estado:** Pendiente.
 
 ### F9 Observabilidad y despliegue

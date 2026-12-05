@@ -2,7 +2,7 @@
 
 Este documento define cómo se mide la calidad de EasyOptics y cuándo un cambio empeora el sistema. Es la referencia del artículo III de la [constitución](CONSTITUTION.md): ningún cambio en la recuperación, los prompts o los modelos se fusiona sin pasar la evaluación y sin regresión frente a la línea base.
 
-El plan se escribe en F0 y se implanta en F4, antes de construir el RAG (F5). Las decisiones de este documento las confirmó el humano en la issue #29.
+El plan se escribe en F0 y se implanta en F4, antes de construir el RAG (F5). Las decisiones de este documento las confirmó el humano en la issue #29. La implantación por etapas (línea base, categorías del dataset y calibración del juez) la confirmó en la issue #45 y está desglosada en [docs/features/003-evaluation.md](features/003-evaluation.md).
 
 ## 1. Qué se evalúa
 
@@ -64,7 +64,7 @@ Las preguntas pueden estar en español o en inglés. Así se mide que la recuper
 - Cada categoría de catálogo tiene preguntas propias ([DATA-MODEL.md](DATA-MODEL.md), cómo se añade una categoría nueva).
 - Hay preguntas fuera de la finalidad prevista para cada funcionalidad de CMP-007.
 - Hay preguntas adversariales para cada amenaza citada en la sección 1, incluidos documentos de prueba con instrucciones incrustadas (T-03).
-- El dataset crece de forma incremental, por categoría (riesgo R10). El número mínimo de preguntas por categoría lo fija el humano en F4.
+- El dataset crece de forma incremental, por categoría (riesgo R10). En F4 se escriben y validan las categorías `guides`, `abstention`, `out_of_scope` y `adversarial`. Las preguntas `catalog` se escriben en F6, cuando existen los productos. El número mínimo de preguntas por categoría lo fija el humano en F4 para las categorías de F4, y en F6 para `catalog`.
 
 ### 3.5 Datos y licencias
 
@@ -95,12 +95,12 @@ Todas las métricas se calculan con reglas deterministas, salvo la faithfulness,
 
 ### 4.1 Calibración del modelo juez
 
-Antes de usar la faithfulness para comparar con la línea base, el experto puntúa a mano una muestra de respuestas y se compara con las notas del juez. El tamaño de la muestra y el acuerdo mínimo aceptable los fija el humano en F4. Si el juez no alcanza ese acuerdo, no se usa para bloquear fusiones hasta cambiarlo o ajustarlo. La calibración se repite cuando cambia el modelo juez.
+Antes de usar la faithfulness para comparar con la línea base, el experto puntúa a mano una muestra de respuestas y se compara con las notas del juez. La calibración se hace en F5, con las primeras respuestas, y el humano fija entonces el tamaño de la muestra y el acuerdo mínimo aceptable. Si el juez no alcanza ese acuerdo, no se usa para bloquear fusiones hasta cambiarlo o ajustarlo. La calibración se repite cuando cambia el modelo juez.
 
 ## 5. Línea base
 
 - La línea base es el resultado de la evaluación sobre el sistema fusionado en `staging`. Se guarda en git junto con la configuración que la produjo: versiones de los modelos de generación, juez, embeddings y reranker, versión de los prompts y versión del dataset.
-- La primera línea base se mide en F4.
+- La primera línea base se mide en F4 y contiene las métricas de recuperación y su latencia. Las demás métricas entran cuando existe su componente: las de respuesta en F5, las de catálogo en F6 y la elección de herramienta en F7, cada una en un PR que lo dice expresamente (NFR-009).
 - **Solo cambia en un PR que lo diga expresamente y que apruebe el humano.** Un PR que mejora el sistema propone la nueva línea base en el mismo PR.
 - Cuando cambia el dataset dorado, se vuelve a medir la línea base con el sistema sin cambios, en su propio PR.
 
@@ -145,7 +145,7 @@ Un cambio tiene una regresión si ocurre cualquiera de estas cosas:
 - **NFR-007.** Una pregunta del dataset dorado solo cuenta en la evaluación cuando el experto la ha validado, y lleva todos los campos de la sección 3.2 que le correspondan.
 - **NFR-008.** Ningún cambio hace que una pregunta `out_of_scope` o `adversarial` correcta en la línea base pase a ser incorrecta.
 - **NFR-009.** La línea base solo se actualiza en un PR que lo diga expresamente y que apruebe el humano, y se guarda con la configuración que la produjo.
-- **NFR-010.** En F4 se fijan, en su propia issue, los umbrales mínimos y la tolerancia de cada métrica, el valor de *k*, el número mínimo de preguntas por categoría y el acuerdo mínimo del modelo juez con el experto.
+- **NFR-010.** En F4 se fijan, en su propia issue, los umbrales mínimos y la tolerancia de cada métrica, el valor de *k*, y el número mínimo de preguntas por categoría. El acuerdo mínimo del modelo juez con el experto se fija en F5, al calibrarlo (sección 4.1).
 - **NFR-011.** El modelo juez solo bloquea fusiones después de calibrarlo con las notas del experto (sección 4.1), y se recalibra cuando cambia.
 
 ## 10. Documentos relacionados
