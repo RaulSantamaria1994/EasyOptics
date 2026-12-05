@@ -15,7 +15,7 @@ Hay una funcionalidad por fase de implementación. Un documento se enlaza cuando
 | 005 | Búsqueda en catálogos (`catalog-search`): modelo de catálogo, importador y herramienta de búsqueda | F6 | [005-catalog-search.md](005-catalog-search.md) |
 | 006 | Router (`query-router`): tool calling entre guías y catálogos | F7 | [006-query-router.md](006-query-router.md) |
 | 007 | Guardrails (`guardrails`): datos personales, inyección de prompt, abstención y límites | F8 | [007-guardrails.md](007-guardrails.md) |
-| 008 | Observabilidad y despliegue (`observability-deployment`): trazas, métricas, pruebas de carga y despliegue | F9 | Pendiente |
+| 008 | Observabilidad y despliegue (`observability-deployment`): trazas, métricas, pruebas de carga y despliegue | F9 | [008-observability-deployment.md](008-observability-deployment.md) |
 
 ## Cómo se escribe un documento
 
