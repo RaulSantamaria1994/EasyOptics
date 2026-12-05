@@ -65,6 +65,18 @@ Todas son dependencias transitivas de herramientas de desarrollo y de la CI, y n
 | isoduration | ISC | cyclonedx-bom |
 | fqdn | MPL-2.0 | cyclonedx-bom |
 
+### 3.2 Componentes fuera de Python
+
+Estos componentes no aparecen en el SBOM de Python, así que la comprobación automática no los cubre. Se clasifican a mano en el PR que los introduce.
+
+| Componente | Versión | Licencia | Dónde se usa | Aprobado en |
+|---|---|---|---|---|
+| PostgreSQL | 16 | PostgreSQL License | Imagen `pgvector/pgvector` de `compose.yaml` | #63 |
+| pgvector | 0.8.7 | PostgreSQL License | Imagen `pgvector/pgvector` de `compose.yaml` ([ADR 0001](../adr/0001-pgvector-over-dedicated-vector-db.md)) | #63 |
+
+- **Licencia:** la PostgreSQL License es permisiva y está aprobada por la OSI, pero no está en la tabla de la sección 2. Por eso la aprobó el humano.
+- **Paquetes de Debian:** la imagen se clasifica por sus componentes principales. Los paquetes del sistema base no se revisan uno a uno. Se escaneará la imagen completa si el sistema sale de la máquina del autor, según lo que decida el ADR de despliegue de F9.
+
 ## 4. Requisitos
 
 - **CMP-023.** Toda dependencia de código y todo modelo se clasifican con la tabla de la sección 2 antes de añadirse. Los que requieren revisión solo entran con la aprobación del humano en su ADR o en su PR, y los que no tienen licencia no entran.
