@@ -18,8 +18,18 @@ jobs:
     name: tests
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      POSTGRES_USER: easyoptics
+      POSTGRES_DB: easyoptics_test
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Start the test database with compose.yaml
+        run: |
+          password="$(openssl rand -hex 24)"
+          echo "::add-mask::${password}"
+          echo "POSTGRES_PASSWORD=${password}" >> "$GITHUB_ENV"
+          echo "EASYOPTICS_TEST_DATABASE_URL=postgresql+psycopg://${POSTGRES_USER}:${password}@127.0.0.1:5432/${POSTGRES_DB}" >> "$GITHUB_ENV"
+          POSTGRES_PASSWORD="${password}" docker compose up -d --wait
       - name: Install uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
@@ -27,7 +37,7 @@ jobs:
       - name: Install the project from the lockfile
         run: uv sync --locked
       - name: Run tests
-        run: uv run pytest
+        run: uv run pytest -rs
 
   ruff:
     name: ruff
@@ -115,7 +125,7 @@ jobs:
       - name: Install the project from the lockfile
         run: uv sync --locked
       - name: Scan the source code
-        run: uv run bandit -c pyproject.toml -r src scripts
+        run: uv run bandit -c pyproject.toml -r src scripts migrations
 
   sbom-licenses:
     name: sbom-licenses
