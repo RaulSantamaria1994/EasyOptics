@@ -13,7 +13,7 @@ Hay una funcionalidad por fase de implementación. Un documento se enlaza cuando
 | 003 | Evaluación (`evaluation`): dataset dorado, runner y línea base | F4 | [003-evaluation.md](003-evaluation.md) |
 | 004 | Preguntas sobre guías (`guideline-qa`): búsqueda híbrida, reranker, respuesta con citas y aviso | F5 | [004-guideline-qa.md](004-guideline-qa.md) |
 | 005 | Búsqueda en catálogos (`catalog-search`): modelo de catálogo, importador y herramienta de búsqueda | F6 | [005-catalog-search.md](005-catalog-search.md) |
-| 006 | Router (`query-router`): tool calling entre guías y catálogos | F7 | Pendiente |
+| 006 | Router (`query-router`): tool calling entre guías y catálogos | F7 | [006-query-router.md](006-query-router.md) |
 | 007 | Guardrails (`guardrails`): datos personales, inyección de prompt, abstención y límites | F8 | Pendiente |
 | 008 | Observabilidad y despliegue (`observability-deployment`): trazas, métricas, pruebas de carga y despliegue | F9 | Pendiente |
 
