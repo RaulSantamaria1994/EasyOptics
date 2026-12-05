@@ -24,7 +24,7 @@ Cualquier licencia que no aparezca en la tabla sigue el camino de «Requieren re
 
 ### 2.1 Dependencias de código
 
-Se aplica la tabla a cada dependencia directa. La lista de dependencias y sus licencias se obtendrá del SBOM, que es un entregable de F2 ([ROADMAP.md](../../ROADMAP.md)).
+Se aplica la tabla a cada dependencia directa, y el PR que la añade la clasifica. La comprobación automática de la sección 3 aplica la tabla también a las dependencias transitivas, a partir del SBOM.
 
 ### 2.2 Modelos locales: LLM, embeddings y reranker
 
@@ -45,7 +45,25 @@ Las licencias de las fuentes del corpus y de los catálogos no siguen esta tabla
 ## 3. Verificación
 
 - **Hasta F2:** revisión humana de cada PR que añada un componente.
-- **Desde F2:** la comprobación de licencias se automatiza a partir del SBOM. La herramienta se elige en F2: pip-audit, que está en la lista de checks de F2, busca vulnerabilidades, no licencias.
+- **Desde F2:** la comprobación de licencias es automática. Las decisiones las aprobó el humano en la issue #71.
+  - **SBOM.** El job `sbom-licenses` de la CI genera en cada ejecución un SBOM en formato CycloneDX JSON, con `cyclonedx-py environment` sobre el entorno instalado desde `uv.lock`. Lo guarda como artefacto de la ejecución y no se sube a git.
+  - **Comprobación.** `scripts/check_licenses.py` comprueba todos los componentes del SBOM, también los transitivos, contra `license-policy.toml`, que traduce a un formato legible por máquina la tabla de la sección 2.
+  - **Cuándo falla:** el job falla si un componente no tiene licencia, o si tiene una licencia que no está aceptada y no tiene una excepción aprobada.
+  - **Cómo se aprueba una excepción.** El humano la aprueba en la issue o en el PR que introduce el componente. La excepción se añade a `license-policy.toml` con el paquete, la licencia y la referencia a esa aprobación. Solo vale para ese paquete con esa licencia: si el paquete cambia de licencia, la comprobación vuelve a fallar.
+
+### 3.1 Excepciones aprobadas
+
+Todas son dependencias transitivas de herramientas de desarrollo y de la CI, y no las usa el código de EasyOptics. El humano las aprobó en #71 como excepciones por paquete, sin aceptar sus licencias en general. Si alguna pasa a ser una dependencia de ejecución, su excepción se revisa en el PR que la introduzca.
+
+| Paquete | Licencia | Viene de |
+|---|---|---|
+| pathspec | MPL-2.0 | mypy |
+| typing-extensions | PSF-2.0 | mypy |
+| certifi | MPL-2.0 | pip-audit |
+| defusedxml | Python-2.0 | pip-audit |
+| chardet | 0BSD | cyclonedx-bom |
+| isoduration | ISC | cyclonedx-bom |
+| fqdn | MPL-2.0 | cyclonedx-bom |
 
 ## 4. Requisitos
 
