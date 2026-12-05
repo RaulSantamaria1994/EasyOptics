@@ -1,7 +1,7 @@
 # 006. Router
 
 - **Fase:** F7 ([milestone F7 Router](https://github.com/RaulSantamaria1994/EasyOptics/milestone/8)).
-- **Estado del documento:** Borrador.
+- **Estado del documento:** Aprobado.
 
 ## Objetivo
 

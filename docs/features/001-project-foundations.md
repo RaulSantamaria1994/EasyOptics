@@ -1,7 +1,7 @@
 # 001. Cimientos técnicos
 
 - **Fase:** F2 ([milestone F2 Cimientos](https://github.com/RaulSantamaria1994/EasyOptics/milestone/3)).
-- **Estado del documento:** Borrador.
+- **Estado del documento:** Aprobado.
 
 ## Objetivo
 

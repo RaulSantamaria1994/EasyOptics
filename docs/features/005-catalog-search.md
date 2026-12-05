@@ -1,7 +1,7 @@
 # 005. Búsqueda en catálogos
 
 - **Fase:** F6 ([milestone F6 Catálogos](https://github.com/RaulSantamaria1994/EasyOptics/milestone/7)).
-- **Estado del documento:** Borrador.
+- **Estado del documento:** Aprobado.
 
 ## Objetivo
 

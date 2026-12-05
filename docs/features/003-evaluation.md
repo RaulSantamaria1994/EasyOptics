@@ -1,7 +1,7 @@
 # 003. Evaluación
 
 - **Fase:** F4 ([milestone F4 Evaluación](https://github.com/RaulSantamaria1994/EasyOptics/milestone/5)).
-- **Estado del documento:** Borrador.
+- **Estado del documento:** Aprobado.
 
 ## Objetivo
 
