@@ -53,17 +53,30 @@ Las licencias de las fuentes del corpus y de los catálogos no siguen esta tabla
 
 ### 3.1 Excepciones aprobadas
 
+#### Herramientas de desarrollo y de la CI
+
 Todas son dependencias transitivas de herramientas de desarrollo y de la CI, y no las usa el código de EasyOptics. El humano las aprobó en #71 como excepciones por paquete, sin aceptar sus licencias en general. Si alguna pasa a ser una dependencia de ejecución, su excepción se revisa en el PR que la introduzca.
 
 | Paquete | Licencia | Viene de |
 |---|---|---|
 | pathspec | MPL-2.0 | mypy |
-| typing-extensions | PSF-2.0 | mypy |
 | certifi | MPL-2.0 | pip-audit |
 | defusedxml | Python-2.0 | pip-audit |
 | chardet | 0BSD | cyclonedx-bom |
 | isoduration | ISC | cyclonedx-bom |
 | fqdn | MPL-2.0 | cyclonedx-bom |
+
+#### Dependencias de ejecución
+
+El humano las aprobó como excepciones por paquete en la issue indicada.
+
+| Paquete | Licencia | Viene de | Aprobada en |
+|---|---|---|---|
+| psycopg | LGPL-3.0-only | Dependencia directa: driver de PostgreSQL | #64 |
+| psycopg-binary | LGPL-3.0-only | psycopg, extra `binary` | #64 |
+| typing-extensions | PSF-2.0 | SQLAlchemy, Alembic, psycopg y mypy | #71, y en #64 para su uso en ejecución |
+
+La sección 4 de la LGPL-3.0 («Combined Works») solo impone obligaciones al transmitir una obra que combina la biblioteca: un aviso, una copia de la licencia y la posibilidad de sustituir la biblioteca ([texto de la LGPL-3.0](https://www.gnu.org/licenses/lgpl-3.0.txt), consultado el 2026-12-05). Hoy psycopg no se transmite: el repositorio solo contiene código propio, y uv instala psycopg desde PyPI en cada máquina. Si el ADR de despliegue de F9 decide distribuir el sistema empaquetado, por ejemplo en una imagen de Docker, ese ADR se encarga de cumplir la sección 4.
 
 ### 3.2 Componentes fuera de Python
 
