@@ -28,6 +28,7 @@ dev = [
 testpaths = ["tests"]
 pythonpath = ["scripts"]
 addopts = ["--strict-markers", "--strict-config"]
+markers = ["integration: needs the test database in EASYOPTICS_TEST_DATABASE_URL"]
 
 [tool.ruff]
 line-length = 88
