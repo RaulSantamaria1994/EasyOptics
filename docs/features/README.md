@@ -11,7 +11,7 @@ Hay una funcionalidad por fase de implementación. Un documento se enlaza cuando
 | 001 | Cimientos técnicos (`project-foundations`): esqueleto, base de datos, CI y puertas de calidad | F2 | [001-project-foundations.md](001-project-foundations.md) |
 | 002 | Ingesta de fuentes (`source-ingestion`): manifiesto, loaders, chunking e ingesta incremental | F3 | [002-source-ingestion.md](002-source-ingestion.md) |
 | 003 | Evaluación (`evaluation`): dataset dorado, runner y línea base | F4 | [003-evaluation.md](003-evaluation.md) |
-| 004 | Preguntas sobre guías (`guideline-qa`): búsqueda híbrida, reranker, respuesta con citas y aviso | F5 | Pendiente |
+| 004 | Preguntas sobre guías (`guideline-qa`): búsqueda híbrida, reranker, respuesta con citas y aviso | F5 | [004-guideline-qa.md](004-guideline-qa.md) |
 | 005 | Búsqueda en catálogos (`catalog-search`): modelo de catálogo, importador y herramienta de búsqueda | F6 | Pendiente |
 | 006 | Router (`query-router`): tool calling entre guías y catálogos | F7 | Pendiente |
 | 007 | Guardrails (`guardrails`): datos personales, inyección de prompt, abstención y límites | F8 | Pendiente |
