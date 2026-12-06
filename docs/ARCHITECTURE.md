@@ -34,7 +34,12 @@ flowchart TB
 | `presentation` | Rutas de FastAPI (esquemas Pydantic de entrada y salida, aviso de finalidad) y CLI de ingesta. | `application` |
 | `bootstrap.py` | Raíz de composición: lee la configuración del entorno, construye los adaptadores concretos y los inyecta en los casos de uso. La usan tanto la API como la CLI. | Todas |
 
-La regla de dependencias se comprobará con un test automático desde F2. La herramienta concreta se elige en F2.
+La regla de dependencias la comprueba [tests/test_layers.py](../tests/test_layers.py), un test de pytest que lee los imports con el módulo `ast` de la biblioteca estándar (#67). Además:
+
+- `domain` solo puede importar la biblioteca estándar, porque va sin dependencias de frameworks;
+- cualquier módulo de `easyoptics` fuera de las cuatro capas, de `bootstrap.py` y de los `__init__.py` hace fallar el test.
+
+Si cambia esta tabla, cambia también el test.
 
 ## Flujos principales
 
