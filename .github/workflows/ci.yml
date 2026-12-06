@@ -29,7 +29,16 @@ jobs:
           echo "::add-mask::${password}"
           echo "POSTGRES_PASSWORD=${password}" >> "$GITHUB_ENV"
           echo "EASYOPTICS_TEST_DATABASE_URL=postgresql+psycopg://${POSTGRES_USER}:${password}@127.0.0.1:5432/${POSTGRES_DB}" >> "$GITHUB_ENV"
-          POSTGRES_PASSWORD="${password}" docker compose up -d --wait
+          query_password="$(openssl rand -hex 24)"
+          echo "::add-mask::${query_password}"
+          echo "EASYOPTICS_QUERY_DB_PASSWORD=${query_password}" >> "$GITHUB_ENV"
+          ingest_password="$(openssl rand -hex 24)"
+          echo "::add-mask::${ingest_password}"
+          echo "EASYOPTICS_INGEST_DB_PASSWORD=${ingest_password}" >> "$GITHUB_ENV"
+          POSTGRES_PASSWORD="${password}" \
+            EASYOPTICS_QUERY_DB_PASSWORD="${query_password}" \
+            EASYOPTICS_INGEST_DB_PASSWORD="${ingest_password}" \
+            docker compose up -d --wait
       - name: Install uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:

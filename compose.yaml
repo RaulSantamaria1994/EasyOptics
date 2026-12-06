@@ -10,12 +10,18 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER in .env}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
       POSTGRES_DB: ${POSTGRES_DB:?set POSTGRES_DB in .env}
+      # Passwords of the query and ingestion roles (SEC-004), read by
+      # docker/initdb/10-create-roles.sh.
+      EASYOPTICS_QUERY_DB_PASSWORD: ${EASYOPTICS_QUERY_DB_PASSWORD:?set EASYOPTICS_QUERY_DB_PASSWORD in .env}
+      EASYOPTICS_INGEST_DB_PASSWORD: ${EASYOPTICS_INGEST_DB_PASSWORD:?set EASYOPTICS_INGEST_DB_PASSWORD in .env}
     ports:
       # Bound to localhost only, never to every interface (T-01).
       # POSTGRES_PORT changes the host port if 5432 is already in use.
       - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     volumes:
       - db-data:/var/lib/postgresql/data
+      # Init scripts run only on the first start, with an empty data volume.
+      - ./docker/initdb:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
       interval: 5s
