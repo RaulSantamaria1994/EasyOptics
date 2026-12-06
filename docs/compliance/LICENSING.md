@@ -60,7 +60,7 @@ Todas son dependencias transitivas de herramientas de desarrollo y de la CI, y n
 | Paquete | Licencia | Viene de |
 |---|---|---|
 | pathspec | MPL-2.0 | mypy |
-| certifi | MPL-2.0 | pip-audit y httpx |
+| certifi | MPL-2.0 | pip-audit |
 | defusedxml | Python-2.0 | pip-audit |
 | chardet | 0BSD | cyclonedx-bom |
 | isoduration | ISC | cyclonedx-bom |
