@@ -21,7 +21,7 @@ class Policy:
 
     accepted: frozenset[str]
     classifiers: dict[str, str]
-    exceptions: dict[str, str]
+    exceptions: dict[str, frozenset[str]]
 
 
 @dataclass(frozen=True)
@@ -42,13 +42,15 @@ def normalize_name(name: str) -> str:
 def load_policy(path: Path) -> Policy:
     """Read the policy file."""
     data = tomllib.loads(path.read_text(encoding="utf-8"))
+    grouped: dict[str, set[str]] = {}
+    for entry in data.get("exceptions", []):
+        grouped.setdefault(normalize_name(entry["package"]), set()).add(
+            entry["license"]
+        )
     return Policy(
         accepted=frozenset(data["accepted"]),
         classifiers=dict(data.get("classifiers", {})),
-        exceptions={
-            normalize_name(e["package"]): e["license"]
-            for e in data.get("exceptions", [])
-        },
+        exceptions={pkg: frozenset(lics) for pkg, lics in grouped.items()},
     )
 
 
@@ -88,9 +90,9 @@ def check_component(component: dict[str, Any], policy: Policy) -> Problem | None
     if not licenses:
         return Problem(name, version, (), "rejected: no license")
     allowed = policy.accepted
-    exception = policy.exceptions.get(normalize_name(name))
-    if exception is not None:
-        allowed = allowed | {exception}
+    exception_licenses = policy.exceptions.get(normalize_name(name))
+    if exception_licenses is not None:
+        allowed = allowed | exception_licenses
     if all(is_accepted(lic, policy, allowed) for lic in licenses):
         return None
     return Problem(name, version, tuple(licenses), "requires review: not approved")

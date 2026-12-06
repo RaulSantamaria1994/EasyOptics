@@ -11,7 +11,10 @@ POLICY = Policy(
         "License :: OSI Approved :: BSD License": "BSD",
         "License :: OSI Approved :: Mozilla Public License 2.0 (MPL 2.0)": "MPL-2.0",
     },
-    exceptions={"some-pkg": "MPL-2.0"},
+    exceptions={
+        "some-pkg": frozenset({"MPL-2.0"}),
+        "multi-pkg": frozenset({"PSF-2.0", "Python-2.0"}),
+    },
 )
 
 
@@ -44,6 +47,7 @@ def expression(value: str) -> dict[str, Any]:
             "some-pkg",
             lic_name("License :: OSI Approved :: Mozilla Public License 2.0 (MPL 2.0)"),
         ),
+        component("multi-pkg", lic_id("PSF-2.0"), lic_id("Python-2.0")),
     ],
     ids=[
         "spdx-id",
@@ -53,6 +57,7 @@ def expression(value: str) -> dict[str, Any]:
         "several",
         "exception",
         "exception-classifier-with-parentheses",
+        "exception-multiple-licenses",
     ],
 )
 def test_allowed(comp: dict[str, Any]) -> None:
@@ -69,6 +74,10 @@ def test_allowed(comp: dict[str, Any]) -> None:
         (component("a", lic_id("MIT"), lic_id("LGPL-3.0")), "requires review"),
         (component("a", lic_name("Some custom license")), "requires review"),
         (component("some-pkg", lic_id("GPL-3.0-only")), "requires review"),
+        (
+            component("multi-pkg", lic_id("PSF-2.0"), lic_id("GPL-3.0-only")),
+            "requires review",
+        ),
         (component("other", lic_id("MPL-2.0")), "requires review"),
     ],
     ids=[
@@ -79,6 +88,7 @@ def test_allowed(comp: dict[str, Any]) -> None:
         "one-of-several",
         "unknown-name",
         "exception-license-changed",
+        "exception-multiple-one-unapproved",
         "exception-other-package",
     ],
 )
@@ -92,6 +102,25 @@ def test_repository_policy_loads() -> None:
     policy = load_policy(Path(__file__).parent.parent / "license-policy.toml")
     assert {"MIT", "Apache-2.0"} <= policy.accepted
     assert all(name == name.lower() for name in policy.exceptions)
+
+
+def test_load_policy_multiple_exceptions(tmp_path: Path) -> None:
+    policy_path = tmp_path / "policy.toml"
+    policy_path.write_text(
+        'accepted = ["MIT"]\n\n'
+        "[[exceptions]]\n"
+        'package = "Dist_Lib"\n'
+        'license = "PSF-2.0"\n'
+        'approved_in = "#62"\n\n'
+        "[[exceptions]]\n"
+        'package = "dist-lib"\n'
+        'license = "Python-2.0"\n'
+        'approved_in = "#62"\n',
+        encoding="utf-8",
+    )
+
+    policy = load_policy(policy_path)
+    assert policy.exceptions == {"dist-lib": frozenset({"PSF-2.0", "Python-2.0"})}
 
 
 def test_main_exit_codes(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
