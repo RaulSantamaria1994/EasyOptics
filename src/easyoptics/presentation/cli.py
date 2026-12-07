@@ -13,6 +13,12 @@ from easyoptics.application.publication import (
     PublishCorpusUseCase,
     ReviewCorpusUseCase,
 )
+from easyoptics.application.retirement import (
+    NonCommercialReportResult,
+    NonCommercialReportUseCase,
+    RetireCommandResult,
+    RetireSourceUseCase,
+)
 from easyoptics.application.validation import (
     ValidateCommandResult,
     ValidateStagingUseCase,
@@ -102,6 +108,22 @@ def build_parser() -> argparse.ArgumentParser:
         type=str,
         default=None,
         help="Source ID whose reviewed version(s) should be published.",
+    )
+
+    retire_parser = subparsers.add_parser(
+        "retire",
+        help="Retire a source and its versions/chunks without deleting records.",
+    )
+    retire_parser.add_argument(
+        "--source-id",
+        type=str,
+        required=True,
+        help="Source ID to mark as retired.",
+    )
+
+    subparsers.add_parser(
+        "non-commercial",
+        help="List non_commercial=true sources with published content (CMP-019).",
     )
     return parser
 
@@ -230,6 +252,43 @@ def _write_publication_report(
     )
 
 
+def _write_retire_report(
+    result: RetireCommandResult,
+    *,
+    stdout: TextIO,
+    stderr: TextIO,
+) -> None:
+    if not result.found:
+        stderr.write(f"ERROR: source '{result.source_id}' was not found.\n")
+        return
+    stdout.write(
+        f"[retired] {result.source_id} "
+        f"(versions_retired={result.versions_retired}, "
+        f"chunks_retired={result.chunks_retired}, "
+        f"already_retired_versions={result.already_retired_versions})\n"
+    )
+
+
+def _write_non_commercial_report(
+    result: NonCommercialReportResult,
+    *,
+    stdout: TextIO,
+) -> None:
+    for item in result.sources:
+        perm_label = f"yes ({item.permission_ref})" if item.has_permission else "no"
+        stdout.write(
+            f"[non-commercial] {item.source_id} "
+            f"(license={item.license}, permission_ref={perm_label}, "
+            f"published_versions={item.published_versions}, "
+            f"published_chunks={item.published_chunks}, title={item.title!r})\n"
+        )
+    stdout.write(
+        f"Summary (non-commercial): total={result.total_count}, "
+        f"with_permission={result.with_permission_count}, "
+        f"without_permission={result.without_permission_count}\n"
+    )
+
+
 def execute_cli(
     argv: Sequence[str] | None,
     *,
@@ -242,6 +301,12 @@ def execute_cli(
     ) = None,
     publish_use_case: (
         PublishCorpusUseCase | Callable[[], PublishCorpusUseCase] | None
+    ) = None,
+    retire_use_case: (
+        RetireSourceUseCase | Callable[[], RetireSourceUseCase] | None
+    ) = None,
+    non_commercial_use_case: (
+        NonCommercialReportUseCase | Callable[[], NonCommercialReportUseCase] | None
     ) = None,
     stdout: TextIO | None = None,
     stderr: TextIO | None = None,
@@ -327,5 +392,33 @@ def execute_cli(
             return 1
         _write_publication_report(pub_result, stdout=out, stderr=err)
         return 1 if pub_result.has_failures else 0
+
+    if args.command == "retire":
+        if retire_use_case is None:
+            err.write("ERROR: retire command is not configured.\n")
+            return 2
+        ret_use_case = (
+            retire_use_case() if callable(retire_use_case) else retire_use_case
+        )
+        try:
+            ret_result = ret_use_case.execute(source_id=args.source_id)
+        except ValueError as exc:
+            err.write(f"ERROR: {exc}\n")
+            return 1
+        _write_retire_report(ret_result, stdout=out, stderr=err)
+        return 0 if ret_result.found else 1
+
+    if args.command == "non-commercial":
+        if non_commercial_use_case is None:
+            err.write("ERROR: non-commercial command is not configured.\n")
+            return 2
+        nc_use_case = (
+            non_commercial_use_case()
+            if callable(non_commercial_use_case)
+            else non_commercial_use_case
+        )
+        nc_result = nc_use_case.execute()
+        _write_non_commercial_report(nc_result, stdout=out)
+        return 0
 
     return 2
