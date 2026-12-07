@@ -12,7 +12,7 @@ El estado del proyecto vive en este archivo y en GitHub (issues, PRs y milestone
 | F1 Desglose en issues | [F1 Desglose](https://github.com/RaulSantamaria1994/EasyOptics/milestone/2) | Completada |
 | F2 Cimientos técnicos | [F2 Cimientos](https://github.com/RaulSantamaria1994/EasyOptics/milestone/3) | Completada |
 | F3 Ingesta y corpus | [F3 Ingesta](https://github.com/RaulSantamaria1994/EasyOptics/milestone/4) | Completada |
-| F4 Evaluación | [F4 Evaluación](https://github.com/RaulSantamaria1994/EasyOptics/milestone/5) | Pendiente |
+| F4 Evaluación | [F4 Evaluación](https://github.com/RaulSantamaria1994/EasyOptics/milestone/5) | En curso |
 | F5 RAG de guías | [F5 RAG de guías](https://github.com/RaulSantamaria1994/EasyOptics/milestone/6) | Pendiente |
 | F6 Catálogos de productos | [F6 Catálogos](https://github.com/RaulSantamaria1994/EasyOptics/milestone/7) | Pendiente |
 | F7 Router | [F7 Router](https://github.com/RaulSantamaria1994/EasyOptics/milestone/8) | Pendiente |
@@ -100,7 +100,7 @@ Además de su criterio propio, ninguna fase se cierra hasta que:
   - Dataset dorado, escrito y validado por el experto.
   - Runner de métricas en CI.
 - **Criterio de salida:** las preguntas `guides`, `abstention`, `out_of_scope` y `adversarial` del dataset dorado están validadas por el experto y la línea base de recuperación está medida y comprobada en CI. Las demás métricas entran en la línea base en F5, F6 y F7 ([docs/features/003-evaluation.md](docs/features/003-evaluation.md), #45).
-- **Estado:** Pendiente.
+- **Estado:** En curso.
 
 ### F5 RAG de guías
 
