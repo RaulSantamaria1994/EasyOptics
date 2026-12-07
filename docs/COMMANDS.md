@@ -252,6 +252,64 @@ uv run --env-file .env easyoptics-ingest --help
   uv run --env-file .env easyoptics-ingest non-commercial
   ```
 
+## Modelos locales (Ollama)
+
+Por decisión del [ADR 0012](adr/0012-local-model-runtime-and-models.md), el entorno de ejecución local es **Ollama** (`v0.40.21`) y el modelo inicial de generación y juez es `qwen3:14b-q4_K_M`. Según `SEC-013` y la amenaza `T-17` del [modelo de amenazas](security/THREAT-MODEL.md), el servicio solo debe aceptar conexiones desde la propia máquina (`127.0.0.1`).
+
+### Restringir el servicio a `127.0.0.1`
+
+Aunque Ollama escucha por defecto en `127.0.0.1:11434`, fija explícitamente `OLLAMA_HOST=127.0.0.1:11434` en las variables del sistema o del servicio para evitar exposiciones accidentales (`0.0.0.0`). El servicio de bandeja o demonio lee esa variable al arrancar, no desde `.env`. En `.env` solo se configura `EASYOPTICS_OLLAMA_PORT` (opcional; por defecto `11434`).
+
+- **Windows (PowerShell, variable de usuario persistente):**
+
+  1. Cierra Ollama por completo desde el icono de la bandeja del sistema (*Quit Ollama*).
+  2. Fija la variable de usuario y reinicia Ollama:
+
+     ```powershell
+     [Environment]::SetEnvironmentVariable("OLLAMA_HOST", "127.0.0.1:11434", "User")
+     ```
+
+  3. Para arrancarlo manualmente desde consola con esa restricción:
+
+     ```powershell
+     $env:OLLAMA_HOST = "127.0.0.1:11434"
+     ollama serve
+     ```
+
+- **Linux (`systemd` o ejecución directa):**
+
+  - Si se ejecuta con `systemd` (`sudo systemctl edit ollama.service`), añade `Environment="OLLAMA_HOST=127.0.0.1:11434"` bajo `[Service]`, recarga (`sudo systemctl daemon-reload`) y reinicia (`sudo systemctl restart ollama`).
+  - Para arrancarlo manualmente en consola:
+
+    ```bash
+    OLLAMA_HOST=127.0.0.1:11434 ollama serve
+    ```
+
+### Comprobación de escucha local y descarga del modelo
+
+- **Verificar que el socket solo escucha en `127.0.0.1:11434` (nunca en `0.0.0.0` ni `[::]`):**
+
+  - PowerShell:
+
+    ```powershell
+    netstat -ano -p TCP | Select-String "11434"
+    Invoke-RestMethod http://127.0.0.1:11434/api/tags
+    ```
+
+  - Bash:
+
+    ```bash
+    ss -tlnp | grep 11434
+    curl -sSf http://127.0.0.1:11434/api/tags
+    ```
+
+- **Descargar y comprobar el modelo fijado en el ADR 0012 (`qwen3:14b-q4_K_M`):**
+
+  ```bash
+  ollama pull qwen3:14b-q4_K_M
+  ollama list
+  ```
+
 ## Evaluación
 
 **Disponible desde la Fase 4.** El runner de evaluación llega en la Fase 4 (ver el [plan de evaluación](EVALUATION.md)).
