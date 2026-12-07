@@ -7,6 +7,12 @@ from pathlib import Path
 from typing import TextIO
 
 from easyoptics.application.ingestion import IngestCommandResult, IngestCorpusUseCase
+from easyoptics.application.publication import (
+    ListValidatedResult,
+    PublicationCommandResult,
+    PublishCorpusUseCase,
+    ReviewCorpusUseCase,
+)
 from easyoptics.application.validation import (
     ValidateCommandResult,
     ValidateStagingUseCase,
@@ -56,6 +62,46 @@ def build_parser() -> argparse.ArgumentParser:
         type=str,
         default=None,
         help="Optional source ID to validate only matching staging versions.",
+    )
+
+    review_parser = subparsers.add_parser(
+        "review",
+        help="List validated versions or mark validated versions as reviewed.",
+    )
+    review_parser.add_argument(
+        "--list",
+        action="store_true",
+        help="List document versions currently in validated status.",
+    )
+    review_parser.add_argument(
+        "--version-id",
+        type=int,
+        default=None,
+        help="Document version ID to mark as reviewed.",
+    )
+    review_parser.add_argument(
+        "--source-id",
+        type=str,
+        default=None,
+        help="Source ID to filter --list or approve its validated versions.",
+    )
+
+    publish_parser = subparsers.add_parser(
+        "publish",
+        help="Publish reviewed document versions (unreviewed versions are rejected).",
+    )
+    publish_target = publish_parser.add_mutually_exclusive_group(required=True)
+    publish_target.add_argument(
+        "--version-id",
+        type=int,
+        default=None,
+        help="Document version ID to publish.",
+    )
+    publish_target.add_argument(
+        "--source-id",
+        type=str,
+        default=None,
+        help="Source ID whose reviewed version(s) should be published.",
     )
     return parser
 
@@ -128,12 +174,74 @@ def _write_validate_report(
     )
 
 
+def _write_validated_list(
+    result: ListValidatedResult,
+    *,
+    stdout: TextIO,
+) -> None:
+    for item in result.versions:
+        market = item.market or "-"
+        validated_at = item.validated_at or "-"
+        stdout.write(
+            f"[validated] version={item.document_version_id} source={item.source_id} "
+            f"kind={item.source_kind} lang={item.language} market={market} "
+            f"chunks={item.chunk_count} validated_at={validated_at} "
+            f"title={item.title!r}\n"
+        )
+    stdout.write(f"Total validated: {len(result.versions)}\n")
+
+
+def _write_publication_report(
+    result: PublicationCommandResult,
+    *,
+    stdout: TextIO,
+    stderr: TextIO,
+) -> None:
+    if result.missing_source_id is not None:
+        expected = "validated" if result.action == "review" else "reviewed"
+        stderr.write(
+            f"ERROR: no {expected} document_version found for source "
+            f"'{result.missing_source_id}'.\n"
+        )
+
+    for item in result.outcomes:
+        if item.succeeded:
+            retired_note = (
+                f", retired_previous={list(item.retired_previous_version_ids)}"
+                if item.retired_previous_version_ids
+                else ""
+            )
+            stdout.write(
+                f"[{item.new_status}] {item.source_id} "
+                f"(version={item.document_version_id}, chunks={item.chunks_updated}"
+                f"{retired_note})\n"
+            )
+            continue
+        source_label = item.source_id or "<unknown>"
+        reason = item.failure_reason or "rejected"
+        stderr.write(
+            f"REJECTED [{reason}] {source_label} (version={item.document_version_id}): "
+            f"{item.message}\n"
+        )
+
+    stdout.write(
+        f"Summary ({result.action}): updated={result.updated_count}, "
+        f"failed={result.failed_count}\n"
+    )
+
+
 def execute_cli(
     argv: Sequence[str] | None,
     *,
     ingest_use_case: IngestCorpusUseCase | Callable[[], IngestCorpusUseCase],
     validate_use_case: (
         ValidateStagingUseCase | Callable[[], ValidateStagingUseCase] | None
+    ) = None,
+    review_use_case: (
+        ReviewCorpusUseCase | Callable[[], ReviewCorpusUseCase] | None
+    ) = None,
+    publish_use_case: (
+        PublishCorpusUseCase | Callable[[], PublishCorpusUseCase] | None
     ) = None,
     stdout: TextIO | None = None,
     stderr: TextIO | None = None,
@@ -173,5 +281,51 @@ def execute_cli(
             return 1
         _write_validate_report(val_result, stdout=out, stderr=err)
         return 1 if val_result.has_failures else 0
+
+    if args.command == "review":
+        if args.list and args.version_id is not None:
+            err.write("ERROR: --list cannot be combined with --version-id.\n")
+            return 2
+        if not args.list and args.version_id is None and args.source_id is None:
+            err.write("ERROR: specify --list, --version-id, or --source-id.\n")
+            return 2
+        if review_use_case is None:
+            err.write("ERROR: review command is not configured.\n")
+            return 2
+        rev_use_case = (
+            review_use_case() if callable(review_use_case) else review_use_case
+        )
+        if args.list:
+            listed = rev_use_case.list_validated(source_id=args.source_id)
+            _write_validated_list(listed, stdout=out)
+            return 0
+        try:
+            rev_result = rev_use_case.approve(
+                version_id=args.version_id,
+                source_id=args.source_id,
+            )
+        except ValueError as exc:
+            err.write(f"ERROR: {exc}\n")
+            return 1
+        _write_publication_report(rev_result, stdout=out, stderr=err)
+        return 1 if rev_result.has_failures else 0
+
+    if args.command == "publish":
+        if publish_use_case is None:
+            err.write("ERROR: publish command is not configured.\n")
+            return 2
+        pub_use_case = (
+            publish_use_case() if callable(publish_use_case) else publish_use_case
+        )
+        try:
+            pub_result = pub_use_case.publish(
+                version_id=args.version_id,
+                source_id=args.source_id,
+            )
+        except ValueError as exc:
+            err.write(f"ERROR: {exc}\n")
+            return 1
+        _write_publication_report(pub_result, stdout=out, stderr=err)
+        return 1 if pub_result.has_failures else 0
 
     return 2
