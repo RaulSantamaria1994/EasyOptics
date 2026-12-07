@@ -55,7 +55,7 @@ EXCLUDED_DOIS = frozenset(
 
 def test_repo_manifest_file_loads_cleanly() -> None:
     manifest = load_source_manifest(REPO_ROOT / "data" / "sources.manifest.yaml")
-    assert len(manifest.sources) >= 16
+    assert len(manifest.sources) >= 42
     for source in manifest.sources:
         assert check_source_rights(source) is None
         assert source.doi not in EXCLUDED_DOIS
