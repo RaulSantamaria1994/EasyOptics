@@ -7,7 +7,13 @@ from sqlalchemy.pool import NullPool
 pytestmark = pytest.mark.integration
 
 
-CORPUS_TABLES = ("chunk", "document_version", "source")
+CORPUS_TABLES = (
+    "chunk",
+    "chunk_embedding",
+    "document_version",
+    "embedding_model",
+    "source",
+)
 
 
 def vector_installed(url: str) -> bool:
