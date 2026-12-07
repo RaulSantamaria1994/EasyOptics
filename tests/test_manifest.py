@@ -5,6 +5,7 @@ from typing import Any
 import pytest
 import yaml
 
+from easyoptics.domain.admission import check_source_rights
 from easyoptics.domain.manifest import (
     ManifestValidationError,
     SourceKind,
@@ -44,9 +45,20 @@ def dump_manifest(*entries: dict[str, Any]) -> str:
     return yaml.safe_dump({"sources": list(entries)}, sort_keys=False)
 
 
+EXCLUDED_DOIS = frozenset(
+    {
+        *(f"10.1016/j.clae.2021.02.0{i:02d}" for i in range(1, 11)),
+        "10.1016/j.clae.2024.102254",
+    }
+)
+
+
 def test_repo_manifest_file_loads_cleanly() -> None:
     manifest = load_source_manifest(REPO_ROOT / "data" / "sources.manifest.yaml")
-    assert manifest.sources == ()
+    assert len(manifest.sources) >= 16
+    for source in manifest.sources:
+        assert check_source_rights(source) is None
+        assert source.doi not in EXCLUDED_DOIS
 
 
 def test_valid_guideline_datasheet_and_catalog_entries() -> None:
