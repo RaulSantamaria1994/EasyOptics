@@ -9,8 +9,9 @@ from easyoptics.domain.admission import (
     RejectedSource,
     RejectionReason,
     SourceAdmissionError,
+    check_source_rights,
 )
-from easyoptics.domain.manifest import SourceManifest, TdmReservation
+from easyoptics.domain.manifest import SourceManifest
 
 _MANIFEST_FILENAME = "sources.manifest.yaml"
 
@@ -68,27 +69,15 @@ def admit_source(
             )
         )
 
-    if source.license.strip().casefold() == "none" and source.permission_ref is None:
+    rights_issue = check_source_rights(source)
+    if rights_issue is not None:
+        reason, message = rights_issue
         raise SourceAdmissionError(
             RejectedSource(
                 file_path=file_path,
                 source_id=source.id,
-                reason=RejectionReason.MISSING_LICENSE,
-                message="source has license 'none' without permission_ref",
-                actual_sha256=actual_sha256,
-            )
-        )
-
-    if (
-        source.tdm_reservation is TdmReservation.RESERVED
-        and source.permission_ref is None
-    ):
-        raise SourceAdmissionError(
-            RejectedSource(
-                file_path=file_path,
-                source_id=source.id,
-                reason=RejectionReason.TDM_RESERVED,
-                message="source has tdm_reservation 'reserved' without permission_ref",
+                reason=reason,
+                message=message,
                 actual_sha256=actual_sha256,
             )
         )
