@@ -1,6 +1,6 @@
 # Comandos de EasyOptics
 
-Este documento reúne los comandos reales para trabajar en local con el proyecto, fijados en la Fase 2.
+Este documento reúne los comandos reales para trabajar en local con el proyecto.
 
 ## Instalación
 
@@ -177,6 +177,80 @@ Comandos de ejecución:
     ```bash
     gitleaks git --redact --no-banner --verbose .
     ```
+
+## Ingesta del corpus
+
+La CLI `easyoptics-ingest` gestiona el ciclo completo de las fuentes documentales (`staging` → `validated` → `reviewed` → `published` → `retired`) según el [ADR 0009](adr/0009-incremental-idempotent-ingestion.md) y [DATA-MODEL.md](DATA-MODEL.md).
+
+### Requisitos previos
+
+1. **Variables de entorno en `.env`:** `DATABASE_URL` y `EASYOPTICS_INGEST_DB_PASSWORD`. La CLI sustituye siempre el usuario de `DATABASE_URL` por el rol `easyoptics_ingest` (`SEC-004`), sin privilegios de cambio de esquema.
+2. **Base de datos migrada:** tener PostgreSQL levantado y las migraciones aplicadas (`uv run --env-file .env alembic upgrade head`).
+3. **Fuentes registradas y descargadas a mano:** cada PDF vive en `data/` (`<source_id>.pdf`) con su entrada comprobada en [data/sources.manifest.yaml](../data/sources.manifest.yaml) ([DATA-SOURCES.md](compliance/DATA-SOURCES.md), sección 2). Los PDF nunca se suben a git ([ADR 0011](adr/0011-data-storage-location.md)).
+
+> [!NOTE]
+> En la Fase 3, `easyoptics-ingest ingest` aún no invoca un modelo real de embeddings (se conecta en la Fase 4) y omite las fuentes con `kind: catalog` (se importan en la Fase 6).
+
+### Subcomandos
+
+Todos los comandos se ejecutan cargando `.env` con `uv`:
+
+```bash
+uv run --env-file .env easyoptics-ingest --help
+```
+
+- **1. Ingesta incremental en `staging`** (admite solo archivos con entrada válida en el manifiesto, `sha256` coincidente y licencia/TDM permitidos; omite versiones ya cargadas con el mismo `sha256`):
+
+  ```bash
+  uv run --env-file .env easyoptics-ingest ingest
+  uv run --env-file .env easyoptics-ingest ingest --data-dir data --manifest data/sources.manifest.yaml
+  ```
+
+  Devuelve `0` si no hay rechazos ni errores de manifiesto, y `1` si se rechaza algún archivo candidato.
+
+- **2. Validación automática (`staging` → `validated`)** (comprueba presencia/derechos/`sha256` en el manifiesto, campos obligatorios, integridad `content_hash`, rangos de página y continuidad de índices; lo que falla se queda íntegro en `staging`):
+
+  ```bash
+  uv run --env-file .env easyoptics-ingest validate
+  uv run --env-file .env easyoptics-ingest validate --manifest data/sources.manifest.yaml --source-id <id>
+  ```
+
+  Devuelve `0` si todas las versiones evaluadas pasan (o no hay nada pendiente en `staging`) y `1` si alguna queda bloqueada en `staging`.
+
+- **3. Revisión experta (`validated` → `reviewed`):**
+
+  - Listar las versiones pendientes en `validated` (admite filtro opcional por fuente):
+
+    ```bash
+    uv run --env-file .env easyoptics-ingest review --list
+    uv run --env-file .env easyoptics-ingest review --list --source-id <id>
+    ```
+
+  - Marcar como `reviewed` una versión concreta o las versiones `validated` de una fuente:
+
+    ```bash
+    uv run --env-file .env easyoptics-ingest review --version-id <id_version>
+    uv run --env-file .env easyoptics-ingest review --source-id <id>
+    ```
+
+- **4. Publicación (`reviewed` → `published`)** (rechaza con código `1` cualquier versión que no esté en estado `reviewed`; si la fuente ya tenía otra versión en `published`, pasa automáticamente la anterior a `retired` con `retired_at`):
+
+  ```bash
+  uv run --env-file .env easyoptics-ingest publish --version-id <id_version>
+  uv run --env-file .env easyoptics-ingest publish --source-id <id>
+  ```
+
+- **5. Retirada no destructiva de una fuente (`retired`)** (marca todas las versiones no retiradas y sus fragmentos como `retired` con fecha de fin de vigencia sin borrar ningún registro; idempotente al repetir):
+
+  ```bash
+  uv run --env-file .env easyoptics-ingest retire --source-id <id>
+  ```
+
+- **6. Informe de fuentes no comerciales publicadas (`CMP-019`)** (lista las fuentes con `non_commercial: true` que tienen contenido `published`, indicando si cuentan con `permission_ref`):
+
+  ```bash
+  uv run --env-file .env easyoptics-ingest non-commercial
+  ```
 
 ## Evaluación
 
