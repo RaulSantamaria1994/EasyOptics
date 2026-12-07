@@ -52,7 +52,7 @@ En F4, un ADR elige:
 
 Las referencias esperadas se fijan por documento, sección y página, no por ID de fragmento. Así siguen siendo válidas aunque cambie el chunking ([ADR 0002](adr/0002-section-based-chunking.md)).
 
-El formato del archivo se elige en F4.
+El formato elegido en F4 es YAML, validado con esquema estricto por categoría (`src/easyoptics/infrastructure/golden_dataset.py`), con registro de IDs retirados para impedir su reutilización.
 
 ### 3.3 Idiomas
 
@@ -74,7 +74,7 @@ Las preguntas pueden estar en español o en inglés. Así se mide que la recuper
 
 ### 3.6 Dónde se guarda
 
-El dataset está en git, porque es propio y la CI lo necesita. La ruta se fija en F4.
+El dataset está en git, en la carpeta `eval/golden/` (un archivo YAML por categoría o lote, más `eval/golden/retired_ids.yaml` para los IDs retirados), porque es propio y la CI lo necesita. Los documentos adversariales propios de prueba (`T-03`) se guardarán en `eval/adversarial/` en la issue #135.
 
 ## 4. Métricas
 
