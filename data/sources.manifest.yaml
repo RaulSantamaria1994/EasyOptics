@@ -1,3 +1,244 @@
 # Manifiesto de fuentes de EasyOptics (docs/compliance/DATA-SOURCES.md, seccion 2).
-# Las fuentes iniciales se registran en la issue #104.
-sources: []
+# Registro inicial (#104): 5 TFOS DEWS III, 8 BCLA CLEAR Presbyopia y 3 IMI 2019.
+sources:
+- id: tfos-dews-iii-2025-editorial
+  kind: guideline
+  title: TFOS DEWS III Editorial
+  holder: Tear Film & Ocular Surface Society (TFOS)
+  url: https://doi.org/10.1016/j.ajo.2025.05.038
+  doi: 10.1016/j.ajo.2025.05.038
+  license: CC-BY-4.0
+  license_url: https://creativecommons.org/licenses/by/4.0/
+  license_checked_at: '2026-12-07'
+  tdm_reservation: none
+  tdm_checked_at: '2026-12-07'
+  non_commercial: false
+  language: en
+  sha256: eef1f97868d3e532c73791937d407492e5b3578898c6ed3a4f1e65ff44b185e5
+  downloaded_at: '2026-12-07'
+- id: tfos-dews-iii-2025-diagnostic-methodology
+  kind: guideline
+  title: 'TFOS DEWS III: Diagnostic Methodology'
+  holder: Tear Film & Ocular Surface Society (TFOS)
+  url: https://doi.org/10.1016/j.ajo.2025.05.033
+  doi: 10.1016/j.ajo.2025.05.033
+  license: CC-BY-4.0
+  license_url: https://creativecommons.org/licenses/by/4.0/
+  license_checked_at: '2026-12-07'
+  tdm_reservation: none
+  tdm_checked_at: '2026-12-07'
+  non_commercial: false
+  language: en
+  sha256: c7f6ee3239bd338bbc458f76f50fe290d4ac4f3a3be9a99074b9475d2ba8ed65
+  downloaded_at: '2026-12-07'
+- id: tfos-dews-iii-2025-management-and-therapy
+  kind: guideline
+  title: 'TFOS DEWS III: Management and Therapy'
+  holder: Tear Film & Ocular Surface Society (TFOS)
+  url: https://doi.org/10.1016/j.ajo.2025.05.039
+  doi: 10.1016/j.ajo.2025.05.039
+  license: CC-BY-4.0
+  license_url: https://creativecommons.org/licenses/by/4.0/
+  license_checked_at: '2026-12-07'
+  tdm_reservation: none
+  tdm_checked_at: '2026-12-07'
+  non_commercial: false
+  language: en
+  sha256: e153f9a92cc95fd8f74ed79a9f111234261224c01db473145e7e346ec0d8dbc2
+  downloaded_at: '2026-12-07'
+- id: tfos-dews-iii-2025-digest
+  kind: guideline
+  title: 'TFOS DEWS III: Digest'
+  holder: Tear Film & Ocular Surface Society (TFOS)
+  url: https://doi.org/10.1016/j.ajo.2025.05.040
+  doi: 10.1016/j.ajo.2025.05.040
+  license: CC-BY-4.0
+  license_url: https://creativecommons.org/licenses/by/4.0/
+  license_checked_at: '2026-12-07'
+  tdm_reservation: none
+  tdm_checked_at: '2026-12-07'
+  non_commercial: false
+  language: en
+  sha256: 7e8aa243a17696cb5f41ef94c7a2a3c17db5ec82fbc7c9e873f8d0a0e0ac947e
+  downloaded_at: '2026-12-07'
+- id: tfos-dews-iii-2026-executive-summary
+  kind: guideline
+  title: 'TFOS DEWS III: Executive Summary'
+  holder: Tear Film & Ocular Surface Society (TFOS)
+  url: https://doi.org/10.1016/j.ajo.2025.09.035
+  doi: 10.1016/j.ajo.2025.09.035
+  license: CC-BY-4.0
+  license_url: https://creativecommons.org/licenses/by/4.0/
+  license_checked_at: '2026-12-07'
+  tdm_reservation: none
+  tdm_checked_at: '2026-12-07'
+  non_commercial: false
+  language: en
+  sha256: 88ce67c09424a4131284f5e31145ca0184e604fc59e9972916756e6c405d051f
+  downloaded_at: '2026-12-07'
+- id: imi-2019-public-health-issue
+  kind: guideline
+  title: Myopia – A 21st Century Public Health Issue
+  holder: International Myopia Institute (IMI)
+  url: https://iovs.arvojournals.org/arvo/content_public/journal/iovs/937872/i1552-5783-60-3-mi.pdf
+  doi: 10.1167/iovs.18-25983
+  license: CC-BY-NC-ND-4.0
+  license_url: https://creativecommons.org/licenses/by-nc-nd/4.0/
+  license_checked_at: '2026-12-07'
+  tdm_reservation: none
+  tdm_checked_at: '2026-12-07'
+  non_commercial: true
+  language: en
+  sha256: 5ca9b9e9615851bfe95e2301791858b195e7418726176ce2304dfa1df9808e5a
+  downloaded_at: '2026-12-07'
+- id: imi-2019-reports-overview-introduction
+  kind: guideline
+  title: IMI – Myopia Control Reports Overview and Introduction
+  holder: International Myopia Institute (IMI)
+  url: https://iovs.arvojournals.org/arvo/content_public/journal/iovs/937872/i1552-5783-60-3-m1.pdf
+  doi: 10.1167/iovs.18-25980
+  license: CC-BY-NC-ND-4.0
+  license_url: https://creativecommons.org/licenses/by-nc-nd/4.0/
+  license_checked_at: '2026-12-07'
+  tdm_reservation: none
+  tdm_checked_at: '2026-12-07'
+  non_commercial: true
+  language: en
+  sha256: f69f35cb69762cdcbd58c12f3fa798421a4e83275523b1733aa462da5e9e1fca
+  downloaded_at: '2026-12-07'
+- id: imi-2019-experimental-models
+  kind: guideline
+  title: IMI – Report on Experimental Models of Emmetropization and Myopia
+  holder: International Myopia Institute (IMI)
+  url: https://iovs.arvojournals.org/arvo/content_public/journal/iovs/937872/i1552-5783-60-3-m31.pdf
+  doi: 10.1167/iovs.18-25967
+  license: CC-BY-NC-ND-4.0
+  license_url: https://creativecommons.org/licenses/by-nc-nd/4.0/
+  license_checked_at: '2026-12-07'
+  tdm_reservation: none
+  tdm_checked_at: '2026-12-07'
+  non_commercial: true
+  language: en
+  sha256: e467f0f39a0ffafc9901414bdf3256fb2ce372f78bb53e9cb9516d7b6fcf3d06
+  downloaded_at: '2026-12-07'
+- id: bcla-clear-presbyopia-2024-definitions
+  kind: guideline
+  title: 'BCLA CLEAR Presbyopia: Definitions'
+  holder: British Contact Lens Association (BCLA)
+  url: https://doi.org/10.1016/j.clae.2024.102155
+  doi: 10.1016/j.clae.2024.102155
+  license: CC-BY-4.0
+  license_url: https://creativecommons.org/licenses/by/4.0/
+  license_checked_at: '2026-12-07'
+  tdm_reservation: none
+  tdm_checked_at: '2026-12-07'
+  non_commercial: false
+  language: en
+  sha256: 8ccb8b012069ef8cdb2024cc0ba65e8dcf9cc7cd6940e35c410131b5fbed3531
+  downloaded_at: '2026-12-07'
+- id: bcla-clear-presbyopia-2024-evaluation-diagnosis
+  kind: guideline
+  title: 'BCLA CLEAR Presbyopia: Evaluation and diagnosis'
+  holder: British Contact Lens Association (BCLA)
+  url: https://doi.org/10.1016/j.clae.2024.102156
+  doi: 10.1016/j.clae.2024.102156
+  license: CC-BY-4.0
+  license_url: https://creativecommons.org/licenses/by/4.0/
+  license_checked_at: '2026-12-07'
+  tdm_reservation: none
+  tdm_checked_at: '2026-12-07'
+  non_commercial: false
+  language: en
+  sha256: f4633afc106364a68349cd02752bd4f758c730f80009f92774edc39402e64c0d
+  downloaded_at: '2026-12-07'
+- id: bcla-clear-presbyopia-2024-epidemiology-impact
+  kind: guideline
+  title: 'BCLA CLEAR Presbyopia: Epidemiology and impact'
+  holder: British Contact Lens Association (BCLA)
+  url: https://doi.org/10.1016/j.clae.2024.102157
+  doi: 10.1016/j.clae.2024.102157
+  license: CC-BY-4.0
+  license_url: https://creativecommons.org/licenses/by/4.0/
+  license_checked_at: '2026-12-07'
+  tdm_reservation: none
+  tdm_checked_at: '2026-12-07'
+  non_commercial: false
+  language: en
+  sha256: ee545d7f7f731315c4a5194bd956d8d7cc6fb6b160a963d3df953cbd2a90c369
+  downloaded_at: '2026-12-07'
+- id: bcla-clear-presbyopia-2024-contact-lenses-spectacles
+  kind: guideline
+  title: 'BCLA CLEAR Presbyopia: Management with contact lenses and spectacles'
+  holder: British Contact Lens Association (BCLA)
+  url: https://doi.org/10.1016/j.clae.2024.102158
+  doi: 10.1016/j.clae.2024.102158
+  license: CC-BY-4.0
+  license_url: https://creativecommons.org/licenses/by/4.0/
+  license_checked_at: '2026-12-07'
+  tdm_reservation: none
+  tdm_checked_at: '2026-12-07'
+  non_commercial: false
+  language: en
+  sha256: 71436a7d6055ad7ae1836bf5e58bb51d03db5240b04b049094b7daa3454cda72
+  downloaded_at: '2026-12-07'
+- id: bcla-clear-presbyopia-2024-mechanism-optics
+  kind: guideline
+  title: 'BCLA CLEAR presbyopia: Mechanism and optics'
+  holder: British Contact Lens Association (BCLA)
+  url: https://doi.org/10.1016/j.clae.2024.102185
+  doi: 10.1016/j.clae.2024.102185
+  license: CC-BY-4.0
+  license_url: https://creativecommons.org/licenses/by/4.0/
+  license_checked_at: '2026-12-07'
+  tdm_reservation: none
+  tdm_checked_at: '2026-12-07'
+  non_commercial: false
+  language: en
+  sha256: 8fe91c9d813d58bf5578a82cabd6f614e417f4c108afd24f9eca9dd67a5b0f70
+  downloaded_at: '2026-12-07'
+- id: bcla-clear-presbyopia-2024-corneal-techniques
+  kind: guideline
+  title: 'BCLA CLEAR Presbyopia: Management with corneal techniques'
+  holder: British Contact Lens Association (BCLA)
+  url: https://doi.org/10.1016/j.clae.2024.102190
+  doi: 10.1016/j.clae.2024.102190
+  license: CC-BY-4.0
+  license_url: https://creativecommons.org/licenses/by/4.0/
+  license_checked_at: '2026-12-07'
+  tdm_reservation: none
+  tdm_checked_at: '2026-12-07'
+  non_commercial: false
+  language: en
+  sha256: b4222a397237adddfc97bc5be3ff94919960e5fbef0331ceb9f36a61280d0319
+  downloaded_at: '2026-12-07'
+- id: bcla-clear-presbyopia-2024-scleral-lens-softening-pharma
+  kind: guideline
+  title: 'BCLA CLEAR presbyopia: Management with scleral techniques, lens softening,
+    pharmaceutical and nutritional therapies'
+  holder: British Contact Lens Association (BCLA)
+  url: https://doi.org/10.1016/j.clae.2024.102191
+  doi: 10.1016/j.clae.2024.102191
+  license: CC-BY-4.0
+  license_url: https://creativecommons.org/licenses/by/4.0/
+  license_checked_at: '2026-12-07'
+  tdm_reservation: none
+  tdm_checked_at: '2026-12-07'
+  non_commercial: false
+  language: en
+  sha256: 4946fca4ea4ce1921aab9d2125505e7de02828cf8f84b9fd69afbf30aacad40f
+  downloaded_at: '2026-12-07'
+- id: bcla-clear-presbyopia-2024-intraocular-lenses
+  kind: guideline
+  title: 'BCLA CLEAR presbyopia: Management with intraocular lenses'
+  holder: British Contact Lens Association (BCLA)
+  url: https://doi.org/10.1016/j.clae.2024.102253
+  doi: 10.1016/j.clae.2024.102253
+  license: CC-BY-4.0
+  license_url: https://creativecommons.org/licenses/by/4.0/
+  license_checked_at: '2026-12-07'
+  tdm_reservation: none
+  tdm_checked_at: '2026-12-07'
+  non_commercial: false
+  language: en
+  sha256: 17e3c562aa56daf25f00c14b57ef8d5757ec08a49d21f388f16211ab1af43e36
+  downloaded_at: '2026-12-07'
