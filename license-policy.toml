@@ -71,3 +71,8 @@ approved_in = "#62"
 package = "distlib"
 license = "Python-2.0"
 approved_in = "#62"
+
+[[exceptions]]
+package = "cffi"
+license = "MIT-0"
+approved_in = "#96"
