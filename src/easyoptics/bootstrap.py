@@ -4,13 +4,19 @@ Configuration is read from the environment only (SEC-010).
 """
 
 import os
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
+from pathlib import Path
 
 import uvicorn
 from sqlalchemy import URL, Engine, create_engine, make_url
 
 from easyoptics.application.embeddings import EmbedDocumentVersionUseCase
+from easyoptics.application.evaluation import (
+    RunEvaluationCliUseCase,
+    RunEvaluationUseCase,
+    ValidateGoldenDatasetUseCase,
+)
 from easyoptics.application.ingestion import IngestCorpusUseCase
 from easyoptics.application.publication import (
     PublishCorpusUseCase,
@@ -22,6 +28,8 @@ from easyoptics.application.retirement import (
 )
 from easyoptics.application.validation import ValidateStagingUseCase
 from easyoptics.domain.embeddings import EmbeddingModel
+from easyoptics.domain.evaluation import ChunkRetriever
+from easyoptics.domain.golden_dataset import GoldenDataset
 from easyoptics.infrastructure.admission import check_directory_admission
 from easyoptics.infrastructure.chunker import SectionChunker
 from easyoptics.infrastructure.corpus_publication_repository import (
@@ -35,10 +43,12 @@ from easyoptics.infrastructure.corpus_validation_repository import (
     PostgresCorpusValidationRepository,
 )
 from easyoptics.infrastructure.embedding_repository import PostgresEmbeddingRepository
+from easyoptics.infrastructure.golden_dataset import load_golden_dataset
 from easyoptics.infrastructure.manifest import load_source_manifest
 from easyoptics.infrastructure.pdf_loader import PdfMinerLoader
 from easyoptics.presentation.api import create_app
 from easyoptics.presentation.cli import execute_cli
+from easyoptics.presentation.eval_cli import execute_eval_cli
 
 # SEC-001 and T-01: the API listens only on the local machine. This is not
 # configurable on purpose; the deployment ADR of F9 decides if that changes.
@@ -204,5 +214,49 @@ def run_cli(argv: Sequence[str] | None = None) -> None:
     finally:
         if engine is not None:
             engine.dispose()
+    if code != 0:
+        raise SystemExit(code)
+
+
+def _make_golden_dataset_loader(
+    manifest_path: Path,
+) -> Callable[[Path], GoldenDataset]:
+    """Build a dataset loader validating `guides` sources against `manifest_path`."""
+
+    def load(golden_dir: Path) -> GoldenDataset:
+        manifest = load_source_manifest(manifest_path)
+        known_ids = tuple(source.id for source in manifest.sources)
+        return load_golden_dataset(golden_dir, known_source_ids=known_ids)
+
+    return load
+
+
+def build_validate_dataset_use_case(
+    manifest_path: Path,
+) -> ValidateGoldenDatasetUseCase:
+    """Wire golden dataset validation against `manifest_path`."""
+    return ValidateGoldenDatasetUseCase(_make_golden_dataset_loader(manifest_path))
+
+
+def build_run_evaluation_cli_use_case(
+    manifest_path: Path,
+    *,
+    retriever: ChunkRetriever | None = None,
+) -> RunEvaluationCliUseCase:
+    """Wire `RunEvaluationUseCase` and its CLI facade."""
+    runner = RunEvaluationUseCase(
+        _make_golden_dataset_loader(manifest_path),
+        retriever=retriever,
+    )
+    return RunEvaluationCliUseCase(runner)
+
+
+def run_eval_cli(argv: Sequence[str] | None = None) -> None:
+    """Run the evaluation CLI: the `easyoptics-eval` command."""
+    code = execute_eval_cli(
+        argv,
+        validate_use_case=build_validate_dataset_use_case,
+        run_use_case=build_run_evaluation_cli_use_case,
+    )
     if code != 0:
         raise SystemExit(code)
