@@ -7,6 +7,10 @@ from pathlib import Path
 from typing import TextIO
 
 from easyoptics.application.ingestion import IngestCommandResult, IngestCorpusUseCase
+from easyoptics.application.validation import (
+    ValidateCommandResult,
+    ValidateStagingUseCase,
+)
 
 DEFAULT_DATA_DIR = Path("data")
 DEFAULT_MANIFEST_PATH = DEFAULT_DATA_DIR / "sources.manifest.yaml"
@@ -35,6 +39,23 @@ def build_parser() -> argparse.ArgumentParser:
         type=Path,
         default=DEFAULT_MANIFEST_PATH,
         help="Path to sources.manifest.yaml (default: data/sources.manifest.yaml).",
+    )
+
+    validate_parser = subparsers.add_parser(
+        "validate",
+        help="Run automatic quality checks on staging versions and promote valid ones.",
+    )
+    validate_parser.add_argument(
+        "--manifest",
+        type=Path,
+        default=DEFAULT_MANIFEST_PATH,
+        help="Path to sources.manifest.yaml (default: data/sources.manifest.yaml).",
+    )
+    validate_parser.add_argument(
+        "--source-id",
+        type=str,
+        default=None,
+        help="Optional source ID to validate only matching staging versions.",
     )
     return parser
 
@@ -75,10 +96,45 @@ def _write_ingest_report(
     )
 
 
+def _write_validate_report(
+    result: ValidateCommandResult,
+    *,
+    stdout: TextIO,
+    stderr: TextIO,
+) -> None:
+    for item in result.outcomes:
+        if item.status == "validated":
+            stdout.write(
+                f"[validated] {item.source_id} "
+                f"(version={item.document_version_id}, chunks={item.chunks_checked})\n"
+            )
+            continue
+        stdout.write(
+            f"[failed] {item.source_id} "
+            f"(version={item.document_version_id}, chunks={item.chunks_checked}, "
+            f"failures={len(item.failures)})\n"
+        )
+        for failure in item.failures:
+            chunk_info = (
+                f" chunk={failure.chunk_id}" if failure.chunk_id is not None else ""
+            )
+            stderr.write(
+                f"FAILED [{item.source_id} v{item.document_version_id}{chunk_info}] "
+                f"{failure.check}: {failure.message}\n"
+            )
+
+    stdout.write(
+        f"Summary: validated={result.validated_count}, failed={result.failed_count}\n"
+    )
+
+
 def execute_cli(
     argv: Sequence[str] | None,
     *,
     ingest_use_case: IngestCorpusUseCase | Callable[[], IngestCorpusUseCase],
+    validate_use_case: (
+        ValidateStagingUseCase | Callable[[], ValidateStagingUseCase] | None
+    ) = None,
     stdout: TextIO | None = None,
     stderr: TextIO | None = None,
 ) -> int:
@@ -99,5 +155,23 @@ def execute_cli(
             return 1
         _write_ingest_report(result, stdout=out, stderr=err)
         return 1 if result.has_rejections else 0
+
+    if args.command == "validate":
+        if validate_use_case is None:
+            err.write("ERROR: validate command is not configured.\n")
+            return 2
+        val_use_case = (
+            validate_use_case() if callable(validate_use_case) else validate_use_case
+        )
+        try:
+            val_result = val_use_case.execute(
+                manifest_path=args.manifest,
+                source_id=args.source_id,
+            )
+        except (FileNotFoundError, ValueError) as exc:
+            err.write(f"ERROR: {exc}\n")
+            return 1
+        _write_validate_report(val_result, stdout=out, stderr=err)
+        return 1 if val_result.has_failures else 0
 
     return 2

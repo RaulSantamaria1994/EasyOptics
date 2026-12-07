@@ -12,10 +12,14 @@ from sqlalchemy import URL, Engine, create_engine, make_url
 
 from easyoptics.application.embeddings import EmbedDocumentVersionUseCase
 from easyoptics.application.ingestion import IngestCorpusUseCase
+from easyoptics.application.validation import ValidateStagingUseCase
 from easyoptics.domain.embeddings import EmbeddingModel
 from easyoptics.infrastructure.admission import check_directory_admission
 from easyoptics.infrastructure.chunker import SectionChunker
 from easyoptics.infrastructure.corpus_repository import PostgresCorpusRepository
+from easyoptics.infrastructure.corpus_validation_repository import (
+    PostgresCorpusValidationRepository,
+)
 from easyoptics.infrastructure.embedding_repository import PostgresEmbeddingRepository
 from easyoptics.infrastructure.manifest import load_source_manifest
 from easyoptics.infrastructure.pdf_loader import PdfMinerLoader
@@ -107,17 +111,36 @@ def build_ingest_use_case(
     )
 
 
+def build_validate_use_case(engine: Engine) -> ValidateStagingUseCase:
+    """Wire validation adapters to `ValidateStagingUseCase`."""
+    return ValidateStagingUseCase(
+        manifest_loader=load_source_manifest,
+        repository=PostgresCorpusValidationRepository(engine),
+    )
+
+
 def run_cli(argv: Sequence[str] | None = None) -> None:
     """Run the ingestion CLI: the `easyoptics-ingest` command."""
     engine: Engine | None = None
 
-    def make_use_case() -> IngestCorpusUseCase:
+    def get_engine() -> Engine:
         nonlocal engine
-        engine = create_engine(load_ingest_database_url(), pool_pre_ping=True)
-        return build_ingest_use_case(engine)
+        if engine is None:
+            engine = create_engine(load_ingest_database_url(), pool_pre_ping=True)
+        return engine
+
+    def make_ingest_use_case() -> IngestCorpusUseCase:
+        return build_ingest_use_case(get_engine())
+
+    def make_validate_use_case() -> ValidateStagingUseCase:
+        return build_validate_use_case(get_engine())
 
     try:
-        code = execute_cli(argv, ingest_use_case=make_use_case)
+        code = execute_cli(
+            argv,
+            ingest_use_case=make_ingest_use_case,
+            validate_use_case=make_validate_use_case,
+        )
     finally:
         if engine is not None:
             engine.dispose()

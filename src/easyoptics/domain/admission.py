@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
 
-from easyoptics.domain.manifest import ManifestSource
+from easyoptics.domain.manifest import ManifestSource, TdmReservation
 
 
 class RejectionReason(StrEnum):
@@ -15,6 +15,26 @@ class RejectionReason(StrEnum):
     SHA256_MISMATCH = "sha256_mismatch"
     MISSING_LICENSE = "missing_license"
     TDM_RESERVED = "tdm_reserved"
+
+
+def check_source_rights(
+    source: ManifestSource,
+) -> tuple[RejectionReason, str] | None:
+    """Return `(reason, message)` if `source` violates license or TDM policy."""
+    if source.license.strip().casefold() == "none" and source.permission_ref is None:
+        return (
+            RejectionReason.MISSING_LICENSE,
+            "source has license 'none' without permission_ref",
+        )
+    if (
+        source.tdm_reservation is TdmReservation.RESERVED
+        and source.permission_ref is None
+    ):
+        return (
+            RejectionReason.TDM_RESERVED,
+            "source has tdm_reservation 'reserved' without permission_ref",
+        )
+    return None
 
 
 @dataclass(frozen=True, slots=True)
