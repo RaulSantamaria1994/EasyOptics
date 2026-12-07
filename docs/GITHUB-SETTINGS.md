@@ -15,7 +15,7 @@ Cualquier cambio de esta configuración se hace en su propia issue y se refleja 
 - GitHub solo cierra automáticamente las issues con «Closes #» cuando el PR se fusiona en la rama por defecto.
 - Los PR, incluidos los creados con `gh pr create`, usan `staging` como base sin tener que indicarlo.
 
-Las dos ramas tienen la misma protección. Estado comprobado el 2026-12-03:
+Las dos ramas tienen la misma protección base, más los checks requeridos propios de cada rama. Estado comprobado el 2026-12-07:
 
 | Ajuste | Valor | Motivo |
 |---|---|---|
@@ -24,7 +24,7 @@ Las dos ramas tienen la misma protección. Estado comprobado el 2026-12-03:
 | Aplicar también a administradores | Sí | Nadie, tampoco el propietario, hace push directo. |
 | Force-push | No permitido | Protege el historial. |
 | Borrado de la rama | No permitido | Protege la rama. |
-| Checks requeridos | Ninguno todavía | Se activan en la Fase 2 (ver abajo). |
+| Checks requeridos | Activados (9 en `staging`, 10 en `main`; rama actualizada obligatoria antes de fusionar, comprobado el 2026-12-07 vía API) | Lista exacta detallada en la sección siguiente (artículos VIII y XI). |
 
 ## Ramas de tarea
 
@@ -34,17 +34,32 @@ Las dos ramas tienen la misma protección. Estado comprobado el 2026-12-03:
 
 ## Checks requeridos (desde la Fase 2)
 
-En la Fase 2 se marcarán como requeridos en `staging` y en `main` los checks de la CI:
+Los nombres exactos comprobados en los PRs de GitHub (por ejemplo, PR #88) para los checks de GitHub Actions que deben marcarse como requeridos son:
 
-- tests;
-- Ruff;
-- mypy;
-- gitleaks;
-- pip-audit;
-- Bandit;
-- CodeQL.
+### En `staging` y en `main`
 
-Solo en `main` se añadirá además un check que rechaza todo PR cuya rama de origen no sea `staging` (artículo VIII). Desde la Fase 4 se añadirá la evaluación frente a la línea base. Los nombres exactos de los checks se fijan al crear la CI y se anotan aquí.
+| Check | Workflow | Qué comprueba |
+|---|---|---|
+| `tests` | `.github/workflows/ci.yml` | Suite `pytest -rs` contra PostgreSQL 16 + pgvector |
+| `ruff` | `.github/workflows/ci.yml` | `ruff check .` y `ruff format --check .` |
+| `mypy` | `.github/workflows/ci.yml` | Tipado estricto con `mypy` |
+| `gitleaks` | `.github/workflows/ci.yml` | Escaneo de secretos en todo el historial |
+| `pip-audit` | `.github/workflows/ci.yml` | Vulnerabilidades en dependencias fijadas de `uv.lock` |
+| `bandit` | `.github/workflows/ci.yml` | Análisis estático de seguridad en `src`, `scripts` y `migrations` |
+| `sbom-licenses` | `.github/workflows/ci.yml` | Generación del SBOM CycloneDX y comprobación contra `license-policy.toml` |
+| `codeql (python)` | `.github/workflows/codeql.yml` | Análisis CodeQL de código Python (`security-extended`) |
+| `codeql (actions)` | `.github/workflows/codeql.yml` | Análisis CodeQL de workflows de GitHub Actions (`security-extended`) |
+
+### Adicional solo en `main`
+
+| Check | Workflow | Qué comprueba |
+|---|---|---|
+| `source-branch` | `.github/workflows/branch-policy.yml` | Rechaza todo PR a `main` cuya rama de origen no sea `staging` del propio repositorio (artículo VIII) |
+
+Desde la Fase 4 se añadirá la evaluación frente a la línea base (artículo III).
+
+> [!NOTE]
+> En los PRs también pueden aparecer checks externos no definidos en los workflows del repositorio (`CodeQL` de `github-advanced-security` y `Socket Security: ...` de `socket-security`); no forman parte de los checks requeridos de la Fase 2. Los agentes no modifican la protección de ramas ([AGENTS.md](../AGENTS.md)): el humano activa estos checks como requeridos en **Settings** → **Branches**.
 
 ## Aviso privado de vulnerabilidades
 
