@@ -11,7 +11,7 @@ El estado del proyecto vive en este archivo y en GitHub (issues, PRs y milestone
 | F0 Documentación | [F0 Documentación](https://github.com/RaulSantamaria1994/EasyOptics/milestone/1) | Completada |
 | F1 Desglose en issues | [F1 Desglose](https://github.com/RaulSantamaria1994/EasyOptics/milestone/2) | Completada |
 | F2 Cimientos técnicos | [F2 Cimientos](https://github.com/RaulSantamaria1994/EasyOptics/milestone/3) | Completada |
-| F3 Ingesta y corpus | [F3 Ingesta](https://github.com/RaulSantamaria1994/EasyOptics/milestone/4) | En curso |
+| F3 Ingesta y corpus | [F3 Ingesta](https://github.com/RaulSantamaria1994/EasyOptics/milestone/4) | Completada |
 | F4 Evaluación | [F4 Evaluación](https://github.com/RaulSantamaria1994/EasyOptics/milestone/5) | Pendiente |
 | F5 RAG de guías | [F5 RAG de guías](https://github.com/RaulSantamaria1994/EasyOptics/milestone/6) | Pendiente |
 | F6 Catálogos de productos | [F6 Catálogos](https://github.com/RaulSantamaria1994/EasyOptics/milestone/7) | Pendiente |
@@ -86,12 +86,12 @@ Además de su criterio propio, ninguna fase se cierra hasta que:
 
 - **Objetivo:** incorporar los documentos del corpus de forma trazable, incremental e idempotente.
 - **Entregables:**
-  - Manifiesto de fuentes.
-  - Loaders de PDF.
-  - Chunking por secciones.
-  - CLI de ingesta incremental que solo procesa lo nuevo o lo cambiado, detectado por hash.
+  - Manifiesto de fuentes en `data/sources.manifest.yaml` con las 42 fuentes utilizables iniciales (#93, #104, #120) y comprobaciones de admisión (#98).
+  - Tablas del corpus (`source`, `document_version`, `chunk`) e índices (#94), registro `embedding_model`, `chunk_embedding` y puerto `EmbeddingModel` con adaptador falso de prueba (#95, #100).
+  - Loaders de PDF (#96) y chunking por secciones con parámetros provisionales configurables (#97).
+  - CLI `easyoptics-ingest` incremental e idempotente con el rol `easyoptics_ingest` (#99), paso selectivo de embeddings (#100), validación automática (#101), revisión y publicación (#102), retirada no destructiva e informe `non-commercial` de CMP-019 (#103) y documentación en `docs/COMMANDS.md` (#105).
 - **Criterio de salida:** la ingesta incremental está probada. Si una fuente no ha cambiado, volver a ingerirla no hace nada, y ningún documento entra sin su entrada en el manifiesto.
-- **Estado:** En curso.
+- **Estado:** Completada el 2026-12-07 (#106).
 
 ### F4 Evaluación
 
