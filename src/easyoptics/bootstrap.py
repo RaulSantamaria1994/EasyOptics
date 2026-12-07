@@ -12,10 +12,17 @@ from sqlalchemy import URL, Engine, create_engine, make_url
 
 from easyoptics.application.embeddings import EmbedDocumentVersionUseCase
 from easyoptics.application.ingestion import IngestCorpusUseCase
+from easyoptics.application.publication import (
+    PublishCorpusUseCase,
+    ReviewCorpusUseCase,
+)
 from easyoptics.application.validation import ValidateStagingUseCase
 from easyoptics.domain.embeddings import EmbeddingModel
 from easyoptics.infrastructure.admission import check_directory_admission
 from easyoptics.infrastructure.chunker import SectionChunker
+from easyoptics.infrastructure.corpus_publication_repository import (
+    PostgresCorpusPublicationRepository,
+)
 from easyoptics.infrastructure.corpus_repository import PostgresCorpusRepository
 from easyoptics.infrastructure.corpus_validation_repository import (
     PostgresCorpusValidationRepository,
@@ -119,6 +126,20 @@ def build_validate_use_case(engine: Engine) -> ValidateStagingUseCase:
     )
 
 
+def build_review_use_case(engine: Engine) -> ReviewCorpusUseCase:
+    """Wire publication repository to `ReviewCorpusUseCase`."""
+    return ReviewCorpusUseCase(
+        repository=PostgresCorpusPublicationRepository(engine),
+    )
+
+
+def build_publish_use_case(engine: Engine) -> PublishCorpusUseCase:
+    """Wire publication repository to `PublishCorpusUseCase`."""
+    return PublishCorpusUseCase(
+        repository=PostgresCorpusPublicationRepository(engine),
+    )
+
+
 def run_cli(argv: Sequence[str] | None = None) -> None:
     """Run the ingestion CLI: the `easyoptics-ingest` command."""
     engine: Engine | None = None
@@ -135,11 +156,19 @@ def run_cli(argv: Sequence[str] | None = None) -> None:
     def make_validate_use_case() -> ValidateStagingUseCase:
         return build_validate_use_case(get_engine())
 
+    def make_review_use_case() -> ReviewCorpusUseCase:
+        return build_review_use_case(get_engine())
+
+    def make_publish_use_case() -> PublishCorpusUseCase:
+        return build_publish_use_case(get_engine())
+
     try:
         code = execute_cli(
             argv,
             ingest_use_case=make_ingest_use_case,
             validate_use_case=make_validate_use_case,
+            review_use_case=make_review_use_case,
+            publish_use_case=make_publish_use_case,
         )
     finally:
         if engine is not None:
