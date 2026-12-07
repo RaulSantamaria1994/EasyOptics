@@ -11,7 +11,7 @@ El estado del proyecto vive en este archivo y en GitHub (issues, PRs y milestone
 | F0 Documentación | [F0 Documentación](https://github.com/RaulSantamaria1994/EasyOptics/milestone/1) | Completada |
 | F1 Desglose en issues | [F1 Desglose](https://github.com/RaulSantamaria1994/EasyOptics/milestone/2) | Completada |
 | F2 Cimientos técnicos | [F2 Cimientos](https://github.com/RaulSantamaria1994/EasyOptics/milestone/3) | Completada |
-| F3 Ingesta y corpus | [F3 Ingesta](https://github.com/RaulSantamaria1994/EasyOptics/milestone/4) | Pendiente |
+| F3 Ingesta y corpus | [F3 Ingesta](https://github.com/RaulSantamaria1994/EasyOptics/milestone/4) | En curso |
 | F4 Evaluación | [F4 Evaluación](https://github.com/RaulSantamaria1994/EasyOptics/milestone/5) | Pendiente |
 | F5 RAG de guías | [F5 RAG de guías](https://github.com/RaulSantamaria1994/EasyOptics/milestone/6) | Pendiente |
 | F6 Catálogos de productos | [F6 Catálogos](https://github.com/RaulSantamaria1994/EasyOptics/milestone/7) | Pendiente |
@@ -91,7 +91,7 @@ Además de su criterio propio, ninguna fase se cierra hasta que:
   - Chunking por secciones.
   - CLI de ingesta incremental que solo procesa lo nuevo o lo cambiado, detectado por hash.
 - **Criterio de salida:** la ingesta incremental está probada. Si una fuente no ha cambiado, volver a ingerirla no hace nada, y ningún documento entra sin su entrada en el manifiesto.
-- **Estado:** Pendiente.
+- **Estado:** En curso.
 
 ### F4 Evaluación
 
