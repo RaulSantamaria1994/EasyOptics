@@ -48,7 +48,7 @@ Cada requisito de [REQUIREMENTS.md](../REQUIREMENTS.md) está asignado al menos 
 | SEC-001 | 001 (la API escucha solo en local) y 008 (control de acceso al exponerla) |
 | SEC-002 | 007 |
 | SEC-003 | 004 (fragmentos como datos) y 006 (lista permitida de herramientas) |
-| SEC-004 | 001 (usuarios de base de datos) y 005 |
+| SEC-004 | 001 (usuarios de base de datos), 002 (uso de `easyoptics_ingest` en la ingesta) y 005 |
 | SEC-005 | 004 (salida del LLM) y 006 (llamadas a herramientas) |
 | SEC-006, SEC-007 | 004 |
 | SEC-008 | 007 y 008 |
