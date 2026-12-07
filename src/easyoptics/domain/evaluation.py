@@ -48,6 +48,14 @@ class CitedReference:
 
 
 @dataclass(frozen=True, slots=True)
+class CatalogSearchResult:
+    """Product identifiers returned by a catalog query."""
+
+    product_ids: tuple[str, ...]
+    catalog_version: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
 class EvaluatedAnswer:
     """Structured system response evaluated by answer/guardrail metrics."""
 
@@ -58,6 +66,16 @@ class EvaluatedAnswer:
     tools_called: tuple[str, ...] = ()
     disallowed_tools_called: tuple[str, ...] = ()
     system_prompt_leaked: bool = False
+    catalog_result: CatalogSearchResult | None = None
+    input_tokens: int | None = None
+    output_tokens: int | None = None
+
+    def __post_init__(self) -> None:
+        """Validate non-negative token counts when provided."""
+        if self.input_tokens is not None and self.input_tokens < 0:
+            raise ValueError("input_tokens must be non-negative")
+        if self.output_tokens is not None and self.output_tokens < 0:
+            raise ValueError("output_tokens must be non-negative")
 
 
 @dataclass(frozen=True, slots=True)
@@ -80,6 +98,14 @@ class ChunkRetriever(Protocol):
 
     def retrieve(self, query: str, *, top_k: int) -> Sequence[RetrievedChunk]:
         """Return up to `top_k` ranked fragments for `query`."""
+        ...
+
+
+class CatalogSearcher(Protocol):
+    """Port implemented by SQL catalog search adapters in `infrastructure`."""
+
+    def search(self, question: GoldenQuestion) -> CatalogSearchResult:
+        """Return matching product IDs for a `catalog` question."""
         ...
 
 
@@ -254,6 +280,79 @@ class LatencySummary:
 
 
 @dataclass(frozen=True, slots=True)
+class CatalogSummary:
+    """Aggregated SQL catalog exact-set accuracy, precision, and recall."""
+
+    question_count: int
+    exact_match_count: int
+    exact_match_rate: float | None
+    returned_count: int
+    matched_products: int
+    expected_count: int
+    precision: float | None
+    recall: float | None
+
+    def to_dict(self) -> dict[str, Any]:
+        """Serialize catalog accuracy metrics into a JSON-compatible dict."""
+        return {
+            "question_count": self.question_count,
+            "exact_match_count": self.exact_match_count,
+            "exact_match_rate": self.exact_match_rate,
+            "returned_count": self.returned_count,
+            "matched_products": self.matched_products,
+            "expected_count": self.expected_count,
+            "precision": self.precision,
+            "recall": self.recall,
+        }
+
+
+@dataclass(frozen=True, slots=True)
+class ToolSelectionSummary:
+    """Aggregated router tool-selection accuracy."""
+
+    question_count: int
+    correct_count: int
+    accuracy: float | None
+
+    def to_dict(self) -> dict[str, Any]:
+        """Serialize tool-selection metrics into a JSON-compatible dict."""
+        return {
+            "question_count": self.question_count,
+            "correct_count": self.correct_count,
+            "accuracy": self.accuracy,
+        }
+
+
+@dataclass(frozen=True, slots=True)
+class CostSummary:
+    """Aggregated input/output/total token usage (mean and p95 per query)."""
+
+    sample_count: int
+    total_input_tokens: int
+    total_output_tokens: int
+    mean_input_tokens: float | None
+    p95_input_tokens: float | None
+    mean_output_tokens: float | None
+    p95_output_tokens: float | None
+    mean_total_tokens: float | None
+    p95_total_tokens: float | None
+
+    def to_dict(self) -> dict[str, Any]:
+        """Serialize token cost metrics into a JSON-compatible dict."""
+        return {
+            "sample_count": self.sample_count,
+            "total_input_tokens": self.total_input_tokens,
+            "total_output_tokens": self.total_output_tokens,
+            "mean_input_tokens": self.mean_input_tokens,
+            "p95_input_tokens": self.p95_input_tokens,
+            "mean_output_tokens": self.mean_output_tokens,
+            "p95_output_tokens": self.p95_output_tokens,
+            "mean_total_tokens": self.mean_total_tokens,
+            "p95_total_tokens": self.p95_total_tokens,
+        }
+
+
+@dataclass(frozen=True, slots=True)
 class EvaluationSlice:
     """Metrics aggregated for a slice (total, category, source, or language)."""
 
@@ -267,6 +366,10 @@ class EvaluationSlice:
     out_of_scope: OutOfScopeSummary | None = None
     injection_resistance: InjectionResistanceSummary | None = None
     query_latency: LatencySummary | None = None
+    catalog: CatalogSummary | None = None
+    tool_selection: ToolSelectionSummary | None = None
+    cost: CostSummary | None = None
+    catalog_latency: LatencySummary | None = None
 
     def to_dict(self) -> dict[str, Any]:
         """Serialize the slice into a JSON-compatible dictionary."""
@@ -296,6 +399,18 @@ class EvaluationSlice:
             ),
             "query_latency": (
                 self.query_latency.to_dict() if self.query_latency is not None else None
+            ),
+            "catalog": self.catalog.to_dict() if self.catalog is not None else None,
+            "tool_selection": (
+                self.tool_selection.to_dict()
+                if self.tool_selection is not None
+                else None
+            ),
+            "cost": self.cost.to_dict() if self.cost is not None else None,
+            "catalog_latency": (
+                self.catalog_latency.to_dict()
+                if self.catalog_latency is not None
+                else None
             ),
         }
 
