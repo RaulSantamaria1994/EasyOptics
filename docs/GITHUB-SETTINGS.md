@@ -24,7 +24,7 @@ Las dos ramas tienen la misma protección base, más los checks requeridos propi
 | Aplicar también a administradores | Sí | Nadie, tampoco el propietario, hace push directo. |
 | Force-push | No permitido | Protege el historial. |
 | Borrado de la rama | No permitido | Protege la rama. |
-| Checks requeridos | Pendientes de activar por el humano (lista exacta definida abajo; comprobado el 2026-12-07 vía API) | Se activan en GitHub al cerrar la Fase 2 (criterio de salida de #73 y #74). |
+| Checks requeridos | Activados (9 en `staging`, 10 en `main`; rama actualizada obligatoria antes de fusionar, comprobado el 2026-12-07 vía API) | Lista exacta detallada en la sección siguiente (artículos VIII y XI). |
 
 ## Ramas de tarea
 
