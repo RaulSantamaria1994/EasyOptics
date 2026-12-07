@@ -8,6 +8,8 @@ dependencies = [
     "alembic>=1.20.1",
     "fastapi>=0.165.2",
     "psycopg[binary]>=3.3.9",
+    "pydantic>=2.14.4",
+    "pyyaml>=6.0.4",
     "sqlalchemy>=2.1.10",
     "uvicorn>=0.55.0",
 ]
@@ -29,6 +31,7 @@ dev = [
     "pre-commit>=4.7.0",
     "pytest>=9.2.0",
     "ruff>=0.17.6",
+    "types-pyyaml>=6.0.12.20261206",
 ]
 
 [tool.pytest.ini_options]
@@ -52,6 +55,7 @@ convention = "google"
 [tool.mypy]
 strict = true
 warn_unreachable = true
+plugins = ["pydantic.mypy"]
 files = ["src", "scripts", "migrations", "tests"]
 mypy_path = "scripts"
 
