@@ -16,6 +16,10 @@ from easyoptics.application.publication import (
     PublishCorpusUseCase,
     ReviewCorpusUseCase,
 )
+from easyoptics.application.retirement import (
+    NonCommercialReportUseCase,
+    RetireSourceUseCase,
+)
 from easyoptics.application.validation import ValidateStagingUseCase
 from easyoptics.domain.embeddings import EmbeddingModel
 from easyoptics.infrastructure.admission import check_directory_admission
@@ -24,6 +28,9 @@ from easyoptics.infrastructure.corpus_publication_repository import (
     PostgresCorpusPublicationRepository,
 )
 from easyoptics.infrastructure.corpus_repository import PostgresCorpusRepository
+from easyoptics.infrastructure.corpus_retirement_repository import (
+    PostgresCorpusRetirementRepository,
+)
 from easyoptics.infrastructure.corpus_validation_repository import (
     PostgresCorpusValidationRepository,
 )
@@ -140,6 +147,22 @@ def build_publish_use_case(engine: Engine) -> PublishCorpusUseCase:
     )
 
 
+def build_retire_use_case(engine: Engine) -> RetireSourceUseCase:
+    """Wire retirement repository to `RetireSourceUseCase`."""
+    return RetireSourceUseCase(
+        repository=PostgresCorpusRetirementRepository(engine),
+    )
+
+
+def build_non_commercial_report_use_case(
+    engine: Engine,
+) -> NonCommercialReportUseCase:
+    """Wire retirement repository to `NonCommercialReportUseCase`."""
+    return NonCommercialReportUseCase(
+        repository=PostgresCorpusRetirementRepository(engine),
+    )
+
+
 def run_cli(argv: Sequence[str] | None = None) -> None:
     """Run the ingestion CLI: the `easyoptics-ingest` command."""
     engine: Engine | None = None
@@ -162,6 +185,12 @@ def run_cli(argv: Sequence[str] | None = None) -> None:
     def make_publish_use_case() -> PublishCorpusUseCase:
         return build_publish_use_case(get_engine())
 
+    def make_retire_use_case() -> RetireSourceUseCase:
+        return build_retire_use_case(get_engine())
+
+    def make_non_commercial_use_case() -> NonCommercialReportUseCase:
+        return build_non_commercial_report_use_case(get_engine())
+
     try:
         code = execute_cli(
             argv,
@@ -169,6 +198,8 @@ def run_cli(argv: Sequence[str] | None = None) -> None:
             validate_use_case=make_validate_use_case,
             review_use_case=make_review_use_case,
             publish_use_case=make_publish_use_case,
+            retire_use_case=make_retire_use_case,
+            non_commercial_use_case=make_non_commercial_use_case,
         )
     finally:
         if engine is not None:
