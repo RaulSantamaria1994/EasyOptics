@@ -52,7 +52,7 @@ El detalle de las capas y los flujos está en [ARCHITECTURE.md](ARCHITECTURE.md)
 
 | Modelo | Estado | Decisión |
 |---|---|---|
-| LLM | Modelo local, sin elegir (F4) | [ADR 0006](adr/0006-llm-provider-abstraction.md), decisión provisional |
+| LLM | Elegido en local: `qwen3:14b-q4_K_M` (`14.8B`, `Q4_K_M`, `Apache-2.0`) sobre Ollama `0.40.21` (`MIT`) | [ADR 0006](adr/0006-llm-provider-abstraction.md) (provisional local) y [ADR 0012](adr/0012-local-model-runtime-and-models.md) |
 | Embeddings | Modelo local, sin elegir (F4) | [ADR 0003](adr/0003-multilingual-embedding-model.md) |
 | Reranker | Modelo local, sin elegir (F5) | [ADR 0004](adr/0004-hybrid-search-with-reranker.md) |
 
