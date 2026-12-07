@@ -55,16 +55,17 @@ Las licencias de las fuentes del corpus y de los catálogos no siguen esta tabla
 
 #### Herramientas de desarrollo y de la CI
 
-Todas son dependencias transitivas de herramientas de desarrollo y de la CI, y no las usa el código de EasyOptics. El humano las aprobó en #71 como excepciones por paquete, sin aceptar sus licencias en general. Si alguna pasa a ser una dependencia de ejecución, su excepción se revisa en el PR que la introduzca.
+Todas son dependencias transitivas de herramientas de desarrollo y de la CI, y no las usa el código de EasyOptics. El humano las aprobó en la issue indicada como excepciones por paquete, sin aceptar sus licencias en general. Si alguna pasa a ser una dependencia de ejecución, su excepción se revisa en el PR que la introduzca.
 
-| Paquete | Licencia | Viene de |
-|---|---|---|
-| pathspec | MPL-2.0 | mypy |
-| certifi | MPL-2.0 | pip-audit |
-| defusedxml | Python-2.0 | pip-audit |
-| chardet | 0BSD | cyclonedx-bom |
-| isoduration | ISC | cyclonedx-bom |
-| fqdn | MPL-2.0 | cyclonedx-bom |
+| Paquete | Licencia | Viene de | Aprobada en |
+|---|---|---|---|
+| pathspec | MPL-2.0 | mypy | #71 |
+| certifi | MPL-2.0 | pip-audit | #71 |
+| defusedxml | Python-2.0 | pip-audit | #71 |
+| chardet | 0BSD | cyclonedx-bom | #71 |
+| isoduration | ISC | cyclonedx-bom | #71 |
+| fqdn | MPL-2.0 | cyclonedx-bom | #71 |
+| distlib | PSF-2.0, Python-2.0 | virtualenv ← pre-commit | #62 |
 
 #### Dependencias de ejecución
 
