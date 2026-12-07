@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 from pathlib import Path
 
+from easyoptics.application.embeddings import EmbedDocumentVersionUseCase
 from easyoptics.domain.chunking import DocumentChunker
 from easyoptics.domain.documents import PdfLoader
 from easyoptics.domain.ingestion import (
@@ -24,6 +25,8 @@ class CliOutcomeView:
     document_version_id: int
     chunk_count: int
     warnings: tuple[str, ...]
+    embeddings_generated: int = 0
+    embeddings_reused: int = 0
 
 
 @dataclass(frozen=True, slots=True)
@@ -75,6 +78,7 @@ class IngestCorpusUseCase:
         pdf_loader: PdfLoader,
         chunker: DocumentChunker,
         repository: CorpusRepository,
+        embedding_step: EmbedDocumentVersionUseCase | None = None,
     ) -> None:
         """Inject all ports required for corpus ingestion."""
         self._manifest_loader = manifest_loader
@@ -82,6 +86,7 @@ class IngestCorpusUseCase:
         self._pdf_loader = pdf_loader
         self._chunker = chunker
         self._repository = repository
+        self._embedding_step = embedding_step
 
     def execute(self, *, data_dir: Path, manifest_path: Path) -> IngestCommandResult:
         """Run incremental ingestion over `data_dir` against `manifest_path`."""
@@ -100,6 +105,14 @@ class IngestCorpusUseCase:
                 item.source.id, item.sha256
             )
             if existing_version_id is not None:
+                generated = 0
+                reused = 0
+                if self._embedding_step is not None:
+                    emb_outcome = self._embedding_step.execute(
+                        item.source.id, existing_version_id
+                    )
+                    generated = emb_outcome.generated_count
+                    reused = emb_outcome.reused_count
                 outcome = SourceIngestionOutcome(
                     source_id=item.source.id,
                     sha256=item.sha256,
@@ -114,6 +127,8 @@ class IngestCorpusUseCase:
                         document_version_id=outcome.document_version_id,
                         chunk_count=outcome.chunk_count,
                         warnings=outcome.warnings,
+                        embeddings_generated=generated,
+                        embeddings_reused=reused,
                     )
                 )
                 continue
@@ -123,6 +138,12 @@ class IngestCorpusUseCase:
             version_id = self._repository.ingest_document_version(
                 item.source, item.sha256, chunks
             )
+            generated = 0
+            reused = 0
+            if self._embedding_step is not None:
+                emb_outcome = self._embedding_step.execute(item.source.id, version_id)
+                generated = emb_outcome.generated_count
+                reused = emb_outcome.reused_count
             outcome = SourceIngestionOutcome(
                 source_id=item.source.id,
                 sha256=item.sha256,
@@ -138,6 +159,8 @@ class IngestCorpusUseCase:
                     document_version_id=outcome.document_version_id,
                     chunk_count=outcome.chunk_count,
                     warnings=outcome.warnings,
+                    embeddings_generated=generated,
+                    embeddings_reused=reused,
                 )
             )
 
