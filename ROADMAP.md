@@ -10,7 +10,7 @@ El estado del proyecto vive en este archivo y en GitHub (issues, PRs y milestone
 |---|---|---|
 | F0 Documentación | [F0 Documentación](https://github.com/RaulSantamaria1994/EasyOptics/milestone/1) | Completada |
 | F1 Desglose en issues | [F1 Desglose](https://github.com/RaulSantamaria1994/EasyOptics/milestone/2) | Completada |
-| F2 Cimientos técnicos | [F2 Cimientos](https://github.com/RaulSantamaria1994/EasyOptics/milestone/3) | En curso |
+| F2 Cimientos técnicos | [F2 Cimientos](https://github.com/RaulSantamaria1994/EasyOptics/milestone/3) | Completada |
 | F3 Ingesta y corpus | [F3 Ingesta](https://github.com/RaulSantamaria1994/EasyOptics/milestone/4) | Pendiente |
 | F4 Evaluación | [F4 Evaluación](https://github.com/RaulSantamaria1994/EasyOptics/milestone/5) | Pendiente |
 | F5 RAG de guías | [F5 RAG de guías](https://github.com/RaulSantamaria1994/EasyOptics/milestone/6) | Pendiente |
@@ -70,16 +70,17 @@ Además de su criterio propio, ninguna fase se cierra hasta que:
 
 - **Objetivo:** montar el esqueleto técnico y las puertas de calidad que bloquean la fusión.
 - **Entregables:**
-  - `pyproject.toml` gestionado con uv.
-  - Docker Compose con PostgreSQL y pgvector.
-  - Alembic.
-  - pre-commit.
-  - CI con tests, Ruff, mypy, gitleaks, pip-audit, Bandit y CodeQL.
-  - Check que rechaza todo PR a `main` cuya rama de origen no sea `staging`.
-  - SBOM.
-  - `docs/COMMANDS.md` con los comandos reales.
+  - `pyproject.toml` gestionado con uv y `uv.lock` (#61).
+  - Paquete `src/easyoptics/` con `bootstrap.py`, API FastAPI mínima escuchando solo en local (#66) y test de dependencias entre capas (#67).
+  - Docker Compose con PostgreSQL 16 y pgvector (#63).
+  - Alembic con la extensión pgvector (#64) y roles de base de datos de solo lectura (`easyoptics_query`) y de ingesta (`easyoptics_ingest`) (#65).
+  - `pre-commit` con Ruff, mypy y gitleaks (#62).
+  - CI con tests, Ruff, mypy, gitleaks, pip-audit, Bandit y CodeQL (#68, #69, #70).
+  - Check que rechaza todo PR a `main` cuya rama de origen no sea `staging` (#72).
+  - SBOM y comprobación automática de licencias (`scripts/check_licenses.py`, `license-policy.toml`) (#71, #86).
+  - `docs/COMMANDS.md` con los comandos reales y `docs/GITHUB-SETTINGS.md` con los checks requeridos activados (#73).
 - **Criterio de salida:** los checks de CI están activados como requeridos en `staging` y `main`, incluido el que restringe los PR a `main`, `docs/COMMANDS.md` refleja comandos que funcionan y el SBOM se genera.
-- **Estado:** En curso desde el 2026-12-05 (#59).
+- **Estado:** Completada el 2026-12-07 (#74).
 
 ### F3 Ingesta y corpus
 
