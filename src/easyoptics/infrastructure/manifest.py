@@ -2,7 +2,7 @@
 
 import re
 from collections.abc import Mapping
-from datetime import date, datetime
+from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -27,24 +27,15 @@ from easyoptics.domain.manifest import (
     SourceManifest,
     TdmReservation,
 )
+from easyoptics.infrastructure._yaml_helpers import (
+    parse_iso_date,
+    require_non_blank,
+    strip_optional_non_blank,
+)
 
 _SHA256_RE = re.compile(r"^[0-9a-fA-F]{64}$")
 _LANGUAGE_RE = re.compile(r"^[a-z]{2}$")
 _MARKET_RE = re.compile(r"^[A-Z]{2}$")
-
-
-def _parse_iso_date(value: Any) -> date:
-    """Accept a `date` (not `datetime`) or an ISO 8601 `YYYY-MM-DD` string."""
-    if isinstance(value, datetime):
-        raise ValueError("expected a calendar date (YYYY-MM-DD), not a datetime")
-    if isinstance(value, date):
-        return value
-    if isinstance(value, str):
-        stripped = value.strip()
-        if not stripped:
-            raise ValueError("date cannot be blank")
-        return date.fromisoformat(stripped)
-    raise ValueError("expected an ISO 8601 date (YYYY-MM-DD)")
 
 
 class _ManifestSourceModel(BaseModel):
@@ -74,20 +65,12 @@ class _ManifestSourceModel(BaseModel):
     @field_validator("id", "title", "holder", "license", mode="after")
     @classmethod
     def _require_non_blank(cls, value: str) -> str:
-        stripped = value.strip()
-        if not stripped:
-            raise ValueError("must not be empty")
-        return stripped
+        return require_non_blank(value)
 
     @field_validator("doi", "permission_ref", mode="after")
     @classmethod
     def _strip_optional(cls, value: str | None) -> str | None:
-        if value is None:
-            return None
-        stripped = value.strip()
-        if not stripped:
-            raise ValueError("must not be blank when provided")
-        return stripped
+        return strip_optional_non_blank(value)
 
     @field_validator(
         "license_checked_at",
@@ -97,14 +80,14 @@ class _ManifestSourceModel(BaseModel):
     )
     @classmethod
     def _validate_required_date(cls, value: Any) -> date:
-        return _parse_iso_date(value)
+        return parse_iso_date(value)
 
     @field_validator("valid_from", mode="before")
     @classmethod
     def _validate_optional_date(cls, value: Any) -> date | None:
         if value is None:
             return None
-        return _parse_iso_date(value)
+        return parse_iso_date(value)
 
     @field_validator("language", mode="after")
     @classmethod
