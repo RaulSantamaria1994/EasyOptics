@@ -61,3 +61,13 @@ approved_in = "#64"
 package = "psycopg-binary"
 license = "LGPL-3.0-only"
 approved_in = "#64"
+
+[[exceptions]]
+package = "distlib"
+license = "PSF-2.0"
+approved_in = "#62"
+
+[[exceptions]]
+package = "distlib"
+license = "Python-2.0"
+approved_in = "#62"
