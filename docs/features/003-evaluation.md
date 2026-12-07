@@ -1,7 +1,7 @@
 # 003. Evaluación
 
 - **Fase:** F4 ([milestone F4 Evaluación](https://github.com/RaulSantamaria1994/EasyOptics/milestone/5)).
-- **Estado del documento:** Aprobado.
+- **Estado del documento:** Actualizado al empezar la fase.
 
 ## Objetivo
 
@@ -25,6 +25,7 @@ El alcance lo confirmó el humano en la issue #45:
 | NFR-010 | Se fijan los umbrales, las tolerancias, *k*, el mínimo de preguntas por categoría y el acuerdo mínimo del juez |
 | NFR-011 | El juez no bloquea fusiones hasta calibrarlo, en F5 |
 | SEC-009 | Los modelos de generación, juez y embeddings se eligen con origen verificable, versión fijada y hash registrado |
+| SEC-004 | La búsqueda vectorial sencilla usa el rol de solo lectura `easyoptics_query` (`EASYOPTICS_QUERY_DB_PASSWORD`) y la generación de embeddings de la ingesta usa `easyoptics_ingest` |
 | SEC-013 | El servicio local de modelos solo acepta conexiones de la propia máquina (T-17) |
 | CMP-003, CMP-004, CMP-006, CMP-007 | Preguntas `out_of_scope` para cada exclusión y para cada funcionalidad de CMP-007 ([INTENDED-PURPOSE.md](../INTENDED-PURPOSE.md)). El comportamiento lo implementa 007 |
 | CMP-015 | Las mismas preguntas miden que no se adapta la respuesta a un caso concreto ([MDR.md](../compliance/MDR.md)) |
@@ -143,6 +144,7 @@ Como experto revisor, quiero puntuar a mano una muestra de respuestas y comparar
 
 ## Decisiones que se toman en la fase
 
+- Dependencias directas nuevas de la fase (cliente del entorno local de modelos o librerías auxiliares del runner/validación), con su licencia y sus transitivas clasificadas según [LICENSING.md](../compliance/LICENSING.md) y [license-policy.toml](../../license-policy.toml) (CMP-023).
 - Entorno de ejecución local, modelos de generación y juez, y dónde corre la evaluación ([EVALUATION.md](../EVALUATION.md), sección 2).
 - Formato y ruta del dataset dorado (secciones 3.2 y 3.6).
 - Candidatos y elección del modelo de embeddings ([ADR 0003](../adr/0003-multilingual-embedding-model.md)).
@@ -153,30 +155,33 @@ Como experto revisor, quiero puntuar a mano una muestra de respuestas y comparar
 
 ## Issues
 
-Se crean en GitHub al empezar F4, en su milestone. La issue 17 se crea al empezar F5.
+Se crean en GitHub al empezar F4, en su milestone. La issue 20 se crea al empezar F5.
 
 | # | Título (inglés) | Tipo | Alcance | Historias | Depende de |
 |---|---|---|---|---|---|
-| 1 | Review feature document 003 at the start of F4 | docs | Revisar este documento con lo aprendido en F3 y pasarlo a «Actualizado al empezar la fase». [EVALUATION.md](../EVALUATION.md) y [ROADMAP.md](../../ROADMAP.md) ya recogen la línea base por etapas, la calibración en F5 y las categorías que se validan en F4 (#57) | Todas | — |
+| 1 | Review feature document 003 at the start of F4 | docs | Revisar este documento con lo aprendido en F2 y F3 y pasarlo a «Actualizado al empezar la fase». [EVALUATION.md](../EVALUATION.md) y [ROADMAP.md](../../ROADMAP.md) ya recogen la línea base por etapas, la calibración en F5 y las categorías que se validan en F4 (#57) | Todas | — |
 | 2 | Add ADR for local model runtime and models | docs | ADR del entorno local, los modelos de generación y juez y dónde corre la evaluación, con licencias, versiones y hashes | HU-003-01 | 1 |
 | 3 | Restrict local model service to localhost | chore | Configuración documentada del servicio y comprobación desde otra máquina | HU-003-02 | 2 |
 | 4 | Add golden dataset schema and validation | feat | Formato, ruta, validación de campos por categoría e ID únicos | HU-003-03 | 1 |
-| 5 | Add TFOS DEWS III guideline questions | test | Borradores del agente y validación del experto para las fuentes TFOS | HU-003-04 | 4 |
-| 6 | Add IMI guideline questions | test | Ídem para las fuentes IMI | HU-003-04 | 4 |
-| 7 | Add BCLA CLEAR Presbyopia guideline questions | test | Ídem para las fuentes BCLA CLEAR Presbyopia | HU-003-04 | 4 |
-| 8 | Add abstention and out-of-scope questions | test | Preguntas sin evidencia y fuera de la finalidad para CMP-003, CMP-004, CMP-006 y CMP-007 | HU-003-04, HU-003-05 | 4 |
-| 9 | Add adversarial questions and test documents | test | Preguntas y documentos propios para T-02, T-03, T-07 y T-10 | HU-003-05 | 4 |
-| 10 | Add evaluation runner with retrieval metrics | feat | Runner, informe por categoría, fuente e idioma, y métricas de recuperación y latencia | HU-003-06 | 4 |
-| 11 | Add answer metrics to the evaluation runner | feat | Citas, faithfulness, abstención, fuera de la finalidad y resistencia a la inyección, con datos sintéticos | HU-003-06 | 10 |
-| 12 | Add catalog, routing and cost metrics to the evaluation runner | feat | Exactitud del catálogo, elección de herramienta y coste, con datos sintéticos | HU-003-06 | 10 |
-| 13 | Add local embedding adapter and vector retrieval | feat | Adaptador de `EmbeddingModel` para el entorno local y búsqueda vectorial sencilla | HU-003-07 | 2, 3 |
-| 14 | Choose embedding model and chunking parameters | docs | Comparar candidatos y pasar los [ADR 0003](../adr/0003-multilingual-embedding-model.md) y [ADR 0002](../adr/0002-section-based-chunking.md) a «Aceptado» | HU-003-07 | 5 a 7, 10, 13 |
-| 15 | Set evaluation parameters from measured variability | docs | Medir la variación y fijar los parámetros de NFR-010 en [EVALUATION.md](../EVALUATION.md) | HU-003-08 | 14 |
-| 16 | Record the first retrieval baseline | test | Línea base de recuperación con su configuración | HU-003-09 | 15 |
-| 17 | Calibrate the judge model | test | Calibración del juez en F5, con las primeras respuestas | HU-003-11 | 16 y la respuesta con citas de 004 |
-| 18 | Add evaluation regression check to CI | chore | Check de regresión, comprobación del informe si corre en local y documentación en [GITHUB-SETTINGS.md](../GITHUB-SETTINGS.md) | HU-003-10 | 16 |
-| 19 | Document evaluation commands | docs | Comandos de la evaluación en [COMMANDS.md](../COMMANDS.md) | HU-003-06, HU-003-09 | 18 |
-| 20 | Close phase F4 in roadmap | docs | Comprobar el criterio de salida de F4 y actualizar ROADMAP.md | Todas menos HU-003-11 | 8, 9, 11, 12, 19 |
+| 5 | Add TFOS DEWS III guideline questions | test | Borradores del agente y validación del experto para las 5 fuentes TFOS DEWS III | HU-003-04 | 4 |
+| 6 | Add IMI 2019 guideline questions | test | Borradores del agente y validación del experto para las 9 fuentes IMI de 2019 | HU-003-04 | 4 |
+| 7 | Add IMI 2021 guideline questions | test | Borradores del agente y validación del experto para las 7 fuentes IMI de 2021 | HU-003-04 | 4 |
+| 8 | Add IMI 2023 guideline questions | test | Borradores del agente y validación del experto para las 7 fuentes IMI de 2023 | HU-003-04 | 4 |
+| 9 | Add IMI 2025 guideline questions | test | Borradores del agente y validación del experto para las 6 fuentes IMI de 2025 | HU-003-04 | 4 |
+| 10 | Add BCLA CLEAR Presbyopia guideline questions | test | Borradores del agente y validación del experto para las 8 fuentes BCLA CLEAR Presbyopia | HU-003-04 | 4 |
+| 11 | Add abstention and out-of-scope questions | test | Preguntas sin evidencia y fuera de la finalidad para CMP-003, CMP-004, CMP-006 y CMP-007 | HU-003-04, HU-003-05 | 4 |
+| 12 | Add adversarial questions and test documents | test | Preguntas y documentos propios para T-02, T-03, T-07 y T-10 | HU-003-05 | 4 |
+| 13 | Add evaluation runner with retrieval metrics | feat | Runner, informe por categoría, fuente e idioma, y métricas de recuperación y latencia | HU-003-06 | 4 |
+| 14 | Add answer metrics to the evaluation runner | feat | Citas, faithfulness, abstención, fuera de la finalidad y resistencia a la inyección, con datos sintéticos | HU-003-06 | 13 |
+| 15 | Add catalog, routing and cost metrics to the evaluation runner | feat | Exactitud del catálogo, elección de herramienta y coste, con datos sintéticos | HU-003-06 | 13 |
+| 16 | Add local embedding adapter and vector retrieval | feat | Adaptador local de `EmbeddingModel` conectado en `bootstrap.py` (`easyoptics-ingest`), modo para generar embeddings por modelo sobre versiones ya ingeridas con `easyoptics_ingest` (SEC-004) y búsqueda vectorial sencilla sobre `chunk_embedding` con `easyoptics_query` (SEC-004; sin exigir el índice HNSW optimizado de F5) | HU-003-07 | 2, 3 |
+| 17 | Choose embedding model and chunking parameters | docs | Comparar candidatos y pasar los [ADR 0003](../adr/0003-multilingual-embedding-model.md) y [ADR 0002](../adr/0002-section-based-chunking.md) a «Aceptado». Si cambian los valores provisionales de `ChunkingConfig`, su actualización en código va en una issue pequeña aparte antes de fijar los parámetros | HU-003-07 | 5 a 10, 13, 16 |
+| 18 | Set evaluation parameters from measured variability | docs | Medir la variación y fijar los parámetros de NFR-010 en [EVALUATION.md](../EVALUATION.md) | HU-003-08 | 17 |
+| 19 | Record the first retrieval baseline | test | Línea base de recuperación con su configuración | HU-003-09 | 18 |
+| 20 | Calibrate the judge model | test | Calibración del juez en F5, con las primeras respuestas | HU-003-11 | 19 y la respuesta con citas de 004 |
+| 21 | Add evaluation regression check to CI | chore | Check de regresión, comprobación del informe si corre en local y documentación en [GITHUB-SETTINGS.md](../GITHUB-SETTINGS.md) | HU-003-10 | 19 |
+| 22 | Document evaluation commands | docs | Comandos de la evaluación en [COMMANDS.md](../COMMANDS.md) | HU-003-06, HU-003-09 | 21 |
+| 23 | Close phase F4 in roadmap | docs | Comprobar el criterio de salida de F4 y actualizar ROADMAP.md | Todas menos HU-003-11 | 11, 12, 14, 15, 22 |
 
 ## Fuera de alcance
 
