@@ -10,10 +10,13 @@ from dataclasses import dataclass
 import uvicorn
 from sqlalchemy import URL, Engine, create_engine, make_url
 
+from easyoptics.application.embeddings import EmbedDocumentVersionUseCase
 from easyoptics.application.ingestion import IngestCorpusUseCase
+from easyoptics.domain.embeddings import EmbeddingModel
 from easyoptics.infrastructure.admission import check_directory_admission
 from easyoptics.infrastructure.chunker import SectionChunker
 from easyoptics.infrastructure.corpus_repository import PostgresCorpusRepository
+from easyoptics.infrastructure.embedding_repository import PostgresEmbeddingRepository
 from easyoptics.infrastructure.manifest import load_source_manifest
 from easyoptics.infrastructure.pdf_loader import PdfMinerLoader
 from easyoptics.presentation.api import create_app
@@ -80,14 +83,27 @@ def load_ingest_database_url(environ: Mapping[str, str] = os.environ) -> URL:
     return make_url(raw_url).set(username=INGEST_ROLE, password=password)
 
 
-def build_ingest_use_case(engine: Engine) -> IngestCorpusUseCase:
+def build_ingest_use_case(
+    engine: Engine,
+    *,
+    embedding_model: EmbeddingModel | None = None,
+) -> IngestCorpusUseCase:
     """Wire all ingestion adapters to `IngestCorpusUseCase`."""
+    embedding_step = (
+        EmbedDocumentVersionUseCase(
+            model=embedding_model,
+            repository=PostgresEmbeddingRepository(engine),
+        )
+        if embedding_model is not None
+        else None
+    )
     return IngestCorpusUseCase(
         manifest_loader=load_source_manifest,
         admission_checker=check_directory_admission,
         pdf_loader=PdfMinerLoader(),
         chunker=SectionChunker(),
         repository=PostgresCorpusRepository(engine),
+        embedding_step=embedding_step,
     )
 
 

@@ -1,4 +1,4 @@
-"""Domain entities and port for versioned text embeddings (ADR 0010, SEC-009)."""
+"""Domain entities and ports for versioned text embeddings (ADR 0010, SEC-009)."""
 
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -32,6 +32,35 @@ class EmbeddingModelInfo:
             raise ValueError("dimensions must be a positive integer")
 
 
+@dataclass(frozen=True, slots=True)
+class ChunkForEmbedding:
+    """Chunk awaiting embedding generation for a specific model."""
+
+    chunk_id: int
+    content: str
+    content_hash: str
+
+
+@dataclass(frozen=True, slots=True)
+class GeneratedChunkEmbedding:
+    """Generated embedding vector bound to a chunk and its content hash."""
+
+    chunk_id: int
+    content_hash: str
+    embedding: tuple[float, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class EmbeddingStepOutcome:
+    """Result of syncing embeddings for one document version and model."""
+
+    source_id: str
+    document_version_id: int
+    model_id: int
+    generated_count: int
+    reused_count: int
+
+
 class EmbeddingModel(Protocol):
     """Port implemented by embedding adapters in `infrastructure`."""
 
@@ -42,4 +71,42 @@ class EmbeddingModel(Protocol):
 
     def embed(self, texts: Sequence[str]) -> list[tuple[float, ...]]:
         """Encode each text into a vector matching `model_info.dimensions`."""
+        ...
+
+
+class EmbeddingRepository(Protocol):
+    """Persistence port for versioned `embedding_model` and `chunk_embedding` rows."""
+
+    def ensure_model(
+        self,
+        info: EmbeddingModelInfo,
+        *,
+        status: EmbeddingModelStatus = EmbeddingModelStatus.BUILDING,
+    ) -> int:
+        """Return the `embedding_model.id` for `info`, inserting if absent."""
+        ...
+
+    def copy_reusable_embeddings(
+        self,
+        source_id: str,
+        document_version_id: int,
+        model_id: int,
+    ) -> int:
+        """Reuse prior vectors from the same source with matching `content_hash`."""
+        ...
+
+    def list_chunks_needing_embeddings(
+        self,
+        document_version_id: int,
+        model_id: int,
+    ) -> tuple[ChunkForEmbedding, ...]:
+        """Return chunks lacking an up-to-date vector for `model_id`."""
+        ...
+
+    def save_chunk_embeddings(
+        self,
+        model_id: int,
+        items: Sequence[GeneratedChunkEmbedding],
+    ) -> int:
+        """Persist generated embeddings with `content_hash` and timestamp."""
         ...

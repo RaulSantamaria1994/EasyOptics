@@ -46,9 +46,15 @@ def _write_ingest_report(
     stderr: TextIO,
 ) -> None:
     for item in result.outcomes:
+        extra = ""
+        if item.embeddings_generated or item.embeddings_reused:
+            extra = (
+                f", embeddings_generated={item.embeddings_generated}, "
+                f"embeddings_reused={item.embeddings_reused}"
+            )
         stdout.write(
             f"[{item.status}] {item.source_id} "
-            f"(version={item.document_version_id}, chunks={item.chunk_count})\n"
+            f"(version={item.document_version_id}, chunks={item.chunk_count}{extra})\n"
         )
         for warning in item.warnings:
             stderr.write(f"WARNING [{item.source_id}]: {warning}\n")
