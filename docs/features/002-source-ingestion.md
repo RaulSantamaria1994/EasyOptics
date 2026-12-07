@@ -1,7 +1,7 @@
 # 002. Ingesta de fuentes
 
 - **Fase:** F3 ([milestone F3 Ingesta](https://github.com/RaulSantamaria1994/EasyOptics/milestone/4)).
-- **Estado del documento:** Aprobado.
+- **Estado del documento:** Actualizado al empezar la fase.
 
 ## Objetivo
 
@@ -22,6 +22,7 @@ La ingesta sigue el ciclo de vida del [ADR 0009](../adr/0009-incremental-idempot
 |---|---|
 | NFR-003 | Esquema e índices del corpus para 1 000 documentos ([DATA-MODEL.md](../DATA-MODEL.md)). La medición es de las pruebas de carga de 008 |
 | NFR-004 | Esquema e índices de los fragmentos con embedding para 500 000 fragmentos. La medición es de 008 |
+| SEC-004 | La ingesta usa el rol de escritura `easyoptics_ingest` (`EASYOPTICS_INGEST_DB_PASSWORD`), sin privilegios de esquema ni usar `DATABASE_URL` |
 | SEC-009 | El registro `embedding_model` guarda el proveedor, el nombre, la versión y la dimensión de cada modelo. El origen y el hash del modelo real se registran en F4 con su adaptador (003) |
 | CMP-017 | Ninguna fuente entra sin su entrada en el manifiesto, con la licencia y la reserva de minería de textos comprobadas, su URL y su fecha ([DATA-SOURCES.md](../compliance/DATA-SOURCES.md)) |
 | CMP-018 | La ingesta rechaza una fuente sin licencia que cubra su uso o con reserva de minería de textos, salvo que tenga `permission_ref` |
@@ -123,7 +124,7 @@ Como mantenedor, quiero registrar en el manifiesto las fuentes del inventario ap
 
 ## Decisiones que se toman en la fase
 
-- Biblioteca de extracción de PDF, con su licencia clasificada según [LICENSING.md](../compliance/LICENSING.md) (CMP-023).
+- Dependencias directas nuevas de la fase (extractor de PDF y, si se añaden, lector de YAML o biblioteca de CLI), con su licencia y sus transitivas clasificadas según [LICENSING.md](../compliance/LICENSING.md) y [license-policy.toml](../../license-policy.toml) (CMP-023).
 - Cómo se valida el manifiesto (por ejemplo, un modelo Pydantic o un esquema).
 - Valores provisionales del tamaño máximo, del solapamiento y del tratamiento de las tablas en el chunking, hasta que F4 los fije ([ADR 0002](../adr/0002-section-based-chunking.md)).
 - Configuración de idioma del `tsvector` de los fragmentos, teniendo en cuenta que el idioma de cada fuente está en el manifiesto.
@@ -143,7 +144,7 @@ Se crean en GitHub al empezar F3, en su milestone.
 | 5 | Add PDF loader with structure extraction | feat | Loader que devuelve texto, encabezados y páginas, probado con PDF propios | HU-002-03 | 1 |
 | 6 | Add section-based chunker | feat | Chunking por secciones con parámetros configurables y valores provisionales aprobados en el PR | HU-002-04 | 5 |
 | 7 | Add source admission checks | feat | Rechazo por falta de entrada en el manifiesto, por sha256 distinto y por licencia o reserva sin permiso | HU-002-02 | 2 |
-| 8 | Add incremental ingestion CLI | feat | CLI que detecta cambios por hash, carga en `staging` y es idempotente | HU-002-05 | 3, 6, 7 |
+| 8 | Add incremental ingestion CLI | feat | CLI conectada con el rol `easyoptics_ingest` (SEC-004) que detecta cambios por hash, carga en `staging` y es idempotente | HU-002-05 | 3, 6, 7 |
 | 9 | Add embedding step to ingestion | feat | Generación de embeddings con el puerto `EmbeddingModel` y regeneración solo de los fragmentos cuyo hash cambió | HU-002-05, HU-002-06 | 4, 8 |
 | 10 | Add automatic validation step | feat | Paso de `staging` a `validated` con las comprobaciones de calidad | HU-002-07 | 8 |
 | 11 | Add review and publish commands | feat | Comandos para listar, revisar y publicar | HU-002-07 | 10 |
