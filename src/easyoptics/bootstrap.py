@@ -4,18 +4,30 @@ Configuration is read from the environment only (SEC-010).
 """
 
 import os
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
 import uvicorn
+from sqlalchemy import URL, Engine, create_engine, make_url
 
+from easyoptics.application.ingestion import IngestCorpusUseCase
+from easyoptics.infrastructure.admission import check_directory_admission
+from easyoptics.infrastructure.chunker import SectionChunker
+from easyoptics.infrastructure.corpus_repository import PostgresCorpusRepository
+from easyoptics.infrastructure.manifest import load_source_manifest
+from easyoptics.infrastructure.pdf_loader import PdfMinerLoader
 from easyoptics.presentation.api import create_app
+from easyoptics.presentation.cli import execute_cli
 
 # SEC-001 and T-01: the API listens only on the local machine. This is not
 # configurable on purpose; the deployment ADR of F9 decides if that changes.
 API_HOST = "127.0.0.1"
 API_PORT_VAR = "EASYOPTICS_API_PORT"
 DEFAULT_API_PORT = 8000
+
+DATABASE_URL_VAR = "DATABASE_URL"
+INGEST_DB_ENV_VAR = "EASYOPTICS_INGEST_DB_PASSWORD"
+INGEST_ROLE = "easyoptics_ingest"
 
 
 @dataclass(frozen=True)
@@ -51,3 +63,47 @@ def api_server_config(settings: ApiSettings) -> uvicorn.Config:
 def serve_api() -> None:
     """Run the API: the `easyoptics-api` command."""
     uvicorn.Server(api_server_config(load_api_settings())).run()
+
+
+def load_ingest_database_url(environ: Mapping[str, str] = os.environ) -> URL:
+    """Build the `easyoptics_ingest` database URL from environment variables."""
+    raw_url = environ.get(DATABASE_URL_VAR, "").strip()
+    if not raw_url:
+        raise SystemExit(
+            f"{DATABASE_URL_VAR} is not set. Copy .env.example to .env and fill it in."
+        )
+    password = environ.get(INGEST_DB_ENV_VAR, "")
+    if not password:
+        raise SystemExit(
+            f"{INGEST_DB_ENV_VAR} is not set. Copy .env.example to .env and fill it in."
+        )
+    return make_url(raw_url).set(username=INGEST_ROLE, password=password)
+
+
+def build_ingest_use_case(engine: Engine) -> IngestCorpusUseCase:
+    """Wire all ingestion adapters to `IngestCorpusUseCase`."""
+    return IngestCorpusUseCase(
+        manifest_loader=load_source_manifest,
+        admission_checker=check_directory_admission,
+        pdf_loader=PdfMinerLoader(),
+        chunker=SectionChunker(),
+        repository=PostgresCorpusRepository(engine),
+    )
+
+
+def run_cli(argv: Sequence[str] | None = None) -> None:
+    """Run the ingestion CLI: the `easyoptics-ingest` command."""
+    engine: Engine | None = None
+
+    def make_use_case() -> IngestCorpusUseCase:
+        nonlocal engine
+        engine = create_engine(load_ingest_database_url(), pool_pre_ping=True)
+        return build_ingest_use_case(engine)
+
+    try:
+        code = execute_cli(argv, ingest_use_case=make_use_case)
+    finally:
+        if engine is not None:
+            engine.dispose()
+    if code != 0:
+        raise SystemExit(code)
