@@ -136,7 +136,7 @@ def test_repo_golden_dataset_loads_cleanly() -> None:
     dataset = load_repo_golden_dataset(REPO_ROOT)
     assert dataset.retired_ids == frozenset()
     validated = dataset.validated_questions()
-    assert len(validated) >= 68
+    assert len(validated) >= 84
 
     guide_sources = {
         "tfos-dews-iii-2025-editorial",
@@ -173,6 +173,14 @@ def test_repo_golden_dataset_loads_cleanly() -> None:
         "imi-2025-interventions-controlling-myopia",
         "imi-2025-myopia-genetics",
         "imi-2025-role-of-light",
+        "bcla-clear-presbyopia-2024-contact-lenses-spectacles",
+        "bcla-clear-presbyopia-2024-corneal-techniques",
+        "bcla-clear-presbyopia-2024-definitions",
+        "bcla-clear-presbyopia-2024-epidemiology-impact",
+        "bcla-clear-presbyopia-2024-evaluation-diagnosis",
+        "bcla-clear-presbyopia-2024-intraocular-lenses",
+        "bcla-clear-presbyopia-2024-mechanism-optics",
+        "bcla-clear-presbyopia-2024-scleral-lens-softening-pharma",
     }
     for source_id in guide_sources:
         langs = {
