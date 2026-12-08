@@ -1,0 +1,400 @@
+# Preguntas validadas sobre las 6 fuentes IMI 2025 (issue #132, NFR-007).
+questions:
+  - id: G-IMI25-001
+    category: guides
+    source: imi-2025-definitions-recommended-usage
+    language: es
+    question: >-
+      ¿Qué elementos clínicos nucleares integran el manejo de la miopía (myopia
+      management) frente a corrección y control según IMI 2025?
+    expected_behavior: answer_with_citations
+    expected_tool: guides
+    expected_references:
+      - source_id: imi-2025-definitions-recommended-usage
+        section: Definitions and Recommended Usage
+        page_start: 4
+        page_end: 4
+    key_facts:
+      - fact: >-
+          El control de la miopía, la corrección de la miopía y el seguimiento de
+          la refracción y la longitud axial constituyen los elementos clínicos
+          nucleares del manejo de la miopía.
+        source_id: imi-2025-definitions-recommended-usage
+        section: Definitions and Recommended Usage
+        page: 4
+      - fact: >-
+          El concepto de manejo de la miopía abarca también la prevención y la
+          educación.
+        source_id: imi-2025-definitions-recommended-usage
+        section: Definitions and Recommended Usage
+        page: 4
+    status: validated
+    validated_at: '2026-12-08'
+
+  - id: G-IMI25-002
+    category: guides
+    source: imi-2025-definitions-recommended-usage
+    language: en
+    question: >-
+      What clinical trial metrics are required to claim myopia control efficacy,
+      and why is refraction alone inadequate for interventions such as
+      orthokeratology in IMI 2025?
+    expected_behavior: answer_with_citations
+    expected_tool: guides
+    expected_references:
+      - source_id: imi-2025-definitions-recommended-usage
+        section: Definitions and Recommended Usage
+        page_start: 4
+        page_end: 4
+    key_facts:
+      - fact: >-
+          Claims of myopia control efficacy must be supported by clinical trials
+          showing slowed myopia progression and/or axial elongation using
+          cycloplegic refraction and axial length data, alongside regulatory
+          approval when used in product marketing.
+        source_id: imi-2025-definitions-recommended-usage
+        section: Definitions and Recommended Usage
+        page: 4
+      - fact: >-
+          Refraction in isolation is not adequate evidence of efficacy, whereas
+          axial length alone is appropriate for interventions such as
+          orthokeratology.
+        source_id: imi-2025-definitions-recommended-usage
+        section: Definitions and Recommended Usage
+        page: 4
+    status: validated
+    validated_at: '2026-12-08'
+
+  - id: G-IMI25-003
+    category: guides
+    source: imi-2025-digest
+    language: es
+    question: >-
+      ¿Por qué decidió el IMI publicar en 2025 informes independientes para
+      intervenciones y genética en lugar de resumirlos únicamente dentro del
+      Digest?
+    expected_behavior: answer_with_citations
+    expected_tool: guides
+    expected_references:
+      - source_id: imi-2025-digest
+        section: IMI—2025 Digest
+        page_start: 4
+        page_end: 4
+    key_facts:
+      - fact: >-
+          Por primera vez en una serie posterior se revisitan temas previos en un
+          informe independiente sobre intervenciones ante la rápida expansión de
+          la investigación y su impacto directo en la toma de decisiones clínicas y
+          en los resultados de los pacientes.
+        source_id: imi-2025-digest
+        section: IMI—2025 Digest
+        page: 4
+      - fact: >-
+          Asimismo, el volumen y la complejidad crecientes de la investigación
+          genética en miopía motivaron desarrollar un informe independiente
+          dedicado específicamente a genética.
+        source_id: imi-2025-digest
+        section: IMI—2025 Digest
+        page: 4
+    status: validated
+    validated_at: '2026-12-08'
+
+  - id: G-IMI25-004
+    category: guides
+    source: imi-2025-digest
+    language: en
+    question: >-
+      How does a single baseline axial length measurement compare with cycloplegic
+      refraction and axial elongation rate for predicting individual myopia onset
+      according to the IMI 2025 Digest?
+    expected_behavior: answer_with_citations
+    expected_tool: guides
+    expected_references:
+      - source_id: imi-2025-digest
+        section: IMI—2025 Digest
+        page_start: 5
+        page_end: 5
+    key_facts:
+      - fact: >-
+          While plotting single-timepoint axial length against ethnic- and
+          sex-specific normative percentile charts helps identify higher-risk
+          children, its predictive power for whether an individual child will
+          develop myopia is lower than cycloplegic refractive error at a given age.
+        source_id: imi-2025-digest
+        section: IMI—2025 Digest
+        page: 5
+      - fact: >-
+          An individual child's rate of axial elongation over time is a promising
+          predictive marker, although additional longitudinal data are needed to
+          define elongation rates exceeding normal emmetropic patterns.
+        source_id: imi-2025-digest
+        section: IMI—2025 Digest
+        page: 5
+    status: validated
+    validated_at: '2026-12-08'
+
+  - id: G-IMI25-005
+    category: guides
+    source: imi-2025-instrumentation
+    language: es
+    question: >-
+      ¿Qué método se considera el estándar de oro clínico para medir el error
+      refractivo y qué ventajas de cribado ofrecen los autorrefractómetros de
+      campo abierto según IMI 2025?
+    expected_behavior: answer_with_citations
+    expected_tool: guides
+    expected_references:
+      - source_id: imi-2025-instrumentation
+        section: IMI—Instrumentation for Myopia Management
+        page_start: 3
+        page_end: 4
+    key_facts:
+      - fact: >-
+          La refracción subjetiva bajo cicloplejía se considera el estándar de oro
+          clínico para determinar el error refractivo porque integra óptica y
+          percepción controlando la acomodación, aunque requiere cooperación y
+          comprensión del paciente.
+        source_id: imi-2025-instrumentation
+        section: IMI—Instrumentation for Myopia Management
+        page: 3
+      - fact: >-
+          Aunque sin cicloplejía la precisión disminuye, los autorrefractómetros
+          binoculares de campo abierto son útiles para cribado escolar y miden el
+          astigmatismo —especialmente en ejes oblicuos— con mayor exactitud que
+          los equipos de campo cerrado.
+        source_id: imi-2025-instrumentation
+        section: IMI—Instrumentation for Myopia Management
+        page: 4
+    status: validated
+    validated_at: '2026-12-08'
+
+  - id: G-IMI25-006
+    category: guides
+    source: imi-2025-instrumentation
+    language: en
+    question: >-
+      How do pupil size and lens centration interact with zonal dual-focus soft
+      contact lenses to influence retinal myopic defocus in myopia control?
+    expected_behavior: answer_with_citations
+    expected_tool: guides
+    expected_references:
+      - source_id: imi-2025-instrumentation
+        section: IMI—Instrumentation for Myopia Management
+        page_start: 7
+        page_end: 8
+    key_facts:
+      - fact: >-
+          In zonal dual-focus soft contact lenses for myopia control, pupil size
+          interacts with lens centration and optical zone geometry to determine
+          image quality and the amount of myopic defocus delivered to the retina.
+        source_id: imi-2025-instrumentation
+        section: IMI—Instrumentation for Myopia Management
+        page: 7
+      - fact: >-
+          Restricting the pupil aperture (e.g., 4 mm versus 8 mm) or horizontal
+          lens decentration alters which central and annular power zones fall
+          within the pupillary zone.
+        source_id: imi-2025-instrumentation
+        section: IMI—Instrumentation for Myopia Management
+        page: 8
+    status: validated
+    validated_at: '2026-12-08'
+
+  - id: G-IMI25-007
+    category: guides
+    source: imi-2025-interventions-controlling-myopia
+    language: es
+    question: >-
+      ¿Qué compromiso clínico y estadístico señala IMI 2025 al definir el éxito
+      terapéutico mediante puntos de corte categóricos en ensayos de control de
+      la miopía?
+    expected_behavior: answer_with_citations
+    expected_tool: guides
+    expected_references:
+      - source_id: imi-2025-interventions-controlling-myopia
+        section: Treatment Duration
+        page_start: 5
+        page_end: 5
+    key_facts:
+      - fact: >-
+          Expresar el éxito mediante tasas basadas en umbrales específicos (por
+          ejemplo progresión menor de -0,50 D o elongación axial menor de 0,2 mm)
+          resulta fácil de entender y útil para orientar a los padres y fijar
+          expectativas realistas.
+        source_id: imi-2025-interventions-controlling-myopia
+        section: Treatment Duration
+        page: 5
+      - fact: >-
+          Sin embargo, categorizar resultados continuos implica una pérdida de
+          información que disminuye la potencia estadística del análisis.
+        source_id: imi-2025-interventions-controlling-myopia
+        section: Treatment Duration
+        page: 5
+    status: validated
+    validated_at: '2026-12-08'
+
+  - id: G-IMI25-008
+    category: guides
+    source: imi-2025-interventions-controlling-myopia
+    language: en
+    question: >-
+      What did randomized controlled trials involving over 1,000 children show
+      regarding progressive addition spectacle lenses (PALs) compared with early
+      nonrandomized studies?
+    expected_behavior: answer_with_citations
+    expected_tool: guides
+    expected_references:
+      - source_id: imi-2025-interventions-controlling-myopia
+        section: Treatment Duration
+        page_start: 8
+        page_end: 8
+    key_facts:
+      - fact: >-
+          Whereas an early nonrandomized study suggested PALs could slow myopia
+          progression by 0.50 D or more over two years, randomized clinical trials
+          enrolling over 1,000 children disproved a large sustained benefit.
+        source_id: imi-2025-interventions-controlling-myopia
+        section: Treatment Duration
+        page: 8
+      - fact: >-
+          COMET reported only a modest three-year slowing of 0.20 D and 0.11 mm
+          (occurring almost entirely in the first year), while a two-year trial in
+          Hong Kong found no statistically significant difference versus single
+          vision spectacles.
+        source_id: imi-2025-interventions-controlling-myopia
+        section: Treatment Duration
+        page: 8
+    status: validated
+    validated_at: '2026-12-08'
+
+  - id: G-IMI25-009
+    category: guides
+    source: imi-2025-myopia-genetics
+    language: es
+    question: >-
+      ¿Qué proporción de la varianza del equivalente esférico explica el mayor
+      metaanálisis GWAS de error refractivo citado en IMI 2025 y qué estado
+      clínico tienen las puntuaciones de riesgo poligénico?
+    expected_behavior: answer_with_citations
+    expected_tool: guides
+    expected_references:
+      - source_id: imi-2025-myopia-genetics
+        section: IMI—Myopia Genetics Report
+        page_start: 2
+        page_end: 3
+    key_facts:
+      - fact: >-
+          El metaanálisis GWAS de Hysi et al., el mayor realizado hasta ese
+          momento con más de medio millón de participantes europeos, identificó
+          890 variantes genéticas que explican el 12,1 % de la varianza del
+          equivalente esférico.
+        source_id: imi-2025-myopia-genetics
+        section: IMI—Myopia Genetics Report
+        page: 3
+      - fact: >-
+          Aunque las puntuaciones de riesgo poligénico despiertan gran interés en
+          investigación, todavía no han alcanzado aplicabilidad clínica.
+        source_id: imi-2025-myopia-genetics
+        section: IMI—Myopia Genetics Report
+        page: 2
+    status: validated
+    validated_at: '2026-12-08'
+
+  - id: G-IMI25-010
+    category: guides
+    source: imi-2025-myopia-genetics
+    language: en
+    question: >-
+      What rare-variant risk genes for high myopia were identified in recent
+      exome sequencing studies highlighted by the IMI 2025 Genetics Report?
+    expected_behavior: answer_with_citations
+    expected_tool: guides
+    expected_references:
+      - source_id: imi-2025-myopia-genetics
+        section: IMI—Myopia Genetics Report
+        page_start: 4
+        page_end: 4
+    key_facts:
+      - fact: >-
+          A large-scale whole-exome sequencing study in adults with myopia <= -10 D
+          (N = 449) found three deleterious variants in KDELR3, expressed in ocular
+          fibroblasts and regulating collagen genes tied to scleral extracellular
+          matrix organization.
+        source_id: imi-2025-myopia-genetics
+        section: IMI—Myopia Genetics Report
+        page: 4
+      - fact: >-
+          The largest exome-wide study of high myopia (<= -6 D; 9,613 cases)
+          identified rare promoter variants in FKBP5 in East Asians and a
+          European-specific rare missense variant in FOLH1.
+        source_id: imi-2025-myopia-genetics
+        section: IMI—Myopia Genetics Report
+        page: 4
+    status: validated
+    validated_at: '2026-12-08'
+
+  - id: G-IMI25-011
+    category: guides
+    source: imi-2025-role-of-light
+    language: es
+    question: >-
+      ¿Cuál es la postura de consenso del informe IMI 2025 sobre el uso clínico
+      actual de terapias basadas en luz para controlar la miopía?
+    expected_behavior: answer_with_citations
+    expected_tool: guides
+    expected_references:
+      - source_id: imi-2025-role-of-light
+        section: 'Myopia: Evidence from Animal and Human Studies'
+        page_start: 2
+        page_end: 2
+    key_facts:
+      - fact: >-
+          Aunque aumenta el interés por las terapias basadas en luz, la mayoría
+          continúan en etapas tempranas de desarrollo y ensayo, y se requieren ECA
+          con tecnologías portátiles estandarizadas para cuantificar el entorno
+          visual infantil.
+        source_id: imi-2025-role-of-light
+        section: 'Myopia: Evidence from Animal and Human Studies'
+        page: 2
+      - fact: >-
+          Debido a la limitación de datos de eficacia y a problemas de seguridad no
+          resueltos, actualmente no es posible formular recomendaciones clínicas
+          para estas intervenciones.
+        source_id: imi-2025-role-of-light
+        section: 'Myopia: Evidence from Animal and Human Studies'
+        page: 2
+    status: validated
+    validated_at: '2026-12-08'
+
+  - id: G-IMI25-012
+    category: guides
+    source: imi-2025-role-of-light
+    language: en
+    question: >-
+      How is retinal dopamine release thought to contribute to the protective
+      effect of bright light in experimental myopia?
+    expected_behavior: answer_with_citations
+    expected_tool: guides
+    expected_references:
+      - source_id: imi-2025-role-of-light
+        section: 'Myopia: Evidence from Animal and Human Studies'
+        page_start: 3
+        page_end: 3
+    key_facts:
+      - fact: >-
+          Most animal experiments showed that bright light slowed or blocked
+          experimental myopia, whereas pharmacological blockade of the dopamine
+          system in chickens reduced or abolished this protection.
+        source_id: imi-2025-role-of-light
+        section: 'Myopia: Evidence from Animal and Human Studies'
+        page: 3
+      - fact: >-
+          Because light intensity alone cannot encode whether an image is focused
+          in front of or behind the retina, light-induced dopamine release is
+          thought to serve as a regulatory brake inhibiting excessive axial
+          elongation.
+        source_id: imi-2025-role-of-light
+        section: 'Myopia: Evidence from Animal and Human Studies'
+        page: 3
+    status: validated
+    validated_at: '2026-12-08'
