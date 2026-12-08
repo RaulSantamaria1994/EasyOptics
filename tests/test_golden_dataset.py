@@ -136,7 +136,7 @@ def test_repo_golden_dataset_loads_cleanly() -> None:
     dataset = load_repo_golden_dataset(REPO_ROOT)
     assert dataset.retired_ids == frozenset()
     validated = dataset.validated_questions()
-    assert len(validated) >= 28
+    assert len(validated) >= 42
 
     guide_sources = {
         "tfos-dews-iii-2025-editorial",
@@ -153,6 +153,13 @@ def test_repo_golden_dataset_loads_cleanly() -> None:
         "imi-2019-myopia-genetics",
         "imi-2019-public-health-issue",
         "imi-2019-reports-overview-introduction",
+        "imi-2021-accommodation-binocular-vision",
+        "imi-2021-impact-of-myopia",
+        "imi-2021-pathologic-myopia",
+        "imi-2021-prevention-of-myopia",
+        "imi-2021-reports-digest-reflections",
+        "imi-2021-risk-factors-for-myopia",
+        "imi-2021-yearly-digest",
     }
     for source_id in guide_sources:
         langs = {
