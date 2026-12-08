@@ -136,16 +136,25 @@ def test_repo_golden_dataset_loads_cleanly() -> None:
     dataset = load_repo_golden_dataset(REPO_ROOT)
     assert dataset.retired_ids == frozenset()
     validated = dataset.validated_questions()
-    assert len(validated) >= 10
+    assert len(validated) >= 28
 
-    tfos_sources = {
+    guide_sources = {
         "tfos-dews-iii-2025-editorial",
         "tfos-dews-iii-2025-diagnostic-methodology",
         "tfos-dews-iii-2025-management-and-therapy",
         "tfos-dews-iii-2025-digest",
         "tfos-dews-iii-2026-executive-summary",
+        "imi-2019-clinical-management-guidelines",
+        "imi-2019-clinical-trials-instrumentation",
+        "imi-2019-defining-classifying-myopia",
+        "imi-2019-experimental-models",
+        "imi-2019-industry-guidelines-ethics",
+        "imi-2019-interventions-controlling-myopia",
+        "imi-2019-myopia-genetics",
+        "imi-2019-public-health-issue",
+        "imi-2019-reports-overview-introduction",
     }
-    for source_id in tfos_sources:
+    for source_id in guide_sources:
         langs = {
             q.language
             for q in validated
