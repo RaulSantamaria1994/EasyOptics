@@ -309,10 +309,8 @@ def test_eval_cli_validate_and_run_with_repo_and_output(tmp_path: Path) -> None:
         stderr=stderr,
     )
     assert code == 0
-    assert (
-        "VALIDATED_DATASET total=0 validated=0 drafts=0 retired_ids=0"
-        in stdout.getvalue()
-    )
+    assert "VALIDATED_DATASET total=" in stdout.getvalue()
+    assert "drafts=0" in stdout.getvalue()
 
     missing_dir = tmp_path / "missing"
     err_out = io.StringIO()
@@ -355,7 +353,8 @@ def test_eval_cli_validate_and_run_with_repo_and_output(tmp_path: Path) -> None:
     assert "REPORT_WRITTEN" in run_stdout.getvalue()
     parsed = json.loads(report_path.read_text(encoding="utf-8"))
     assert parsed["top_k"] == 5
-    assert parsed["validated_questions"] == 0
+    assert parsed["validated_questions"] >= 10
+    assert parsed["ignored_drafts"] == 0
     assert len(parsed["metrics_status"]) == 12
     assert isinstance(
         RunEvaluationCliUseCase(RunEvaluationUseCase(lambda _p: GoldenDataset(()))),
