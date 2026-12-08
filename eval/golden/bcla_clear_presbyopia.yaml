@@ -1,0 +1,539 @@
+# Preguntas validadas sobre las 8 fuentes BCLA CLEAR Presbyopia (issue #133, NFR-007).
+questions:
+  - id: G-BCLA-001
+    category: guides
+    source: bcla-clear-presbyopia-2024-contact-lenses-spectacles
+    language: es
+    question: >-
+      ¿Qué tendencia muestran los datos globales de 20 años (2003–2022) de BCLA
+      CLEAR Presbyopia sobre la adaptación de lentes de contacto en présbitas?
+    expected_behavior: answer_with_citations
+    expected_tool: guides
+    expected_references:
+      - source_id: bcla-clear-presbyopia-2024-contact-lenses-spectacles
+        section: 2. Contact lenses for presbyopia correction
+        page_start: 4
+        page_end: 4
+    key_facts:
+      - fact: >-
+          A partir de 78 160 adaptaciones en 70 países entre 2003 y 2022 se observa
+          un incremento gradual en la adaptación de lentes de contacto a personas
+          con presbicia.
+        source_id: bcla-clear-presbyopia-2024-contact-lenses-spectacles
+        section: 2. Contact lenses for presbyopia correction
+        page: 4
+      - fact: >-
+          Prácticamente todo ese aumento se debe a la adaptación de lentes de
+          contacto blandas multifocales, impulsado por la optimización de los
+          diseños y la formación profesional.
+        source_id: bcla-clear-presbyopia-2024-contact-lenses-spectacles
+        section: 2. Contact lenses for presbyopia correction
+        page: 4
+    status: validated
+    validated_at: '2026-12-08'
+
+  - id: G-BCLA-002
+    category: guides
+    source: bcla-clear-presbyopia-2024-contact-lenses-spectacles
+    language: en
+    question: >-
+      Why do pupil-dependent multifocal contact lenses show variable performance
+      between wearers, and which optical designs aim to overcome this
+      limitation?
+    expected_behavior: answer_with_citations
+    expected_tool: guides
+    expected_references:
+      - source_id: bcla-clear-presbyopia-2024-contact-lenses-spectacles
+        section: 2. Contact lenses for presbyopia correction
+        page_start: 8
+        page_end: 8
+    key_facts:
+      - fact: >-
+          Pupil diameter fluctuates dynamically with corneal flux density, target
+          distance, age, binocularity, and emotional state; if the pupil is
+          smaller than the central near zone, a pupil-dependent lens shifts
+          toward monofocality.
+        source_id: bcla-clear-presbyopia-2024-contact-lenses-spectacles
+        section: 2. Contact lenses for presbyopia correction
+        page: 8
+      - fact: >-
+          More recent lens approaches employ multiple concentric zones,
+          diffractive optics, or extended depth of focus (EDOF) designs to reduce
+          pupil-size sensitivity.
+        source_id: bcla-clear-presbyopia-2024-contact-lenses-spectacles
+        section: 2. Contact lenses for presbyopia correction
+        page: 8
+    status: validated
+    validated_at: '2026-12-08'
+
+  - id: G-BCLA-003
+    category: guides
+    source: bcla-clear-presbyopia-2024-corneal-techniques
+    language: es
+    question: >-
+      ¿Qué requisitos mínimos de espesor estromal residual y densidad endotelial,
+      y qué contraindicaciones absolutas recoge BCLA CLEAR Presbyopia para
+      cirugía corneal?
+    expected_behavior: answer_with_citations
+    expected_tool: guides
+    expected_references:
+      - source_id: bcla-clear-presbyopia-2024-corneal-techniques
+        section: 2. Preoperative assessment/patient selection
+        page_start: 5
+        page_end: 5
+    key_facts:
+      - fact: >-
+          En cirugías como LASIK debe conservarse un lecho estromal corneal
+          posoperatorio >= 250 µm para reducir el riesgo de ectasia, con una
+          densidad endotelial mínima de 2000 células/mm² entre 45 y 55 años y de
+          1500 células/mm² a partir de los 56 años.
+        source_id: bcla-clear-presbyopia-2024-corneal-techniques
+        section: 2. Preoperative assessment/patient selection
+        page: 5
+      - fact: >-
+          Entre las contraindicaciones absolutas de la cirugía refractiva corneal
+          figuran las cicatrices u opacidades corneales, la ectasia corneal y las
+          irregularidades topográficas.
+        source_id: bcla-clear-presbyopia-2024-corneal-techniques
+        section: 2. Preoperative assessment/patient selection
+        page: 5
+    status: validated
+    validated_at: '2026-12-08'
+
+  - id: G-BCLA-004
+    category: guides
+    source: bcla-clear-presbyopia-2024-corneal-techniques
+    language: en
+    question: >-
+      Why may LASIK monovision achieve higher reported patient satisfaction than
+      contact lens monovision according to BCLA CLEAR Presbyopia?
+    expected_behavior: answer_with_citations
+    expected_tool: guides
+    expected_references:
+      - source_id: bcla-clear-presbyopia-2024-corneal-techniques
+        section: 3. Corneal treatment options in presbyopia management
+        page_start: 7
+        page_end: 7
+    key_facts:
+      - fact: >-
+          Patient satisfaction with LASIK monovision is reported as high as 98%,
+          exceeding contact lens monovision rates in part because surgeons often
+          screen candidates with a prior successful monovision contact lens
+          trial.
+        source_id: bcla-clear-presbyopia-2024-corneal-techniques
+        section: 3. Corneal treatment options in presbyopia management
+        page: 7
+      - fact: >-
+          Beyond selection bias, laser vision correction introduces small amounts
+          of spherical aberration that increase depth of focus and improve
+          monovision tolerability compared with contact lenses.
+        source_id: bcla-clear-presbyopia-2024-corneal-techniques
+        section: 3. Corneal treatment options in presbyopia management
+        page: 7
+    status: validated
+    validated_at: '2026-12-08'
+
+  - id: G-BCLA-005
+    category: guides
+    source: bcla-clear-presbyopia-2024-definitions
+    language: es
+    question: >-
+      ¿Cómo define BCLA CLEAR Presbyopia la «pseudoacomodación» y mediante qué
+      mecanismos ópticos puede producirse?
+    expected_behavior: answer_with_citations
+    expected_tool: guides
+    expected_references:
+      - source_id: bcla-clear-presbyopia-2024-definitions
+        section: Contact Lens and Anterior Eye
+        page_start: 2
+        page_end: 2
+    key_facts:
+      - fact: >-
+          La pseudoacomodación se define como el logro de visión cercana funcional
+          en un ojo emétrope o corregido de lejos sin cambiar la potencia
+          refractiva ocular, gracias a la profundidad de foco y no a acomodación
+          activa.
+        source_id: bcla-clear-presbyopia-2024-definitions
+        section: Contact Lens and Anterior Eye
+        page: 2
+      - fact: >-
+          Suele explicar la capacidad lectora en ojos con LIO monofocal y puede
+          deberse a una pupila muy pequeña (que aumenta la profundidad de campo) o
+          a aberración esférica o astigmatismo inducido por incisiones corneales.
+        source_id: bcla-clear-presbyopia-2024-definitions
+        section: Contact Lens and Anterior Eye
+        page: 2
+    status: validated
+    validated_at: '2026-12-08'
+
+  - id: G-BCLA-006
+    category: guides
+    source: bcla-clear-presbyopia-2024-definitions
+    language: en
+    question: >-
+      How does BCLA CLEAR Presbyopia distinguish between "partial monovision"
+      and "modified monovision" (enhanced monovision)?
+    expected_behavior: answer_with_citations
+    expected_tool: guides
+    expected_references:
+      - source_id: bcla-clear-presbyopia-2024-definitions
+        section: Contact Lens and Anterior Eye
+        page_start: 6
+        page_end: 6
+    key_facts:
+      - fact: >-
+          Partial monovision refers to reducing the reading addition in the near
+          eye in order to decrease the magnitude of anisometropia.
+        source_id: bcla-clear-presbyopia-2024-definitions
+        section: Contact Lens and Anterior Eye
+        page: 6
+      - fact: >-
+          Modified monovision (rarely also called enhanced monovision) involves
+          making one eye multifocal, fitting both eyes with multifocal lenses of
+          different near additions, or fitting multifocal lenses with differing
+          focal planes.
+        source_id: bcla-clear-presbyopia-2024-definitions
+        section: Contact Lens and Anterior Eye
+        page: 6
+    status: validated
+    validated_at: '2026-12-08'
+
+  - id: G-BCLA-007
+    category: guides
+    source: bcla-clear-presbyopia-2024-epidemiology-impact
+    language: es
+    question: >-
+      ¿Cómo clasifica BCLA CLEAR Presbyopia las categorías de necesidad cubierta,
+      infracubierta y no cubierta al calcular la cobertura efectiva de cerca
+      (near eREC)?
+    expected_behavior: answer_with_citations
+    expected_tool: guides
+    expected_references:
+      - source_id: bcla-clear-presbyopia-2024-epidemiology-impact
+        section: Contact Lens and Anterior Eye
+        page_start: 5
+        page_end: 5
+    key_facts:
+      - fact: >-
+          Calculada sobre agudeza visual cercana a 40 cm respecto a N6 en el mejor
+          ojo como 100 * a / (a + b + c), la necesidad cubierta (a) agrupa a
+          quienes tienen AV cercana sin corregir peor que N6 pero alcanzan >= N6
+          con sus gafas de cerca.
+        source_id: bcla-clear-presbyopia-2024-epidemiology-impact
+        section: Contact Lens and Anterior Eye
+        page: 5
+      - fact: >-
+          La necesidad infracubierta (b) incluye a quienes con AV lejana mejor
+          corregida >= 6/12 llevan gafas de cerca pero ven peor que N6; la no
+          cubierta (c), a quienes tienen AV lejana >= 6/12 y cercana sin corregir
+          peor que N6 sin corrección cercana.
+        source_id: bcla-clear-presbyopia-2024-epidemiology-impact
+        section: Contact Lens and Anterior Eye
+        page: 5
+    status: validated
+    validated_at: '2026-12-08'
+
+  - id: G-BCLA-008
+    category: guides
+    source: bcla-clear-presbyopia-2024-epidemiology-impact
+    language: en
+    question: >-
+      Which systemic drug classes listed in BCLA CLEAR Presbyopia can cause
+      anticholinergic effects impacting near vision?
+    expected_behavior: answer_with_citations
+    expected_tool: guides
+    expected_references:
+      - source_id: bcla-clear-presbyopia-2024-epidemiology-impact
+        section: Contact Lens and Anterior Eye
+        page_start: 6
+        page_end: 6
+    key_facts:
+      - fact: >-
+          Phenothiazine antipsychotic agents and first-generation antihistamines
+          (derived from phenothiazines) block muscarinic neurotransmission and can
+          induce atropine-like anticholinergic side effects.
+        source_id: bcla-clear-presbyopia-2024-epidemiology-impact
+        section: Contact Lens and Anterior Eye
+        page: 6
+      - fact: >-
+          Tricyclic antidepressants and selective serotonin reuptake inhibitors
+          (through muscarinic receptor antagonism) are also listed among drugs
+          with potential anticholinergic effects.
+        source_id: bcla-clear-presbyopia-2024-epidemiology-impact
+        section: Contact Lens and Anterior Eye
+        page: 6
+    status: validated
+    validated_at: '2026-12-08'
+
+  - id: G-BCLA-009
+    category: guides
+    source: bcla-clear-presbyopia-2024-evaluation-diagnosis
+    language: es
+    question: >-
+      ¿Qué ventajas aportan las curvas de desenfoque y su área bajo la curva
+      frente a medidas discretas de agudeza visual en presbicia según BCLA
+      CLEAR Presbyopia?
+    expected_behavior: answer_with_citations
+    expected_tool: guides
+    expected_references:
+      - source_id: bcla-clear-presbyopia-2024-evaluation-diagnosis
+        section: Contact Lens and Anterior Eye
+        page_start: 5
+        page_end: 6
+    key_facts:
+      - fact: >-
+          Medir la agudeza visual mediante curvas de desenfoque con lentes
+          esféricas positivas y negativas ante la corrección lejana puede sustituir
+          las mediciones aisladas a distintas distancias y aporta mayor detalle
+          que 2 o 3 medidas discretas.
+        source_id: bcla-clear-presbyopia-2024-evaluation-diagnosis
+        section: Contact Lens and Anterior Eye
+        page: 5
+      - fact: >-
+          El área bajo la curva resume en un valor único el rendimiento en un
+          rango de vergencias (intermedia/cercana) y ofrece mayor correlación con
+          los resultados funcionales y subjetivos que comparar pasos dióptricos
+          concretos.
+        source_id: bcla-clear-presbyopia-2024-evaluation-diagnosis
+        section: Contact Lens and Anterior Eye
+        page: 6
+    status: validated
+    validated_at: '2026-12-08'
+
+  - id: G-BCLA-010
+    category: guides
+    source: bcla-clear-presbyopia-2024-evaluation-diagnosis
+    language: en
+    question: >-
+      Why does contrast sensitivity reflect real-world functional vision better
+      than standard high-contrast visual acuity in aging and presbyopia?
+    expected_behavior: answer_with_citations
+    expected_tool: guides
+    expected_references:
+      - source_id: bcla-clear-presbyopia-2024-evaluation-diagnosis
+        section: Contact Lens and Anterior Eye
+        page_start: 7
+        page_end: 7
+    key_facts:
+      - fact: >-
+          Contrast sensitivity (1/contrast threshold) evaluated across spatial
+          frequencies is better associated with real-world visual performance
+          than high-contrast visual acuity, even when traditional acuity remains
+          normal.
+        source_id: bcla-clear-presbyopia-2024-evaluation-diagnosis
+        section: Contact Lens and Anterior Eye
+        page: 7
+      - fact: >-
+          Reduced spatial contrast sensitivity is a key age-related visual
+          change and is more pronounced under scotopic and mesopic lighting
+          conditions.
+        source_id: bcla-clear-presbyopia-2024-evaluation-diagnosis
+        section: Contact Lens and Anterior Eye
+        page: 7
+    status: validated
+    validated_at: '2026-12-08'
+
+  - id: G-BCLA-011
+    category: guides
+    source: bcla-clear-presbyopia-2024-intraocular-lenses
+    language: es
+    question: >-
+      ¿Qué criterios y diseños de lentes intraoculares recomienda considerar BCLA
+      CLEAR Presbyopia en pacientes con glaucoma o patología retiniana?
+    expected_behavior: answer_with_citations
+    expected_tool: guides
+    expected_references:
+      - source_id: bcla-clear-presbyopia-2024-intraocular-lenses
+        section: Contact Lens and Anterior Eye
+        page_start: 4
+        page_end: 4
+    key_facts:
+      - fact: >-
+          En ojos glaucomatosos, la selección de LIO debe considerar aspectos
+          anatómicos (tipo, gravedad de los defectos campimétricos y superficie
+          ocular) y funcionales (como la fiabilidad del seguimiento de la
+          enfermedad).
+        source_id: bcla-clear-presbyopia-2024-intraocular-lenses
+        section: Contact Lens and Anterior Eye
+        page: 4
+      - fact: >-
+          En ojos con patología macular o retiniana detectada en OCT son más
+          adecuadas las LIO monofocales (eventualmente con monovisión), aunque las
+          LIO EDOF también pueden lograr buenos resultados en alteraciones
+          retinianas leves.
+        source_id: bcla-clear-presbyopia-2024-intraocular-lenses
+        section: Contact Lens and Anterior Eye
+        page: 4
+    status: validated
+    validated_at: '2026-12-08'
+
+  - id: G-BCLA-012
+    category: guides
+    source: bcla-clear-presbyopia-2024-intraocular-lenses
+    language: en
+    question: >-
+      How prevalent is pseudophakic monovision in the IRIS Registry, and what
+      bilateral IOL strategy aims to reduce photic phenomena?
+    expected_behavior: answer_with_citations
+    expected_tool: guides
+    expected_references:
+      - source_id: bcla-clear-presbyopia-2024-intraocular-lenses
+        section: Contact Lens and Anterior Eye
+        page_start: 2
+        page_end: 2
+      - source_id: bcla-clear-presbyopia-2024-intraocular-lenses
+        section: Contact Lens and Anterior Eye
+        page_start: 6
+        page_end: 6
+    key_facts:
+      - fact: >-
+          Review of the IRIS Registry showed that pseudophakic monovision remains
+          common in the United States, with roughly 34% of patients receiving
+          bilateral monofocal IOLs with a myopic offset in one eye.
+        source_id: bcla-clear-presbyopia-2024-intraocular-lenses
+        section: Contact Lens and Anterior Eye
+        page: 2
+      - fact: >-
+          Combining a multifocal IOL in one eye with a distinct IOL design such
+          as a segmented bifocal IOL in the other eye can deliver strong far and
+          intermediate performance and functional near vision while lowering glare
+          and halos.
+        source_id: bcla-clear-presbyopia-2024-intraocular-lenses
+        section: Contact Lens and Anterior Eye
+        page: 6
+    status: validated
+    validated_at: '2026-12-08'
+
+  - id: G-BCLA-013
+    category: guides
+    source: bcla-clear-presbyopia-2024-mechanism-optics
+    language: es
+    question: >-
+      ¿Qué características estructurales confieren viscoelasticidad a la cápsula
+      del cristalino para moldearlo durante la acomodación según BCLA CLEAR
+      Presbyopia?
+    expected_behavior: answer_with_citations
+    expected_tool: guides
+    expected_references:
+      - source_id: bcla-clear-presbyopia-2024-mechanism-optics
+        section: 2. Mechanism of accommodation
+        page_start: 3
+        page_end: 3
+    key_facts:
+      - fact: >-
+          La cápsula cristaliniana es una membrana elástica y transparente de 5 a
+          30 µm de grosor que mantiene la forma del cristalino y transmite las
+          fuerzas de las fibras zonulares.
+        source_id: bcla-clear-presbyopia-2024-mechanism-optics
+        section: 2. Mechanism of accommodation
+        page: 3
+      - fact: >-
+          Carece de fibrillas de elastina y debe su viscoelasticidad principalmente
+          a una malla flexible de fibrillas de colágeno (sobre todo tipo IV)
+          dentro de una matriz de glicosaminoglicanos.
+        source_id: bcla-clear-presbyopia-2024-mechanism-optics
+        section: 2. Mechanism of accommodation
+        page: 3
+    status: validated
+    validated_at: '2026-12-08'
+
+  - id: G-BCLA-014
+    category: guides
+    source: bcla-clear-presbyopia-2024-mechanism-optics
+    language: en
+    question: >-
+      At what age does objective accommodative amplitude decline to zero, and by
+      how much does binocular amplitude exceed monocular amplitude across
+      adulthood?
+    expected_behavior: answer_with_citations
+    expected_tool: guides
+    expected_references:
+      - source_id: bcla-clear-presbyopia-2024-mechanism-optics
+        section: 5. Amplitude of accommodation
+        page_start: 5
+        page_end: 5
+    key_facts:
+      - fact: >-
+          Longitudinal objective measurements indicate accommodative amplitude
+          declines almost linearly with age to reach zero at roughly 50 to 55
+          years, while associated pupillary miosis expands depth of focus.
+        source_id: bcla-clear-presbyopia-2024-mechanism-optics
+        section: 5. Amplitude of accommodation
+        page: 5
+      - fact: >-
+          Thanks to binocular proximity and convergence-driven cues, binocular
+          amplitude exceeds monocular amplitude by about 0.6 to 0.7 D up to age
+          18, 0.5 D from ages 18 to 30, and 0.4 D from ages 30 to 50.
+        source_id: bcla-clear-presbyopia-2024-mechanism-optics
+        section: 5. Amplitude of accommodation
+        page: 5
+    status: validated
+    validated_at: '2026-12-08'
+
+  - id: G-BCLA-015
+    category: guides
+    source: bcla-clear-presbyopia-2024-scleral-lens-softening-pharma
+    language: es
+    question: >-
+      ¿Por qué no logra el cristalino présbita el rango dinámico de enfoque
+      (DRoF) aunque conserve una fuerza de contracción ciliar similar a la de
+      un ojo joven?
+    expected_behavior: answer_with_citations
+    expected_tool: guides
+    expected_references:
+      - source_id: bcla-clear-presbyopia-2024-scleral-lens-softening-pharma
+        section: 2. Crosslinking and biomechanical stiffness
+        page_start: 3
+        page_end: 3
+    key_facts:
+      - fact: >-
+          El aumento de rigidez de la cápsula y de la sustancia del cristalino con
+          la edad impide los cambios de forma necesarios para alcanzar el rango
+          dinámico de enfoque completo pese a conservarse una fuerza de
+          contracción ciliar similar a la juvenil.
+        source_id: bcla-clear-presbyopia-2024-scleral-lens-softening-pharma
+        section: 2. Crosslinking and biomechanical stiffness
+        page: 3
+      - fact: >-
+          Como resultado, el cristalino présbita en reposo no retorna por
+          completo a su postura relajada aplanada y permanece en una configuración
+          más acomodada.
+        source_id: bcla-clear-presbyopia-2024-scleral-lens-softening-pharma
+        section: 2. Crosslinking and biomechanical stiffness
+        page: 3
+    status: validated
+    validated_at: '2026-12-08'
+
+  - id: G-BCLA-016
+    category: guides
+    source: bcla-clear-presbyopia-2024-scleral-lens-softening-pharma
+    language: en
+    question: >-
+      Through which receptor mechanism does topical pilocarpine enhance near
+      vision in presbyopia, and what FDA-approved regimen is highlighted in BCLA
+      CLEAR Presbyopia?
+    expected_behavior: answer_with_citations
+    expected_tool: guides
+    expected_references:
+      - source_id: bcla-clear-presbyopia-2024-scleral-lens-softening-pharma
+        section: 4. Pharmaceutical approaches
+        page_start: 7
+        page_end: 7
+    key_facts:
+      - fact: >-
+          Pilocarpine activates cholinergic muscarinic M3 receptors in the iris
+          sphincter and ciliary muscle, producing miosis (expanding depth of
+          focus) and ciliary contraction that relaxes zonular tension and can
+          induce reversible myopia.
+        source_id: bcla-clear-presbyopia-2024-scleral-lens-softening-pharma
+        section: 4. Pharmaceutical approaches
+        page: 7
+      - fact: >-
+          Pilocarpine HCl 1.25% ophthalmic solution (Vuity) received FDA approval
+          for presbyopia in October 2021 based on the Phase 3 GEMINI 1 and
+          GEMINI 2 clinical trials.
+        source_id: bcla-clear-presbyopia-2024-scleral-lens-softening-pharma
+        section: 4. Pharmaceutical approaches
+        page: 7
+    status: validated
+    validated_at: '2026-12-08'
