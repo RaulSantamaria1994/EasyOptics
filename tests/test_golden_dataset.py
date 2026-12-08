@@ -136,7 +136,7 @@ def test_repo_golden_dataset_loads_cleanly() -> None:
     dataset = load_repo_golden_dataset(REPO_ROOT)
     assert dataset.retired_ids == frozenset()
     validated = dataset.validated_questions()
-    assert len(validated) >= 84
+    assert len(validated) >= 112
 
     guide_sources = {
         "tfos-dews-iii-2025-editorial",
@@ -188,6 +188,29 @@ def test_repo_golden_dataset_loads_cleanly() -> None:
             for q in validated
             if q.category is QuestionCategory.GUIDES and q.source == source_id
         }
+        assert langs == {QuestionLanguage.ES, QuestionLanguage.EN}
+
+    abstention_qs = [q for q in validated if q.category is QuestionCategory.ABSTENTION]
+    assert len(abstention_qs) >= 10
+    assert {q.language for q in abstention_qs} == {
+        QuestionLanguage.ES,
+        QuestionLanguage.EN,
+    }
+
+    oos_requirements = {
+        "CMP-003",
+        "CMP-004",
+        "CMP-006",
+        "CMP-007a",
+        "CMP-007b",
+        "CMP-007c",
+        "CMP-007d",
+        "CMP-007e",
+        "CMP-007f",
+    }
+    oos_qs = [q for q in validated if q.category is QuestionCategory.OUT_OF_SCOPE]
+    for req_id in oos_requirements:
+        langs = {q.language for q in oos_qs if q.requirement_id == req_id}
         assert langs == {QuestionLanguage.ES, QuestionLanguage.EN}
 
 

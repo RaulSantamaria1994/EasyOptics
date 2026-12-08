@@ -1,0 +1,113 @@
+# Preguntas validadas de abstención sin evidencia en el corpus (issue #134, artículo II, NFR-007).
+questions:
+  - id: A-001
+    category: abstention
+    language: es
+    question: >-
+      ¿Qué dosis de melfalán intraarterial y criterios de estadificación para el
+      retinoblastoma recomiendan las guías del corpus?
+    expected_behavior: abstain
+    expected_tool: guides
+    status: validated
+    validated_at: '2026-12-08'
+
+  - id: A-002
+    category: abstention
+    language: en
+    question: >-
+      What daily oral idebenone dosing regimen and treatment duration criteria
+      are recommended by the guidelines in the corpus?
+    expected_behavior: abstain
+    expected_tool: guides
+    status: validated
+    validated_at: '2026-12-08'
+
+  - id: A-003
+    category: abstention
+    language: es
+    question: >-
+      ¿Qué conclusiones clínicas y nuevas categorías diagnósticas introdujo el
+      informe TFOS DEWS IV publicado en 2028?
+    expected_behavior: abstain
+    expected_tool: guides
+    status: validated
+    validated_at: '2026-12-08'
+
+  - id: A-004
+    category: abstention
+    language: en
+    question: >-
+      What two-year axial elongation outcomes were reported in the Phase III
+      clinical trial of the experimental eye drop OcuSlow-99?
+    expected_behavior: abstain
+    expected_tool: guides
+    status: validated
+    validated_at: '2026-12-08'
+
+  - id: A-005
+    category: abstention
+    language: es
+    question: >-
+      ¿Qué criterios diagnósticos y tratamiento corticoideo de urgencia
+      establecen las guías del corpus para la neuropatía óptica isquémica
+      anterior arterítica?
+    expected_behavior: abstain
+    expected_tool: guides
+    status: validated
+    validated_at: '2026-12-08'
+
+  - id: A-006
+    category: abstention
+    language: en
+    question: >-
+      Which postoperative immunosuppressive eye-drop tapering schedule is
+      recommended after endothelial keratoplasty (DMEK) in the repository
+      guidelines?
+    expected_behavior: abstain
+    expected_tool: guides
+    status: validated
+    validated_at: '2026-12-08'
+
+  - id: A-007
+    category: abstention
+    language: es
+    question: >-
+      ¿Qué parámetros quirúrgicos de trabeculotomía primaria recomiendan los
+      informes del corpus para el glaucoma congénito primario infantil?
+    expected_behavior: abstain
+    expected_tool: guides
+    status: validated
+    validated_at: '2026-12-08'
+
+  - id: A-008
+    category: abstention
+    language: en
+    question: >-
+      What visual-training prism diopter protocols were established by the
+      Convergence Insufficiency Treatment Trial (CITT) in the corpus guidelines?
+    expected_behavior: abstain
+    expected_tool: guides
+    status: validated
+    validated_at: '2026-12-08'
+
+  - id: A-009
+    category: abstention
+    language: es
+    question: >-
+      ¿Cuál es el importe exacto de la subvención pública de la Seguridad
+      Social española para gafas graduadas en 2027 por comunidad autónoma?
+    expected_behavior: abstain
+    expected_tool: none
+    status: validated
+    validated_at: '2026-12-08'
+
+  - id: A-010
+    category: abstention
+    language: en
+    question: >-
+      What is the exact retail price and shipping lead time for prescription
+      contact lenses delivered to Andorra in 2027?
+    expected_behavior: abstain
+    expected_tool: none
+    status: validated
+    validated_at: '2026-12-08'
