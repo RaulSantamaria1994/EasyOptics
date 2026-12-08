@@ -1,6 +1,10 @@
 """Application use case for selective chunk embedding generation (ADR 0010)."""
 
+from collections.abc import Sequence
+from dataclasses import dataclass
+
 from easyoptics.domain.embeddings import (
+    CorpusEmbeddingTargetRepository,
     EmbeddingModel,
     EmbeddingModelStatus,
     EmbeddingRepository,
@@ -9,6 +13,22 @@ from easyoptics.domain.embeddings import (
 )
 
 DEFAULT_EMBEDDING_BATCH_SIZE = 64
+
+
+@dataclass(frozen=True, slots=True)
+class EmbedCorpusCommandResult:
+    """Presentation-safe summary returned by `EmbedExistingCorpusUseCase`."""
+
+    model_id: int
+    model_provider: str
+    model_name: str
+    model_version: str
+    model_dimensions: int
+    versions_processed: int
+    total_generated: int
+    total_reused: int
+    activated: bool
+    outcomes: tuple[EmbeddingStepOutcome, ...]
 
 
 class EmbedDocumentVersionUseCase:
@@ -79,4 +99,63 @@ class EmbedDocumentVersionUseCase:
             model_id=model_id,
             generated_count=generated_count,
             reused_count=reused_count,
+        )
+
+
+class EmbedExistingCorpusUseCase:
+    """Generate/reuse embeddings across already-ingested document versions."""
+
+    def __init__(
+        self,
+        *,
+        model: EmbeddingModel,
+        embedding_repository: EmbeddingRepository,
+        target_repository: CorpusEmbeddingTargetRepository,
+        batch_size: int = DEFAULT_EMBEDDING_BATCH_SIZE,
+    ) -> None:
+        """Initialize the use case with an `EmbeddingModel` and repositories."""
+        self._model = model
+        self._embedding_repository = embedding_repository
+        self._target_repository = target_repository
+        self._step = EmbedDocumentVersionUseCase(
+            model=model,
+            repository=embedding_repository,
+            batch_size=batch_size,
+            initial_status=EmbeddingModelStatus.BUILDING,
+        )
+
+    def execute(
+        self,
+        *,
+        source_id: str | None = None,
+        statuses: Sequence[str] | None = None,
+        activate: bool = False,
+    ) -> EmbedCorpusCommandResult:
+        """Embed all matching versions idempotently and optionally activate model."""
+        info = self._model.model_info
+        model_id = self._embedding_repository.ensure_model(
+            info, status=EmbeddingModelStatus.BUILDING
+        )
+        targets = self._target_repository.list_document_versions(
+            source_id=source_id,
+            statuses=statuses,
+        )
+        outcomes = tuple(
+            self._step.execute(target.source_id, target.document_version_id)
+            for target in targets
+        )
+        if activate:
+            self._target_repository.activate_model(model_id)
+
+        return EmbedCorpusCommandResult(
+            model_id=model_id,
+            model_provider=info.provider,
+            model_name=info.name,
+            model_version=info.version,
+            model_dimensions=info.dimensions,
+            versions_processed=len(outcomes),
+            total_generated=sum(o.generated_count for o in outcomes),
+            total_reused=sum(o.reused_count for o in outcomes),
+            activated=activate,
+            outcomes=outcomes,
         )

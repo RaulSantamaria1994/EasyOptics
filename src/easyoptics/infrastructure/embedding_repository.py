@@ -6,6 +6,7 @@ from sqlalchemy import Engine, text
 
 from easyoptics.domain.embeddings import (
     ChunkForEmbedding,
+    DocumentVersionTarget,
     EmbeddingModelInfo,
     EmbeddingModelStatus,
     GeneratedChunkEmbedding,
@@ -83,6 +84,35 @@ _UPSERT_EMBEDDING_SQL = text(
         embedding = EXCLUDED.embedding,
         content_hash = EXCLUDED.content_hash,
         generated_at = now()
+    """
+)
+
+_RETIRE_ACTIVE_MODELS_SQL = text(
+    """
+    UPDATE embedding_model
+    SET status = 'retired', retired_at = now()
+    WHERE status = 'active' AND id <> :model_id
+    """
+)
+
+_ACTIVATE_MODEL_SQL = text(
+    """
+    UPDATE embedding_model
+    SET status = 'active',
+        activated_at = COALESCE(activated_at, now()),
+        retired_at = NULL
+    WHERE id = :model_id
+    """
+)
+
+_LIST_DOCUMENT_VERSIONS_SQL = text(
+    """
+    SELECT id, source_id, status
+    FROM document_version
+    WHERE status = ANY(:statuses)
+      AND retired_at IS NULL
+      AND (CAST(:source_id AS text) IS NULL OR source_id = :source_id)
+    ORDER BY id ASC
     """
 )
 
@@ -195,3 +225,39 @@ class PostgresEmbeddingRepository:
                 ],
             )
         return len(items)
+
+    def list_document_versions(
+        self,
+        *,
+        source_id: str | None = None,
+        statuses: Sequence[str] | None = None,
+    ) -> tuple[DocumentVersionTarget, ...]:
+        """Return matching `document_version` rows ordered by id."""
+        target_statuses = tuple(
+            statuses
+            if statuses is not None
+            else ("staging", "validated", "reviewed", "published")
+        )
+        if not target_statuses:
+            return ()
+        with self._engine.connect() as conn:
+            rows = conn.execute(
+                _LIST_DOCUMENT_VERSIONS_SQL,
+                {"statuses": list(target_statuses), "source_id": source_id},
+            ).all()
+        return tuple(
+            DocumentVersionTarget(
+                document_version_id=int(row[0]),
+                source_id=str(row[1]),
+                status=str(row[2]),
+            )
+            for row in rows
+        )
+
+    def activate_model(self, model_id: int) -> None:
+        """Retire any prior active model and mark `model_id` as `active`."""
+        with self._engine.begin() as conn:
+            conn.execute(_RETIRE_ACTIVE_MODELS_SQL, {"model_id": model_id})
+            result = conn.execute(_ACTIVATE_MODEL_SQL, {"model_id": model_id})
+            if not result.rowcount:
+                raise ValueError(f"Embedding model id={model_id} not found")

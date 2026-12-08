@@ -6,6 +6,10 @@ from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import TextIO
 
+from easyoptics.application.embeddings import (
+    EmbedCorpusCommandResult,
+    EmbedExistingCorpusUseCase,
+)
 from easyoptics.application.ingestion import IngestCommandResult, IngestCorpusUseCase
 from easyoptics.application.publication import (
     ListValidatedResult,
@@ -51,6 +55,24 @@ def build_parser() -> argparse.ArgumentParser:
         type=Path,
         default=DEFAULT_MANIFEST_PATH,
         help="Path to sources.manifest.yaml (default: data/sources.manifest.yaml).",
+    )
+    ingest_parser.add_argument(
+        "--embedding-model",
+        type=str,
+        default=None,
+        help="Optional local Ollama embedding model name (overrides env).",
+    )
+    ingest_parser.add_argument(
+        "--embedding-version",
+        type=str,
+        default=None,
+        help="Optional embedding model version tag or digest.",
+    )
+    ingest_parser.add_argument(
+        "--embedding-dimensions",
+        type=int,
+        default=None,
+        help="Optional embedding vector dimensionality.",
     )
 
     validate_parser = subparsers.add_parser(
@@ -124,6 +146,47 @@ def build_parser() -> argparse.ArgumentParser:
     subparsers.add_parser(
         "non-commercial",
         help="List non_commercial=true sources with published content (CMP-019).",
+    )
+
+    embed_parser = subparsers.add_parser(
+        "embed",
+        help="Generate or reuse embeddings for already-ingested document versions.",
+    )
+    embed_parser.add_argument(
+        "--model",
+        type=str,
+        default=None,
+        help="Local Ollama embedding model name (or set EASYOPTICS_EMBEDDING_MODEL).",
+    )
+    embed_parser.add_argument(
+        "--version",
+        type=str,
+        default=None,
+        help="Optional embedding model version (resolved from Ollama if omitted).",
+    )
+    embed_parser.add_argument(
+        "--dimensions",
+        type=int,
+        default=None,
+        help="Optional vector dimensionality (probed from Ollama if omitted).",
+    )
+    embed_parser.add_argument(
+        "--source-id",
+        type=str,
+        default=None,
+        help="Optional source ID to embed only matching document versions.",
+    )
+    embed_parser.add_argument(
+        "--status",
+        action="append",
+        choices=("staging", "validated", "reviewed", "published"),
+        default=None,
+        help="Optional document_version status filter (repeatable).",
+    )
+    embed_parser.add_argument(
+        "--activate",
+        action="store_true",
+        help="Mark this embedding model as active and retire any previous active one.",
     )
     return parser
 
@@ -289,10 +352,37 @@ def _write_non_commercial_report(
     )
 
 
+def _write_embed_report(
+    result: EmbedCorpusCommandResult,
+    *,
+    stdout: TextIO,
+) -> None:
+    for item in result.outcomes:
+        stdout.write(
+            f"[embedded] {item.source_id} (version={item.document_version_id}, "
+            f"generated={item.generated_count}, reused={item.reused_count})\n"
+        )
+    stdout.write(
+        f"Summary (embed): model={result.model_provider}/{result.model_name}:"
+        f"{result.model_version} (id={result.model_id}, "
+        f"dims={result.model_dimensions}, "
+        f"activated={result.activated}), versions={result.versions_processed}, "
+        f"generated={result.total_generated}, reused={result.total_reused}\n"
+    )
+
+
 def execute_cli(
     argv: Sequence[str] | None,
     *,
     ingest_use_case: IngestCorpusUseCase | Callable[[], IngestCorpusUseCase],
+    ingest_with_model_factory: (
+        Callable[[str | None, str | None, int | None], IngestCorpusUseCase] | None
+    ) = None,
+    embed_use_case: (
+        EmbedExistingCorpusUseCase
+        | Callable[[str | None, str | None, int | None], EmbedExistingCorpusUseCase]
+        | None
+    ) = None,
     validate_use_case: (
         ValidateStagingUseCase | Callable[[], ValidateStagingUseCase] | None
     ) = None,
@@ -317,17 +407,52 @@ def execute_cli(
     args = build_parser().parse_args(list(argv) if argv is not None else None)
 
     if args.command == "ingest":
-        use_case = ingest_use_case() if callable(ingest_use_case) else ingest_use_case
+        has_model_overrides = (
+            args.embedding_model is not None
+            or args.embedding_version is not None
+            or args.embedding_dimensions is not None
+        )
+        if has_model_overrides and ingest_with_model_factory is not None:
+            use_case = ingest_with_model_factory(
+                args.embedding_model,
+                args.embedding_version,
+                args.embedding_dimensions,
+            )
+        else:
+            use_case = (
+                ingest_use_case() if callable(ingest_use_case) else ingest_use_case
+            )
         try:
             result = use_case.execute(
                 data_dir=args.data_dir,
                 manifest_path=args.manifest,
             )
-        except (FileNotFoundError, ValueError) as exc:
+        except (FileNotFoundError, RuntimeError, ValueError) as exc:
             err.write(f"ERROR: {exc}\n")
             return 1
         _write_ingest_report(result, stdout=out, stderr=err)
         return 1 if result.has_rejections else 0
+
+    if args.command == "embed":
+        if embed_use_case is None:
+            err.write("ERROR: embed command is not configured.\n")
+            return 2
+        try:
+            emb_use_case = (
+                embed_use_case(args.model, args.version, args.dimensions)
+                if callable(embed_use_case)
+                else embed_use_case
+            )
+            emb_result = emb_use_case.execute(
+                source_id=args.source_id,
+                statuses=args.status,
+                activate=args.activate,
+            )
+        except (RuntimeError, ValueError) as exc:
+            err.write(f"ERROR: {exc}\n")
+            return 1
+        _write_embed_report(emb_result, stdout=out)
+        return 0
 
     if args.command == "validate":
         if validate_use_case is None:

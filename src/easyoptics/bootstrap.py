@@ -11,7 +11,10 @@ from pathlib import Path
 import uvicorn
 from sqlalchemy import URL, Engine, create_engine, make_url
 
-from easyoptics.application.embeddings import EmbedDocumentVersionUseCase
+from easyoptics.application.embeddings import (
+    EmbedDocumentVersionUseCase,
+    EmbedExistingCorpusUseCase,
+)
 from easyoptics.application.evaluation import (
     RunEvaluationCliUseCase,
     RunEvaluationUseCase,
@@ -45,7 +48,12 @@ from easyoptics.infrastructure.corpus_validation_repository import (
 from easyoptics.infrastructure.embedding_repository import PostgresEmbeddingRepository
 from easyoptics.infrastructure.golden_dataset import load_golden_dataset
 from easyoptics.infrastructure.manifest import load_source_manifest
+from easyoptics.infrastructure.ollama_embeddings import (
+    DEFAULT_OLLAMA_PORT,
+    OllamaEmbeddingModel,
+)
 from easyoptics.infrastructure.pdf_loader import PdfMinerLoader
+from easyoptics.infrastructure.vector_retriever import PostgresVectorRetriever
 from easyoptics.presentation.api import create_app
 from easyoptics.presentation.cli import execute_cli
 from easyoptics.presentation.eval_cli import execute_eval_cli
@@ -59,6 +67,12 @@ DEFAULT_API_PORT = 8000
 DATABASE_URL_VAR = "DATABASE_URL"
 INGEST_DB_ENV_VAR = "EASYOPTICS_INGEST_DB_PASSWORD"
 INGEST_ROLE = "easyoptics_ingest"
+QUERY_DB_ENV_VAR = "EASYOPTICS_QUERY_DB_PASSWORD"
+QUERY_ROLE = "easyoptics_query"
+OLLAMA_PORT_VAR = "EASYOPTICS_OLLAMA_PORT"
+EMBEDDING_MODEL_VAR = "EASYOPTICS_EMBEDDING_MODEL"
+EMBEDDING_VERSION_VAR = "EASYOPTICS_EMBEDDING_VERSION"
+EMBEDDING_DIMENSIONS_VAR = "EASYOPTICS_EMBEDDING_DIMENSIONS"
 
 
 @dataclass(frozen=True)
@@ -96,19 +110,91 @@ def serve_api() -> None:
     uvicorn.Server(api_server_config(load_api_settings())).run()
 
 
-def load_ingest_database_url(environ: Mapping[str, str] = os.environ) -> URL:
-    """Build the `easyoptics_ingest` database URL from environment variables."""
+def _load_role_database_url(
+    role: str,
+    password_var: str,
+    environ: Mapping[str, str] = os.environ,
+) -> URL:
+    """Build a role-scoped PostgreSQL URL from environment variables (SEC-004)."""
     raw_url = environ.get(DATABASE_URL_VAR, "").strip()
     if not raw_url:
         raise SystemExit(
             f"{DATABASE_URL_VAR} is not set. Copy .env.example to .env and fill it in."
         )
-    password = environ.get(INGEST_DB_ENV_VAR, "")
+    password = environ.get(password_var, "")
     if not password:
         raise SystemExit(
-            f"{INGEST_DB_ENV_VAR} is not set. Copy .env.example to .env and fill it in."
+            f"{password_var} is not set. Copy .env.example to .env and fill it in."
         )
-    return make_url(raw_url).set(username=INGEST_ROLE, password=password)
+    return make_url(raw_url).set(username=role, password=password)
+
+
+def load_ingest_database_url(environ: Mapping[str, str] = os.environ) -> URL:
+    """Build the `easyoptics_ingest` database URL from environment variables."""
+    return _load_role_database_url(INGEST_ROLE, INGEST_DB_ENV_VAR, environ)
+
+
+def load_query_database_url(environ: Mapping[str, str] = os.environ) -> URL:
+    """Build the `easyoptics_query` read-only database URL from environment."""
+    return _load_role_database_url(QUERY_ROLE, QUERY_DB_ENV_VAR, environ)
+
+
+def load_ollama_port(environ: Mapping[str, str] = os.environ) -> int:
+    """Read `EASYOPTICS_OLLAMA_PORT` from environment, defaulting to 11434."""
+    raw_port = environ.get(OLLAMA_PORT_VAR, "").strip()
+    if not raw_port:
+        return DEFAULT_OLLAMA_PORT
+    try:
+        port = int(raw_port)
+    except ValueError:
+        port = 0
+    if not 1 <= port <= 65535:
+        raise SystemExit(
+            f"{OLLAMA_PORT_VAR} must be a port number between 1 and 65535, "
+            f"not {raw_port!r}."
+        )
+    return port
+
+
+def build_embedding_model_from_env(
+    environ: Mapping[str, str] = os.environ,
+    *,
+    model_name: str | None = None,
+    version: str | None = None,
+    dimensions: int | None = None,
+) -> OllamaEmbeddingModel | None:
+    """Construct `OllamaEmbeddingModel` from explicit overrides or environment."""
+    resolved_name = (
+        model_name.strip()
+        if model_name is not None
+        else environ.get(EMBEDDING_MODEL_VAR, "").strip()
+    )
+    if not resolved_name:
+        return None
+
+    resolved_version = (
+        version.strip()
+        if version is not None
+        else (environ.get(EMBEDDING_VERSION_VAR, "").strip() or None)
+    )
+    resolved_dims = dimensions
+    if resolved_dims is None:
+        raw_dims = environ.get(EMBEDDING_DIMENSIONS_VAR, "").strip()
+        if raw_dims:
+            try:
+                resolved_dims = int(raw_dims)
+            except ValueError as exc:
+                raise SystemExit(
+                    f"{EMBEDDING_DIMENSIONS_VAR} must be a positive integer, "
+                    f"not {raw_dims!r}."
+                ) from exc
+
+    return OllamaEmbeddingModel(
+        model_name=resolved_name,
+        port=load_ollama_port(environ),
+        version=resolved_version,
+        dimensions=resolved_dims,
+    )
 
 
 def build_ingest_use_case(
@@ -173,6 +259,34 @@ def build_non_commercial_report_use_case(
     )
 
 
+def build_embed_corpus_use_case(
+    engine: Engine,
+    *,
+    embedding_model: EmbeddingModel,
+) -> EmbedExistingCorpusUseCase:
+    """Wire `EmbedExistingCorpusUseCase` with `PostgresEmbeddingRepository`."""
+    repo = PostgresEmbeddingRepository(engine)
+    return EmbedExistingCorpusUseCase(
+        model=embedding_model,
+        embedding_repository=repo,
+        target_repository=repo,
+    )
+
+
+def build_vector_retriever(
+    engine: Engine,
+    *,
+    embedding_model: EmbeddingModel,
+    use_active_model: bool = False,
+) -> PostgresVectorRetriever:
+    """Wire `PostgresVectorRetriever` using a read-only `easyoptics_query` engine."""
+    return PostgresVectorRetriever(
+        engine,
+        embedding_model,
+        use_active_model=use_active_model,
+    )
+
+
 def run_cli(argv: Sequence[str] | None = None) -> None:
     """Run the ingestion CLI: the `easyoptics-ingest` command."""
     engine: Engine | None = None
@@ -183,8 +297,33 @@ def run_cli(argv: Sequence[str] | None = None) -> None:
             engine = create_engine(load_ingest_database_url(), pool_pre_ping=True)
         return engine
 
-    def make_ingest_use_case() -> IngestCorpusUseCase:
-        return build_ingest_use_case(get_engine())
+    def make_ingest_use_case(
+        model_name: str | None = None,
+        version: str | None = None,
+        dimensions: int | None = None,
+    ) -> IngestCorpusUseCase:
+        model = build_embedding_model_from_env(
+            model_name=model_name,
+            version=version,
+            dimensions=dimensions,
+        )
+        return build_ingest_use_case(get_engine(), embedding_model=model)
+
+    def make_embed_use_case(
+        model_name: str | None = None,
+        version: str | None = None,
+        dimensions: int | None = None,
+    ) -> EmbedExistingCorpusUseCase:
+        model = build_embedding_model_from_env(
+            model_name=model_name,
+            version=version,
+            dimensions=dimensions,
+        )
+        if model is None:
+            raise ValueError(
+                "Specify --model or set EASYOPTICS_EMBEDDING_MODEL in .env."
+            )
+        return build_embed_corpus_use_case(get_engine(), embedding_model=model)
 
     def make_validate_use_case() -> ValidateStagingUseCase:
         return build_validate_use_case(get_engine())
@@ -205,6 +344,8 @@ def run_cli(argv: Sequence[str] | None = None) -> None:
         code = execute_cli(
             argv,
             ingest_use_case=make_ingest_use_case,
+            ingest_with_model_factory=make_ingest_use_case,
+            embed_use_case=make_embed_use_case,
             validate_use_case=make_validate_use_case,
             review_use_case=make_review_use_case,
             publish_use_case=make_publish_use_case,
@@ -253,10 +394,40 @@ def build_run_evaluation_cli_use_case(
 
 def run_eval_cli(argv: Sequence[str] | None = None) -> None:
     """Run the evaluation CLI: the `easyoptics-eval` command."""
-    code = execute_eval_cli(
-        argv,
-        validate_use_case=build_validate_dataset_use_case,
-        run_use_case=build_run_evaluation_cli_use_case,
-    )
+    query_engine: Engine | None = None
+
+    def make_run_use_case(
+        manifest_path: Path,
+        embedding_model: str | None,
+        embedding_version: str | None,
+        embedding_dimensions: int | None,
+        use_active_model: bool,
+    ) -> RunEvaluationCliUseCase:
+        nonlocal query_engine
+        model = build_embedding_model_from_env(
+            model_name=embedding_model,
+            version=embedding_version,
+            dimensions=embedding_dimensions,
+        )
+        retriever: PostgresVectorRetriever | None = None
+        if model is not None:
+            query_engine = create_engine(load_query_database_url(), pool_pre_ping=True)
+            retriever = build_vector_retriever(
+                query_engine,
+                embedding_model=model,
+                use_active_model=use_active_model,
+            )
+        return build_run_evaluation_cli_use_case(manifest_path, retriever=retriever)
+
+    try:
+        code = execute_eval_cli(
+            argv,
+            validate_use_case=build_validate_dataset_use_case,
+            run_use_case=build_run_evaluation_cli_use_case,
+            run_with_retrieval_factory=make_run_use_case,
+        )
+    finally:
+        if query_engine is not None:
+            query_engine.dispose()
     if code != 0:
         raise SystemExit(code)
