@@ -90,6 +90,7 @@ Estos componentes no aparecen en el SBOM de Python, así que la comprobación au
 | pgvector | 0.8.7 | PostgreSQL License | Imagen `pgvector/pgvector` de `compose.yaml` ([ADR 0001](../adr/0001-pgvector-over-dedicated-vector-db.md)) | #63 |
 | Ollama | 0.40.21 | MIT | Entorno local de ejecución de modelos ([ADR 0012](../adr/0012-local-model-runtime-and-models.md)) | #125 |
 | Qwen3-14B (`qwen3:14b-q4_K_M`) | `Q4_K_M` (`14.8B`) | Apache-2.0 | Modelo local de generación y juez ([ADR 0012](../adr/0012-local-model-runtime-and-models.md)) | #125 |
+| BGE-M3 (`bge-m3:567m`) | `567M` | MIT | Modelo local de embeddings multilingües ([ADR 0003](../adr/0003-multilingual-embedding-model.md)) | #140 |
 
 - **Licencia:** la PostgreSQL License es permisiva y está aprobada por la OSI, pero no está en la tabla de la sección 2. Por eso la aprobó el humano.
 - **Paquetes de Debian:** la imagen se clasifica por sus componentes principales. Los paquetes del sistema base no se revisan uno a uno. Se escaneará la imagen completa si el sistema sale de la máquina del autor, según lo que decida el ADR de despliegue de F9.
