@@ -71,6 +71,29 @@ def build_eval_parser() -> argparse.ArgumentParser:
         default=None,
         help="Optional file path to write the JSON report instead of stdout.",
     )
+    run_parser.add_argument(
+        "--embedding-model",
+        type=str,
+        default=None,
+        help="Optional local Ollama embedding model name for vector retrieval.",
+    )
+    run_parser.add_argument(
+        "--embedding-version",
+        type=str,
+        default=None,
+        help="Optional embedding model version tag or digest.",
+    )
+    run_parser.add_argument(
+        "--embedding-dimensions",
+        type=int,
+        default=None,
+        help="Optional embedding vector dimensionality.",
+    )
+    run_parser.add_argument(
+        "--use-active-model",
+        action="store_true",
+        help="Query whichever embedding_model row is currently marked active.",
+    )
 
     return parser
 
@@ -85,6 +108,13 @@ def execute_eval_cli(
     ) = None,
     run_use_case: (
         RunEvaluationCliUseCase | Callable[[Path], RunEvaluationCliUseCase] | None
+    ) = None,
+    run_with_retrieval_factory: (
+        Callable[
+            [Path, str | None, str | None, int | None, bool],
+            RunEvaluationCliUseCase,
+        ]
+        | None
     ) = None,
     stdout: TextIO | None = None,
     stderr: TextIO | None = None,
@@ -121,13 +151,24 @@ def execute_eval_cli(
         return 0
 
     if args.command == "run":
-        if run_use_case is None:
+        if run_with_retrieval_factory is not None:
+            runner = run_with_retrieval_factory(
+                args.manifest,
+                args.embedding_model,
+                args.embedding_version,
+                args.embedding_dimensions,
+                args.use_active_model,
+            )
+        elif run_use_case is not None:
+            runner = (
+                run_use_case(args.manifest) if callable(run_use_case) else run_use_case
+            )
+        else:
             err.write("ERROR: run command is not configured.\n")
             return 2
-        runner = run_use_case(args.manifest) if callable(run_use_case) else run_use_case
         try:
             result = runner.execute(args.golden_dir, top_k=args.top_k)
-        except ValueError as exc:
+        except (LookupError, RuntimeError, ValueError) as exc:
             err.write(f"ERROR: {exc}\n")
             return 1
         if args.output is not None:

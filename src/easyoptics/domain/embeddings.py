@@ -61,6 +61,27 @@ class EmbeddingStepOutcome:
     reused_count: int
 
 
+@dataclass(frozen=True, slots=True)
+class DocumentVersionTarget:
+    """Existing `document_version` row targeted for embedding generation."""
+
+    document_version_id: int
+    source_id: str
+    status: str
+
+
+@dataclass(frozen=True, slots=True)
+class CorpusEmbeddingSummary:
+    """Aggregated outcome of embedding existing ingested document versions."""
+
+    model_id: int
+    versions_processed: int
+    total_generated: int
+    total_reused: int
+    activated: bool
+    outcomes: tuple[EmbeddingStepOutcome, ...]
+
+
 class EmbeddingModel(Protocol):
     """Port implemented by embedding adapters in `infrastructure`."""
 
@@ -109,4 +130,21 @@ class EmbeddingRepository(Protocol):
         items: Sequence[GeneratedChunkEmbedding],
     ) -> int:
         """Persist generated embeddings with `content_hash` and timestamp."""
+        ...
+
+
+class CorpusEmbeddingTargetRepository(Protocol):
+    """Persistence port for targeting existing versions and activating a model."""
+
+    def list_document_versions(
+        self,
+        *,
+        source_id: str | None = None,
+        statuses: Sequence[str] | None = None,
+    ) -> tuple[DocumentVersionTarget, ...]:
+        """Return matching `document_version` entries ordered by id."""
+        ...
+
+    def activate_model(self, model_id: int) -> None:
+        """Retire any prior active model and mark `model_id` as `active`."""
         ...
