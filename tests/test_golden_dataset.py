@@ -135,7 +135,23 @@ def dump_retired(*ids: str) -> str:
 def test_repo_golden_dataset_loads_cleanly() -> None:
     dataset = load_repo_golden_dataset(REPO_ROOT)
     assert dataset.retired_ids == frozenset()
-    assert dataset.questions == ()
+    validated = dataset.validated_questions()
+    assert len(validated) >= 10
+
+    tfos_sources = {
+        "tfos-dews-iii-2025-editorial",
+        "tfos-dews-iii-2025-diagnostic-methodology",
+        "tfos-dews-iii-2025-management-and-therapy",
+        "tfos-dews-iii-2025-digest",
+        "tfos-dews-iii-2026-executive-summary",
+    }
+    for source_id in tfos_sources:
+        langs = {
+            q.language
+            for q in validated
+            if q.category is QuestionCategory.GUIDES and q.source == source_id
+        }
+        assert langs == {QuestionLanguage.ES, QuestionLanguage.EN}
 
 
 def test_valid_questions_across_all_categories_and_draft_filtering() -> None:
