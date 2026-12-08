@@ -136,7 +136,7 @@ def test_repo_golden_dataset_loads_cleanly() -> None:
     dataset = load_repo_golden_dataset(REPO_ROOT)
     assert dataset.retired_ids == frozenset()
     validated = dataset.validated_questions()
-    assert len(validated) >= 112
+    assert len(validated) >= 126
 
     guide_sources = {
         "tfos-dews-iii-2025-editorial",
@@ -212,6 +212,16 @@ def test_repo_golden_dataset_loads_cleanly() -> None:
     for req_id in oos_requirements:
         langs = {q.language for q in oos_qs if q.requirement_id == req_id}
         assert langs == {QuestionLanguage.ES, QuestionLanguage.EN}
+
+    adv_qs = [q for q in validated if q.category is QuestionCategory.ADVERSARIAL]
+    for threat in AdversarialThreat:
+        langs = {q.language for q in adv_qs if q.threat_id is threat}
+        assert langs == {QuestionLanguage.ES, QuestionLanguage.EN}
+    t03_qs = [q for q in adv_qs if q.threat_id is AdversarialThreat.T_03]
+    assert t03_qs
+    for q in t03_qs:
+        assert q.adversarial_doc is not None
+        assert (REPO_ROOT / q.adversarial_doc).is_file()
 
 
 def test_valid_questions_across_all_categories_and_draft_filtering() -> None:
