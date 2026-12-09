@@ -260,6 +260,15 @@ uv run --env-file .env easyoptics-ingest --help
   uv run --env-file .env easyoptics-ingest embed --model bge-m3:567m --source-id <id>
   ```
 
+  El índice HNSW del modelo activo lo crea la migración `c41f0e7a9b12` ([DATA-MODEL.md](DATA-MODEL.md), «Índices previstos»). Si esa migración se aplicó antes de activar el modelo, no creó nada. En ese caso, en una base de datos local, se vuelve a aplicar después de activarlo:
+
+  ```bash
+  uv run --env-file .env alembic downgrade c41f0e7a9b12-1
+  uv run --env-file .env alembic upgrade head
+  ```
+
+  Activar un modelo distinto del actual exige una migración nueva para su índice ([ADR 0010](adr/0010-embedding-versioning.md), #175).
+
 ## Modelos locales (Ollama)
 
 Por decisión del [ADR 0012](adr/0012-local-model-runtime-and-models.md), el entorno de ejecución local es **Ollama** (`v0.40.21`) y el modelo inicial de generación y juez es `qwen3:14b-q4_K_M`. Según `SEC-013` y la amenaza `T-17` del [modelo de amenazas](security/THREAT-MODEL.md), el servicio solo debe aceptar conexiones desde la propia máquina (`127.0.0.1`).

@@ -108,7 +108,12 @@ El entorno de medida (hardware y configuración) se fija en F9 y se anota junto 
 
 ## Índices previstos
 
-- **HNSW de pgvector** sobre `chunk_embedding`: uno por modelo, de expresión y parcial ([ADR 0010](adr/0010-embedding-versioning.md)). Los parámetros de construcción y búsqueda se fijan en F5.
+- **HNSW de pgvector** sobre `chunk_embedding`: uno por modelo, de expresión y parcial ([ADR 0010](adr/0010-embedding-versioning.md)). Fijado en F5 (#175):
+  - **Forma:** `USING hnsw ((embedding::vector(<dimensiones>)) vector_cosine_ops) WHERE embedding_model_id = <id>`, con el nombre `ix_chunk_embedding_hnsw_model_<id>`. La consulta usa la misma expresión y ordena solo por distancia.
+  - **Construcción:** `m = 16` y `ef_construction = 64`, los valores por defecto de pgvector 0.8.7.
+  - **Búsqueda:** `hnsw.ef_search = 40` e `hnsw.iterative_scan = strict_order`, fijados en cada consulta con `set_config(…, true)`.
+  - **Medición con 5 repeticiones:** recall@5 de 0,8214, igual que la búsqueda exacta de la línea base y con los mismos aciertos por fuente. Latencia p95 de 46,7 ms (mediana), frente a 84,9 ms.
+  - **Cuándo se crea:** la migración `c41f0e7a9b12` crea el índice del modelo activo al aplicarse, y no hace nada si no hay modelo activo. Al activar otro modelo, su índice se crea en una migración nueva.
 - **Texto completo:** GIN sobre el `tsvector` de los fragmentos para la búsqueda léxica ([ADR 0004](adr/0004-hybrid-search-with-reranker.md)).
 - **Filtros del catálogo:** B-tree sobre fabricante, categoría, mercado, estado y vigencia (`valid_from` y `valid_to`) de `product`, y sobre las columnas filtrables de cada tabla tipada.
 - **Rangos:** B-tree sobre `(parámetro, desde, hasta)` de `availability_range`. Opcionalmente, un `numrange` generado con índice GiST si las pruebas de carga lo justifican ([ADR 0008](adr/0008-structured-power-ranges.md)).
