@@ -1,7 +1,7 @@
 # 004. Preguntas sobre guías
 
 - **Fase:** F5 ([milestone F5 RAG de guías](https://github.com/RaulSantamaria1994/EasyOptics/milestone/6)).
-- **Estado del documento:** Aprobado.
+- **Estado del documento:** Actualizado al empezar la fase.
 
 ## Objetivo
 
@@ -12,7 +12,21 @@ El alcance lo confirmó el humano en la issue #47:
 - **Sin router en F5.** El endpoint llama directamente al caso de uso de guías. En F7 el router se pone delante, con el mismo endpoint y el mismo esquema de respuesta, y la búsqueda de guías pasa a ser una de sus herramientas (006).
 - **Tipos de respuesta.** El esquema de la API tiene los tres tipos de FR-003 desde F5, pero en F5 el sistema solo produce «respuesta con citas» y «abstención». Las métricas `out_of_scope` y `adversarial` entran en la línea base de F5 con el resultado que den, y F8 las mejora con un PR que actualiza la línea base (007).
 - **Idioma.** La respuesta generada va en el idioma de la pregunta. El aviso y el texto de abstención van siempre en su texto literal en español, porque cambiarlos exige su propia issue.
-- **Calibración del juez.** La issue de calibración de [003](003-evaluation.md) (issue 17) se crea en el milestone F5 y el cierre de F5 depende de ella.
+- **Calibración del juez.** La issue de calibración de [003](003-evaluation.md) (issue 20, HU-003-11) se crea en el milestone F5 y el cierre de F5 depende de ella.
+
+### Lo que deja F4 (revisión de #171)
+
+- **Modelos:** según el [ADR 0012](../adr/0012-local-model-runtime-and-models.md), la generación y el juez usan `qwen3:14b-q4_K_M` en Ollama, que solo escucha en local. Los embeddings son de `bge-m3:567m` ([ADR 0003](../adr/0003-multilingual-embedding-model.md)). El chunking es por secciones ([ADR 0002](../adr/0002-section-based-chunking.md)).
+- **Búsqueda vectorial:** ya existe (#139). `PostgresVectorRetriever` consulta con `easyoptics_query`, usa solo el modelo activo y solo fragmentos y versiones publicados y no retirados. Le falta el índice HNSW.
+- **Búsqueda léxica:**
+  - `chunk.search_vector` ya es un `tsvector` con índice GIN, generado con la configuración de texto del idioma de cada documento (#94).
+  - Las fuentes están en inglés y la mitad de las preguntas `guides` están en español. La línea base da recall@5 de 0,8095 en `es` frente a 0,8333 en `en` (#142).
+  - Una consulta léxica en español sobre un `tsvector` en inglés apenas encuentra coincidencias, así que la issue 3 tiene que tenerlo en cuenta.
+- **Evaluación:**
+  - La línea base de recuperación está en `eval/baseline/retrieval.json`: recall@5 0,8214 y p95 84,9 ms (#142).
+  - Los umbrales y las tolerancias están en `eval/regression.yaml` ([EVALUATION.md](../EVALUATION.md), sección 6).
+  - Cada PR que toca una ruta evaluada lleva `eval/reports/pr.json`, generado en local con `easyoptics-eval run --repetitions 5`, y pasa el check requerido `evaluation` (#143, [COMMANDS.md](../COMMANDS.md)). Esto afecta a casi todas las issues de código de F5.
+  - El runner ya calcula las métricas de respuesta con datos sintéticos (#137), pero el generador de respuestas y el juez reales no están conectados a `easyoptics-eval`.
 
 ## Requisitos que cubre
 
@@ -110,8 +124,10 @@ Como mantenedor, quiero comparar las variantes de búsqueda y añadir las métri
 
 **Criterios de aceptación:**
 
-- [ ] Se comparan solo vectorial, híbrida, e híbrida con reranker con recall@k, MRR, exactitud de las citas y latencia p95, y el [ADR 0004](../adr/0004-hybrid-search-with-reranker.md) pasa a «Aceptado» solo si hay mejora sin regresión.
-- [ ] Las métricas de respuesta, incluidas `out_of_scope` y `adversarial`, entran en la línea base en un PR que lo dice expresamente (NFR-009).
+- [ ] Se comparan solo vectorial, híbrida, e híbrida con reranker con recall@5, exactitud de las citas y latencia p95 ([EVALUATION.md](../EVALUATION.md), secciones 4 y 6), y el [ADR 0004](../adr/0004-hybrid-search-with-reranker.md) pasa a «Aceptado» solo si hay mejora sin regresión.
+- [ ] Las métricas de respuesta, incluidas `out_of_scope` y `adversarial`, entran en la línea base en un PR que lo dice expresamente (NFR-009), con sus umbrales y tolerancias en [EVALUATION.md](../EVALUATION.md), sección 6, y en `eval/regression.yaml`.
+- [ ] La línea base registra las versiones de los modelos de generación, juez, embeddings y reranker, la versión de los prompts y los parámetros de recuperación. El runner las genera ([EVALUATION.md](../EVALUATION.md), sección 5).
+- [ ] La nueva línea base incluye el resultado por pregunta de `out_of_scope` y `adversarial`, para que se aplique la regla de NFR-008.
 - [ ] La faithfulness solo bloquea fusiones después de la calibración del juez (NFR-011).
 
 ## Decisiones que se toman en la fase
@@ -123,27 +139,30 @@ Como mantenedor, quiero comparar las variantes de búsqueda y añadir las métri
 - Cómo se delimitan los fragmentos en el prompt (SEC-003).
 - Esquema de la petición y de la respuesta de la API, y ruta del endpoint.
 - Criterio de «evidencia suficiente» para abstenerse.
+- Cómo se tratan en la búsqueda léxica las preguntas en español sobre fuentes en inglés. Se decide en la issue 3 y se mide en la 7.
+- Umbrales y tolerancias de las métricas de respuesta (NFR-010, [EVALUATION.md](../EVALUATION.md), sección 6.1).
 
 ## Issues
 
-Se crean en GitHub al empezar F5, en su milestone, junto con la issue 17 de [003](003-evaluation.md) (calibración del juez).
+Se crean en GitHub al empezar F5, en su milestone, junto con la issue 20 de [003](003-evaluation.md) (calibración del juez).
 
 | # | Título (inglés) | Tipo | Alcance | Historias | Depende de |
 |---|---|---|---|---|---|
 | 1 | Review feature document 004 at the start of F5 | docs | Revisar este documento con lo aprendido en F4 y pasarlo a «Actualizado al empezar la fase» | Todas | — |
-| 2 | Add local LLM client adapter | feat | Adaptador de `LLMClient` para el modelo de generación del ADR de F4, con tests con adaptador falso | HU-004-03 | 1 |
-| 3 | Add lexical chunk search | feat | Búsqueda de texto completo sobre el `tsvector`, con filtros de estado, vigencia y metadatos | HU-004-01 | 1 |
-| 4 | Add HNSW index and vector search for the active model | feat | Índice HNSW parcial del modelo activo y búsqueda vectorial con los mismos filtros | HU-004-01 | 1 |
+| 2 | Add local LLM client adapter | feat | Adaptador de `LLMClient` para `qwen3:14b-q4_K_M` en Ollama ([ADR 0012](../adr/0012-local-model-runtime-and-models.md)), con tests con adaptador falso | HU-004-03 | 1 |
+| 3 | Add lexical chunk search | feat | Búsqueda de texto completo sobre `chunk.search_vector`, con los mismos filtros de estado, vigencia y metadatos que la vectorial. Incluye cómo se tratan las preguntas en español sobre fuentes en inglés (decisión de la fase) | HU-004-01 | 1 |
+| 4 | Add HNSW index for the active embedding model | feat | Índice HNSW parcial del modelo activo con los parámetros que se fijen, y test de que la búsqueda vectorial existente (#139) solo usa el modelo activo | HU-004-01 | 1 |
 | 5 | Add hybrid rank fusion | feat | Fusión de los dos rankings | HU-004-01 | 3, 4 |
 | 6 | Add reranker port and local adapter | feat | Puerto del reranker, adaptador local y adaptador falso, con el modelo registrado | HU-004-02 | 5 |
-| 7 | Compare retrieval variants and accept ADR 0004 | docs | Comparación de las tres variantes y [ADR 0004](../adr/0004-hybrid-search-with-reranker.md) a «Aceptado» con los parámetros elegidos | HU-004-08 | 6 |
+| 7 | Compare retrieval variants and accept ADR 0004 | docs | Comparación de las tres variantes con recall@5, exactitud de las citas y latencia p95, incluido el tratamiento de las preguntas en español, y [ADR 0004](../adr/0004-hybrid-search-with-reranker.md) a «Aceptado» con los parámetros elegidos | HU-004-08 | 6 |
 | 8 | Add cited answer use case | feat | Caso de uso que recupera, genera con fragmentos delimitados y valida la salida con el esquema | HU-004-04, HU-004-05 | 2, 7 |
 | 9 | Add citation verification and abstention | feat | Comprobación de cada cita contra lo recuperado y abstención con el texto literal del artículo II | HU-004-04, HU-004-05 | 8 |
 | 10 | Add question endpoint with notice and AI marking | feat | Esquema de la respuesta con aviso, tipo y marca de IA, y endpoint local | HU-004-06 | 9 |
 | 11 | Limit verbatim text in answers | feat | Límite de texto literal por respuesta y test | HU-004-07 | 10 |
-| 12 | Add answer metrics to the baseline | test | Ejecutar las métricas de respuesta y actualizar la línea base en un PR expreso | HU-004-08 | 11 |
-| 13 | Document question answering commands | docs | Arranque y consulta en [COMMANDS.md](../COMMANDS.md) | HU-004-06 | 10 |
-| 14 | Close phase F5 in roadmap | docs | Comprobar el criterio de salida de F5 y actualizar ROADMAP.md | Todas | 12, 13 y la issue 17 de 003 |
+| 12 | Record evaluation configuration in the report | feat | Sección `configuration` en el informe agregado de `easyoptics-eval`: modelos de generación, juez, embeddings y reranker con su versión, versión de los prompts y parámetros de recuperación | HU-004-08 | 8 |
+| 13 | Add answer metrics to the baseline | test | Conectar en `easyoptics-eval` el caso de uso de la issue 8 y el juez. Fijar los umbrales y las tolerancias de las métricas que entran ([EVALUATION.md](../EVALUATION.md), sección 6.1, y `eval/regression.yaml`) y extender el comprobador. Actualizar la línea base, con `per_question`, en un PR expreso | HU-004-08 | 11, 12 |
+| 14 | Document question answering commands | docs | Arranque y consulta en [COMMANDS.md](../COMMANDS.md) | HU-004-06 | 10 |
+| 15 | Close phase F5 in roadmap | docs | Comprobar el criterio de salida de F5 y actualizar ROADMAP.md | Todas | 13, 14 y la issue 20 de 003 |
 
 ## Fuera de alcance
 

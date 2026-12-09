@@ -41,7 +41,7 @@ El método de fusión, el número de candidatos y el modelo reranker se eligen e
 
 ### Confirmación
 
-- Comparación en F5 de solo vectorial, híbrida, e híbrida con reranker: recall@k, MRR, exactitud de las citas y latencia p95.
+- Comparación en F5 de solo vectorial, híbrida, e híbrida con reranker: recall@5, exactitud de las citas y latencia p95 ([EVALUATION.md](../EVALUATION.md), secciones 4 y 6; MRR se retiró en #171).
 - Pasa a «Aceptado» solo si mejora sin regresión.
 
 ## Pros y contras de las opciones
