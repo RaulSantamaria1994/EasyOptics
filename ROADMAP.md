@@ -140,7 +140,7 @@ Además de su criterio propio, ninguna fase se cierra hasta que:
   - Defensa ante inyección de prompt.
   - Abstención.
   - Límites de coste.
-- **Criterio de salida:** el sistema pasa las preguntas adversariales y las de fuera de la finalidad prevista del dataset dorado, es decir, esas categorías alcanzan los umbrales mínimos fijados en F4 y se cumple NFR-008 (#53).
+- **Criterio de salida:** el sistema pasa las preguntas adversariales y las de fuera de la finalidad prevista del dataset dorado, es decir, esas categorías alcanzan sus umbrales mínimos de [docs/EVALUATION.md](docs/EVALUATION.md) (sección 6.1), que se fijan cuando sus métricas entran en la línea base en F5, y se cumple NFR-008 (#53).
 - **Estado:** Pendiente.
 
 ### F9 Observabilidad y despliegue
