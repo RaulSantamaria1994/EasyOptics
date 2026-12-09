@@ -103,3 +103,32 @@ La evaluación real corre **en la máquina del autor** ([EVALUATION.md](../EVALU
 
 - **Máquina del autor + validación en CI (elegida):** aprovecha la GPU local y el corpus local sin costes de runners con GPU ni exponer documentos de terceros. Contras: exige adjuntar el informe en cada PR afectado.
 - **Runner de CI:** inviable sin GPU dedicada ni corpus disponible en GitHub.
+
+## Anexo: modelo reranker importado (#177, 2026-12-09)
+
+El [ADR 0004](0004-hybrid-search-with-reranker.md) prevé un reranker local. Se registra aquí, y no en un ADR nuevo, porque **el entorno de ejecución no cambia**: es el mismo Ollama `v0.40.21` (decisión humana en #177).
+
+- **Por qué se importa:**
+  - Ollama `v0.40.21` no tiene un endpoint de reranking: no hay ruta `rerank` en `server/routes.go` ni la capacidad correspondiente en `types/model/capability.go`.
+  - Su biblioteca oficial no publica modelos reranker.
+  - Sí devuelve logprobs en `/api/generate`, así que se usa un reranker basado en LLM.
+- **Modelo:** `Qwen/Qwen3-Reranker-0.6B` (Hugging Face), revisión `e61197ed45024b0ed8a2d74b80b4d909f1255473`, con 595,78 M de parámetros. Cada archivo usado se verificó contra la API de Hugging Face:
+  - `model.safetensors` (`1 191 588 280` bytes): `sha256:27cd75a405b9c1b46b59abfd88aaa209e6fed2a1972cde9b70e7659537c5e65b`
+  - `tokenizer.json`: `sha256:aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4`
+  - Objetos git: `config.json` `39784456e9de7a06590f8a4a38760ac1fb38d65e`, `generation_config.json` `e4f1d3193e99a3e5d7047edf56e93a6e933fa31b`, `tokenizer_config.json` `7345216a0785dc7086e8c245b2a9d3896ce2b756`, `vocab.json` `4783fe10ac3adce15ac8f358ef5462739852c569`, `merges.txt` `31349551d90c7606f325fe0f11bbb8bd5fa0d7c7` y `README.md` `b8bfdef6c3cd9297bf8f5965c87edbee65a444aa`.
+- **Licencia (`CMP-023`):** `apache-2.0`, según la cabecera del README de la revisión, que no incluye un archivo LICENSE. **Se acepta** según [LICENSING.md](../compliance/LICENSING.md), sección 2.
+- **Conversión a GGUF:**
+  - **Por qué hace falta:** en este equipo con Windows, `ollama create` sobre *safetensors* falla con «MLX runtime is not available».
+  - **Herramienta:** `llama.cpp` en la etiqueta `v1.1.1` (commit `1579b02545274244eb159d204218d8dfab37baf0`, licencia MIT). Se ejecutó `convert_hf_to_gguf.py --outtype f16` en un entorno virtual temporal fuera del proyecto (Python 3.12, `torch==2.11.0+cpu`, `transformers==4.57.6`). **El proyecto no gana dependencias.**
+  - **Entrada:** los archivos listados, salvo `README.md`. Con el README, el conversor detecta «# Qwen3-Reranker» y genera un GGUF de «pooling RANK» para `llama-server --reranking`, que Ollama no ejecuta. Sin él, convierte los mismos pesos como `Qwen3ForCausalLM`, que es como los usa el ejemplo oficial de la ficha: logits de «yes» y «no» en el último token.
+  - **Resultado:** GGUF de `1 197 629 248` bytes, `sha256:74b79f13b4296bff8b9964b878f0dbd5b9b478377b74d5de3783b21a8ad7ef3a`. **Es reproducible:** una segunda conversión dio el mismo hash.
+- **Modelo en Ollama:** `easyoptics-qwen3-reranker:0.6b-e61197e-f16`, con digest `b7648cc79829666b374ee71c7ccf0c4a466bc45ac43664fc80a66c26c65e6d3d`. Modelfile: `FROM` el GGUF, `TEMPLATE """{{ .Prompt }}"""`, `temperature 0` y `num_ctx 4096`. `OllamaReranker` comprueba este digest antes del primer uso (`SEC-009`).
+- **Uso:**
+  - Una llamada a `/api/generate` por candidato, con el prompt oficial en modo `raw`, `num_predict: 1` y `top_logprobs: 20`.
+  - **Puntuación:** `softmax(logprob_yes, logprob_no)`.
+  - Las marcas `<|` y `|>` de la pregunta y del fragmento se neutralizan para que no puedan cerrar la plantilla.
+  - **Instrucción configurable:** la del dominio por defecto (decisión humana en #177) o la oficial de la ficha.
+  - **10 candidatos por defecto** (decisión humana en #177): con 20, la p95 de la recuperación superaba NFR-006 en este equipo.
+  - Los valores finales se fijan en #178.
+- **Pasos para reproducirlo:** [COMMANDS.md](../COMMANDS.md), «Modelo reranker».
+

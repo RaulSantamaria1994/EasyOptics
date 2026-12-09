@@ -146,6 +146,22 @@ Como mantenedor, quiero comparar las variantes de búsqueda y añadir las métri
     | Híbrida 1:1, léxico `english` | 0,6667 (`en` 0,8333, `es` 0,5000) | 0,9048 | 155,0 ms |
 
   - **Lectura:** sin reranker, la fusión empeora el top 5 en este corpus. Entre los 20 primeros, que son los candidatos del reranker, iguala o mejora ligeramente a la vectorial. La comparación final se hace en la issue 7.
+- **Reranker fijado en la issue 6 (#177):**
+  - **Modelo:** `Qwen3-Reranker-0.6B` importado en Ollama ([ADR 0012](../adr/0012-local-model-runtime-and-models.md), anexo).
+  - **Parámetros configurables:** instrucción del dominio por defecto y 10 candidatos por defecto.
+  - **Medición de la prueba de viabilidad** (una pasada, recall@5 y p95 de la recuperación):
+
+    | Variante | Instrucción | recall@5 | p95 |
+    |---|---|---|---|
+    | Vectorial sin reranker | — | 0,8214 | ~49 ms |
+    | Vectorial, N = 20 | oficial | 0,8095 | 1117 ms |
+    | Vectorial, N = 10 | oficial | 0,8214 | 535 ms |
+    | Vectorial, N = 20 | dominio | 0,8571 | 1095 ms |
+    | Vectorial, N = 10 | dominio | 0,8333 | 520 ms |
+    | Híbrida 1:1, N = 20 | oficial | 0,7857 | 1177 ms |
+    | Híbrida, peso léxico 0,5, N = 20 | oficial | 0,8095 | 1123 ms |
+
+  - **Riesgo de sobreajuste:** la instrucción del dominio se probó sobre el mismo dataset con el que se evalúa. Las variantes finales se comparan en la issue 7.
 - Parámetros de construcción y búsqueda del índice HNSW ([DATA-MODEL.md](../DATA-MODEL.md)).
 - Solución técnica de la marca de IA legible por máquina (CMP-009, [AI-ACT.md](../compliance/AI-ACT.md)).
 - Límite de texto literal por respuesta (CMP-020).

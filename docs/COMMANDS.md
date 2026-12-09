@@ -327,6 +327,47 @@ Aunque Ollama escucha por defecto en `127.0.0.1:11434`, fija explícitamente `OL
   ollama list
   ```
 
+### Modelo reranker
+
+El reranker no está en la biblioteca de Ollama. Se descarga de Hugging Face en una revisión fijada, se convierte a GGUF y se importa ([ADR 0012](adr/0012-local-model-runtime-and-models.md), anexo, #177). Los hashes esperados están en el anexo. Todo se hace en una carpeta temporal fuera del repositorio.
+
+1. **Descargar la revisión fijada y comprobar los hashes:**
+
+   ```bash
+   R=e61197ed45024b0ed8a2d74b80b4d909f1255473
+   mkdir qwen3-reranker && cd qwen3-reranker
+   for f in config.json generation_config.json tokenizer_config.json tokenizer.json vocab.json merges.txt model.safetensors; do
+     curl -sSL -o "$f" "https://huggingface.co/Qwen/Qwen3-Reranker-0.6B/resolve/$R/$f"
+   done
+   sha256sum model.safetensors tokenizer.json
+   for f in config.json generation_config.json tokenizer_config.json vocab.json merges.txt; do echo "$f $(git hash-object --no-filters "$f")"; done
+   cd ..
+   ```
+
+   No se descarga `README.md`. Si está en la carpeta, el conversor genera un GGUF de «pooling RANK» que Ollama no ejecuta.
+
+2. **Convertir con `llama.cpp` `v1.1.1`** en un entorno virtual propio, no en el del proyecto:
+
+   ```bash
+   git clone --depth 1 --branch v1.1.1 https://github.com/ggml-org/llama.cpp llama.cpp-v1.1.1
+   uv venv -p 3.12 convert-venv
+   VIRTUAL_ENV=convert-venv uv pip install -r llama.cpp-v1.1.1/requirements/requirements-convert_hf_to_gguf.txt
+   convert-venv/Scripts/python llama.cpp-v1.1.1/convert_hf_to_gguf.py qwen3-reranker --outtype f16 --outfile qwen3-reranker-0.6b-e61197e-f16.gguf
+   sha256sum qwen3-reranker-0.6b-e61197e-f16.gguf
+   ```
+
+   En Linux, el intérprete es `convert-venv/bin/python`.
+
+3. **Importar en Ollama y comprobar el digest:**
+
+   ```bash
+   printf 'FROM ./qwen3-reranker-0.6b-e61197e-f16.gguf\nTEMPLATE """{{ .Prompt }}"""\nPARAMETER temperature 0\nPARAMETER num_ctx 4096\n' > Modelfile
+   ollama create easyoptics-qwen3-reranker:0.6b-e61197e-f16 -f Modelfile
+   curl -s http://127.0.0.1:11434/api/tags | grep -A2 easyoptics-qwen3-reranker
+   ```
+
+   `OllamaReranker` se niega a puntuar si el digest no es el registrado (`SEC-009`).
+
 ## Evaluación
 
 La CLI `easyoptics-eval` valida el dataset dorado, ejecuta la evaluación y comprueba regresiones según el [plan de evaluación](EVALUATION.md), secciones 5 a 7. La evaluación corre en la máquina del autor ([ADR 0012](adr/0012-local-model-runtime-and-models.md)), y el PR lleva su informe.
@@ -365,6 +406,15 @@ Escribe `VALIDATED_DATASET total=… validated=… drafts=… retired_ids=…` y
 
   ```bash
   uv run --env-file .env easyoptics-eval run --embedding-model bge-m3:567m --top-k 5 --retrieval hybrid --candidates 50 --lexical-weight 0.5
+  ```
+
+- **Reranker** (#177): `--rerank` reordena los mejores candidatos de cualquier variante con el modelo reranker local (sección «Modelo reranker»).
+  - `--rerank-candidates`: candidatos que se reordenan por pregunta, 10 por defecto.
+  - `--rerank-instruction domain|official`: instrucción del reranker, `domain` por defecto.
+  - Esas dos opciones sin `--rerank` devuelven un error.
+
+  ```bash
+  uv run --env-file .env easyoptics-eval run --embedding-model bge-m3:567m --top-k 5 --rerank --rerank-candidates 10
   ```
 
   El informe todavía no registra la variante ni sus opciones (#183). El informe de un PR se genera siempre con la variante por defecto.
