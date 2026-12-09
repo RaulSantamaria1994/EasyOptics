@@ -10,16 +10,20 @@ from easyoptics.domain.golden_dataset import GoldenQuestion
 ARTICLE_II_ABSTENTION_TEXT = "No encuentro evidencia en las fuentes disponibles"
 
 # Repository paths whose committed content defines what an evaluation measured
-# (issue #166, decision 4 of #143). A change to any of them needs a new report.
+# (issue #166). The report fingerprint covers them. `eval/baseline` is left out:
+# the regression check reads the baseline from the PR's base branch (#143).
 EVALUATED_INPUT_PATHS: tuple[str, ...] = (
     "src/easyoptics",
     "migrations",
     "eval/golden",
-    "eval/baseline",
     "data/sources.manifest.yaml",
     "pyproject.toml",
     "uv.lock",
 )
+
+# A pull request that changes any of these paths needs an evaluation report
+# (decision 4 of #143, `docs/EVALUATION.md` section 7).
+EVALUATION_TRIGGER_PATHS: tuple[str, ...] = (*EVALUATED_INPUT_PATHS, "eval/baseline")
 
 
 class MetricStatus(StrEnum):
@@ -484,3 +488,29 @@ class InputFingerprinter(Protocol):
     def fingerprint(self, paths: Sequence[str]) -> InputFingerprint:
         """Return the fingerprint, or raise RuntimeError if inputs are uncommitted."""
         ...
+
+
+@dataclass(frozen=True, slots=True)
+class RegressionConfig:
+    """Thresholds and tolerances of `docs/EVALUATION.md` section 6."""
+
+    repetitions: int
+    top_k: int
+    retrieval_hit_rate_min: float
+    retrieval_hit_rate_tolerance: float
+    retrieval_latency_p95_ms_max: float
+    retrieval_latency_p95_ms_tolerance: float
+
+    def __post_init__(self) -> None:
+        """Reject values that cannot express a threshold or a tolerance."""
+        if self.repetitions <= 0 or self.top_k <= 0:
+            raise ValueError("repetitions and top_k must be positive integers")
+        if not 0.0 <= self.retrieval_hit_rate_min <= 1.0:
+            raise ValueError("retrieval_hit_rate_min must be between 0 and 1")
+        if self.retrieval_latency_p95_ms_max <= 0:
+            raise ValueError("retrieval_latency_p95_ms_max must be positive")
+        if (
+            self.retrieval_hit_rate_tolerance < 0
+            or self.retrieval_latency_p95_ms_tolerance < 0
+        ):
+            raise ValueError("tolerances must be non-negative")

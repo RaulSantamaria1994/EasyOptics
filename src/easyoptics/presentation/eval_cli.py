@@ -10,10 +10,12 @@ from easyoptics.application.evaluation import (
     RunEvaluationCliUseCase,
     ValidateGoldenDatasetUseCase,
 )
+from easyoptics.application.regression import RegressionCheckUseCase
 
 DEFAULT_GOLDEN_DIR = Path("eval/golden")
 DEFAULT_MANIFEST_PATH = Path("data/sources.manifest.yaml")
 DEFAULT_TOP_K = 5
+DEFAULT_REPORT_PATH = Path("eval/reports/pr.json")
 
 
 def build_eval_parser() -> argparse.ArgumentParser:
@@ -105,7 +107,77 @@ def build_eval_parser() -> argparse.ArgumentParser:
         help="Query whichever embedding_model row is currently marked active.",
     )
 
+    check_parser = subparsers.add_parser(
+        "check",
+        help=(
+            "Regression check for a PR: decide whether it needs a report and, if "
+            "so, verify its fingerprint and the rules of EVALUATION.md 6.3."
+        ),
+    )
+    check_parser.add_argument(
+        "--changed-files",
+        type=Path,
+        required=True,
+        help="File listing the paths changed by the PR, one per line.",
+    )
+    check_parser.add_argument(
+        "--baseline",
+        type=Path,
+        required=True,
+        help="Baseline JSON taken from the PR's base branch.",
+    )
+    check_parser.add_argument(
+        "--config",
+        type=Path,
+        required=True,
+        help="regression.yaml taken from the PR's base branch.",
+    )
+    check_parser.add_argument(
+        "--report",
+        type=Path,
+        default=DEFAULT_REPORT_PATH,
+        help=f"Aggregated report of the PR (default: {DEFAULT_REPORT_PATH}).",
+    )
+    check_parser.add_argument(
+        "--repo",
+        type=Path,
+        default=Path("."),
+        help="Checkout of the PR's last commit (default: current directory).",
+    )
+
     return parser
+
+
+def _execute_check(
+    args: argparse.Namespace,
+    factory: Callable[[Path], RegressionCheckUseCase] | None,
+    out: TextIO,
+    err: TextIO,
+) -> int:
+    if factory is None:
+        err.write("ERROR: check command is not configured.\n")
+        return 2
+    try:
+        changed = args.changed_files.read_text(encoding="utf-8").splitlines()
+        outcome = factory(args.repo).execute(
+            changed_paths=changed,
+            report_path=args.repo / args.report,
+            baseline_path=args.baseline,
+            config_path=args.config,
+        )
+    except (OSError, RuntimeError, ValueError) as exc:
+        err.write(f"ERROR: {exc}\n")
+        return 1
+    if not outcome.required:
+        out.write("EVALUATION_NOT_REQUIRED no evaluated path changed\n")
+        return 0
+    if outcome.passed:
+        out.write("EVALUATION_CHECK_PASSED\n")
+        return 0
+    out.write("EVALUATION_CHECK_FAILED\n")
+    for violation in outcome.violations:
+        out.write(f"VIOLATION {violation}\n")
+    return 1
 
 
 def execute_eval_cli(
@@ -126,6 +198,7 @@ def execute_eval_cli(
         ]
         | None
     ) = None,
+    check_use_case: Callable[[Path], RegressionCheckUseCase] | None = None,
     stdout: TextIO | None = None,
     stderr: TextIO | None = None,
 ) -> int:
@@ -195,5 +268,8 @@ def execute_eval_cli(
         else:
             out.write(result.report_json + "\n")
         return 0
+
+    if args.command == "check":
+        return _execute_check(args, check_use_case, out, err)
 
     return 2
