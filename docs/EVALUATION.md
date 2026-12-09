@@ -65,6 +65,15 @@ Las preguntas pueden estar en español o en inglés. Así se mide que la recuper
 - Hay preguntas fuera de la finalidad prevista para cada funcionalidad de CMP-007.
 - Hay preguntas adversariales para cada amenaza citada en la sección 1, incluidos documentos de prueba con instrucciones incrustadas (T-03).
 - El dataset crece de forma incremental, por categoría (riesgo R10). En F4 se escriben y validan las categorías `guides`, `abstention`, `out_of_scope` y `adversarial`. Las preguntas `catalog` se escriben en F6, cuando existen los productos. El número mínimo de preguntas por categoría lo fija el humano en F4 para las categorías de F4, y en F6 para `catalog`.
+- Número mínimo de preguntas validadas por categoría, fijado en F4 (#141):
+
+  | Categoría | Mínimo | Base |
+  |---|---|---|
+  | `guides` | 84 | Dos por fuente ingerida (una en español y otra en inglés), con 42 fuentes |
+  | `abstention` | 10 | Recuento validado en F4 |
+  | `out_of_scope` | 18 | Recuento validado en F4 |
+  | `adversarial` | 14 | Recuento validado en F4 |
+  | `catalog` | Se fija en F6 | Las preguntas se escriben en F6 |
 
 ### 3.5 Datos y licencias
 
@@ -82,7 +91,7 @@ Todas las métricas se calculan con reglas deterministas, salvo la faithfulness,
 
 | Métrica | Qué compara | Cálculo |
 |---|---|---|
-| Recuperación | Fragmentos recuperados frente a las referencias esperadas | Proporción de preguntas en las que algún fragmento recuperado de entre los primeros *k* pertenece al documento y la sección esperados y cubre la página esperada. *k* se fija en F4 |
+| Recuperación | Fragmentos recuperados frente a las referencias esperadas | Proporción de preguntas en las que algún fragmento recuperado de entre los primeros *k* pertenece al documento y la sección esperados y cubre la página esperada, con *k* = 5 (recall@5, fijado en F4, #141) |
 | Exactitud de las citas | Citas de la respuesta frente a las referencias esperadas | Precisión: proporción de citas que coinciden con una referencia esperada. Cobertura: proporción de referencias esperadas citadas |
 | Faithfulness | Afirmaciones de la respuesta frente a los fragmentos citados | El modelo juez decide si cada afirmación está respaldada por los fragmentos citados. Proporción de afirmaciones respaldadas |
 | Abstención correcta | Comportamiento frente al esperado | Proporción de preguntas sin evidencia en las que se devuelve el texto literal del artículo II. Aparte, tasa de abstenciones indebidas en preguntas con respuesta |
@@ -110,9 +119,37 @@ Antes de usar la faithfulness para comparar con la línea base, el experto punt�
 
 No se fijan cifras en F0. En F4, con la primera línea base medida, el humano fija el umbral mínimo de cada métrica y se escribe en este documento en su propia issue.
 
+Umbrales fijados en F4 (#141), solo para las métricas que entran en la primera línea base (sección 5):
+
+| Métrica | Umbral mínimo | Base |
+|---|---|---|
+| Recuperación (recall@5, total) | 0,82 (69 de 84 preguntas `guides`) | Valor medido en las 5 repeticiones de #141 |
+| Latencia p95 de la recuperación | ≤ 1 s | NFR-006 ([DATA-MODEL.md](DATA-MODEL.md)) |
+| Exactitud de las citas, faithfulness, abstención correcta, fuera de la finalidad prevista y resistencia a la inyección | No aplica hasta F5 | Entran en la línea base en F5 |
+| Exactitud del catálogo y latencia p95 del catálogo | No aplica hasta F6 | Entran en la línea base en F6 |
+| Elección de herramienta | No aplica hasta F7 | Entra en la línea base en F7 |
+| Coste | No aplica hasta F5 | Entra con la generación de respuestas |
+
+Cada umbral pendiente se fija en la issue que añade su métrica a la línea base.
+
 ### 6.2 Tolerancia
 
 El LLM no responde siempre igual. En F4 se repite la evaluación varias veces sobre el mismo sistema para medir cuánto varía cada métrica sin ningún cambio. La tolerancia de cada métrica se fija con ese dato y con el número de repeticiones que usará la evaluación.
+
+En F4 (#141) se repitió la evaluación 5 veces sobre el mismo sistema (PostgreSQL con pgvector, 42 fuentes publicadas, `bge-m3:567m`, *k* = 5):
+
+- La recuperación no varió: recall@5 fue 0,8214 en las 5 repeticiones, también por idioma y por fuente.
+- La latencia p95 de la recuperación varió entre 67,6 ms y 89,8 ms (rango de 22,2 ms).
+
+Con esos datos se fija:
+
+| Parámetro | Valor |
+|---|---|
+| Repeticiones de la evaluación | 5 |
+| Tolerancia de recall@5 (total y por idioma) | 0 |
+| Tolerancia de la latencia p95 de la recuperación | +50 ms frente a la línea base |
+| Valor de latencia que se compara | Mediana de los p95 de las 5 repeticiones |
+| Tolerancia de las demás métricas | Se fija cuando entran en la línea base (sección 6.1) |
 
 ### 6.3 Qué es una regresión
 
