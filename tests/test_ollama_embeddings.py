@@ -26,7 +26,10 @@ from easyoptics.infrastructure.ollama_embeddings import (
     OllamaEmbeddingModel,
     OllamaError,
 )
-from easyoptics.infrastructure.vector_retriever import PostgresVectorRetriever
+from easyoptics.infrastructure.vector_retriever import (
+    PostgresVectorRetriever,
+    vector_search_sql,
+)
 from easyoptics.presentation.cli import execute_cli
 
 
@@ -279,3 +282,18 @@ def test_vector_retriever_validates_top_k_and_blank_query() -> None:
     with pytest.raises(ValueError, match="top_k"):
         retriever.retrieve("dry eye", top_k=0)
     assert retriever.retrieve("   ", top_k=5) == ()
+
+
+@pytest.mark.parametrize("dimensions", [0, -3, True, "1024", 1.5])
+def test_vector_search_sql_rejects_invalid_dimensions(dimensions: object) -> None:
+    with pytest.raises((TypeError, ValueError)):
+        vector_search_sql(dimensions)  # type: ignore[arg-type]
+
+
+def test_vector_search_sql_matches_the_hnsw_expression_index() -> None:
+    sql = vector_search_sql(1024).text
+    assert sql.count("ce.embedding::vector(1024)") == 2
+    assert sql.count("CAST(:query_embedding AS vector(1024))") == 2
+    order_by = sql.split("ORDER BY", 1)[1]
+    assert "c.id" not in order_by
+    assert ":model_id" in sql and ":top_k" in sql
