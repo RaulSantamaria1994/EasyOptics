@@ -31,7 +31,7 @@ El texto completo y los requisitos CMP-001 a CMP-007 están en [INTENDED-PURPOSE
 ## 4. Componentes y flujo
 
 - **Router con tool calling:** el LLM elige entre dos herramientas permitidas.
-- **Herramienta de guías:** búsqueda híbrida con reranker sobre fragmentos del corpus, en PostgreSQL 16 con pgvector. Devuelve fragmentos con fuente, sección y página.
+- **Herramienta de guías:** búsqueda vectorial sobre fragmentos del corpus, en PostgreSQL 16 con pgvector e índice HNSW. La búsqueda híbrida con reranker se midió y se rechazó en F5 ([ADR 0004](adr/0004-hybrid-search-with-reranker.md)). Devuelve fragmentos con fuente, sección y página.
 - **Herramienta de catálogo:** consultas SQL parametrizadas, sin text-to-SQL libre. Devuelve productos publicados y vigentes cuyos parámetros incluyen los valores consultados.
 - **Generación:** el LLM redacta la respuesta con las citas o se abstiene si no hay evidencia.
 - **Aviso:** la API y la interfaz muestran el aviso de finalidad (FR-001 y FR-002).
@@ -54,7 +54,7 @@ El detalle de las capas y los flujos está en [ARCHITECTURE.md](ARCHITECTURE.md)
 |---|---|---|
 | LLM | Elegido en local: `qwen3:14b-q4_K_M` (`14.8B`, `Q4_K_M`, `Apache-2.0`) sobre Ollama `0.40.21` (`MIT`) | [ADR 0006](adr/0006-llm-provider-abstraction.md) (provisional local) y [ADR 0012](adr/0012-local-model-runtime-and-models.md) |
 | Embeddings | Modelo local, sin elegir (F4) | [ADR 0003](adr/0003-multilingual-embedding-model.md) |
-| Reranker | Modelo local, sin elegir (F5) | [ADR 0004](adr/0004-hybrid-search-with-reranker.md) |
+| Reranker | No se usa ([ADR 0004](adr/0004-hybrid-search-with-reranker.md), rechazado). `Qwen3-Reranker-0.6B` queda como variante evaluable | [ADR 0012](adr/0012-local-model-runtime-and-models.md), anexo |
 
 De momento, los tres modelos se ejecutan en la máquina del autor. Si se pasa a un proveedor externo, se aplica el requisito de transferencias CMP-013 ([DPIA.md](compliance/DPIA.md)).
 

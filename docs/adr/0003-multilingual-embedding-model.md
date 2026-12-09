@@ -49,7 +49,7 @@ Se elige **`bge-m3:567m`** (BAAI `bge-m3`, ejecutado en Ollama local mediante `O
 ### Consecuencias
 
 - **Bueno:** supera en +8.3 puntos globales (`0.8214` vs `0.7381`) y en +9.5 a +16.7 puntos en consultas cruzadas en español (`0.8095` vs `0.7143` y `0.6429`) a las alternativas evaluadas con latencia de consulta equivalente (`~291 ms` p95), manteniendo licencia `MIT` y ~`1.16 GB` en disco/VRAM. Además, el versionado de embeddings ([ADR 0010](0010-embedding-versioning.md)) permite sustituirlo en el futuro sin perder compatibilidad.
-- **Malo:** las familias con mayor proporción de tablas densas o encabezados fragmentados en `PdfMinerLoader` (`bcla-clear` `0.6250`, `imi-2025` `0.6667`) muestran margen de mejora; en F5 se combinará con búsqueda híbrida BM25 y *reranker* ([ADR 0004](0004-hybrid-search-with-reranker.md)).
+- **Malo:** las familias con mayor proporción de tablas densas o encabezados fragmentados en `PdfMinerLoader` (`bcla-clear` `0.6250`, `imi-2025` `0.6667`) muestran margen de mejora; en F5 se midió la búsqueda híbrida con *reranker* y se rechazó ([ADR 0004](0004-hybrid-search-with-reranker.md), #178).
 
 ### Confirmación
 
