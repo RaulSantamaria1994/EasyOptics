@@ -1,6 +1,6 @@
 """Simple pgvector retriever for F4 evaluation (`easyoptics_query`, SEC-004)."""
 
-from sqlalchemy import Engine, text
+from sqlalchemy import Engine, TextClause, text
 
 from easyoptics.domain.embeddings import EmbeddingModel
 from easyoptics.domain.evaluation import RetrievedChunk
@@ -22,25 +22,54 @@ _FIND_ACTIVE_MODEL_SQL = text(
     """
 )
 
-_VECTOR_SEARCH_SQL = text(
+# HNSW query parameters (pgvector 0.8.7 README, "Query Options" and "Iterative
+# Index Scans"; decisions of #175). `strict_order` keeps exact distance order
+# while the status filters are applied.
+HNSW_EF_SEARCH = 40
+HNSW_ITERATIVE_SCAN = "strict_order"
+
+_SET_HNSW_OPTIONS_SQL = text(
     """
-    SELECT c.source_id,
-           c.section_path,
-           c.page_start,
-           c.page_end,
-           1.0 - (ce.embedding <=> CAST(:query_embedding AS vector)) AS score
-    FROM chunk_embedding ce
-    JOIN chunk c ON c.id = ce.chunk_id
-    JOIN document_version dv ON dv.id = c.document_version_id
-    WHERE ce.embedding_model_id = :model_id
-      AND c.status = 'published'
-      AND dv.status = 'published'
-      AND c.retired_at IS NULL
-      AND dv.retired_at IS NULL
-    ORDER BY ce.embedding <=> CAST(:query_embedding AS vector) ASC, c.id ASC
-    LIMIT :top_k
+    SELECT set_config('hnsw.ef_search', :ef_search, true),
+           set_config('hnsw.iterative_scan', :iterative_scan, true)
     """
 )
+
+
+def vector_search_sql(dimensions: int) -> TextClause:
+    """Vector search over the HNSW expression index of a model (#175).
+
+    The index is on `embedding::vector(<dimensions>)` and a cast type modifier
+    cannot be a bind parameter, so the dimension is written into the SQL. It comes
+    only from `embedding_model.dimensions` and is validated here as a positive
+    integer; every other value, including the query vector, stays a bind
+    parameter (article IV). Ordering is by distance only, so the index provides it.
+    """
+    if isinstance(dimensions, bool) or not isinstance(dimensions, int):
+        raise TypeError("dimensions must be an integer")
+    if dimensions <= 0:
+        raise ValueError("dimensions must be a positive integer")
+    vector_type = f"vector({dimensions})"
+    return text(
+        f"""
+        SELECT c.source_id,
+               c.section_path,
+               c.page_start,
+               c.page_end,
+               1.0 - (ce.embedding::{vector_type}
+                      <=> CAST(:query_embedding AS {vector_type})) AS score
+        FROM chunk_embedding ce
+        JOIN chunk c ON c.id = ce.chunk_id
+        JOIN document_version dv ON dv.id = c.document_version_id
+        WHERE ce.embedding_model_id = :model_id
+          AND c.status = 'published'
+          AND dv.status = 'published'
+          AND c.retired_at IS NULL
+          AND dv.retired_at IS NULL
+        ORDER BY ce.embedding::{vector_type} <=> CAST(:query_embedding AS {vector_type})
+        LIMIT :top_k
+        """
+    )
 
 
 class PostgresVectorRetriever:
@@ -58,7 +87,7 @@ class PostgresVectorRetriever:
         self._embedding_model = embedding_model
         self._use_active_model = use_active_model
 
-    def _resolve_model_id(self) -> int:
+    def _resolve_model(self) -> tuple[int, int]:
         info = self._embedding_model.model_info
         with self._engine.connect() as conn:
             if self._use_active_model:
@@ -87,7 +116,7 @@ class PostgresVectorRetriever:
                 f"Registered model dimensions={db_dims} do not match "
                 f"embedder dimensions={info.dimensions}"
             )
-        return model_id
+        return model_id, db_dims
 
     def retrieve(self, query: str, *, top_k: int) -> tuple[RetrievedChunk, ...]:
         """Return top-k published chunks ordered by cosine similarity."""
@@ -96,15 +125,22 @@ class PostgresVectorRetriever:
         if not query.strip():
             return ()
 
-        model_id = self._resolve_model_id()
+        model_id, dimensions = self._resolve_model()
         vectors = self._embedding_model.embed([query])
         if len(vectors) != 1:
             raise ValueError(f"Expected 1 query embedding vector, got {len(vectors)}")
         query_literal = format_pgvector(vectors[0])
 
-        with self._engine.connect() as conn:
+        with self._engine.begin() as conn:
+            conn.execute(
+                _SET_HNSW_OPTIONS_SQL,
+                {
+                    "ef_search": str(HNSW_EF_SEARCH),
+                    "iterative_scan": HNSW_ITERATIVE_SCAN,
+                },
+            )
             rows = conn.execute(
-                _VECTOR_SEARCH_SQL,
+                vector_search_sql(dimensions),
                 {
                     "model_id": model_id,
                     "query_embedding": query_literal,
