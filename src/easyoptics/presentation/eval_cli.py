@@ -90,6 +90,16 @@ def build_eval_parser() -> argparse.ArgumentParser:
         help="Optional embedding vector dimensionality.",
     )
     run_parser.add_argument(
+        "--repetitions",
+        type=int,
+        default=None,
+        help=(
+            "Run the evaluation N times and write one aggregated report with the "
+            "median p95 latency and the fingerprint of the committed evaluated "
+            "inputs. Fails if those inputs have uncommitted changes."
+        ),
+    )
+    run_parser.add_argument(
         "--use-active-model",
         action="store_true",
         help="Query whichever embedding_model row is currently marked active.",
@@ -167,7 +177,14 @@ def execute_eval_cli(
             err.write("ERROR: run command is not configured.\n")
             return 2
         try:
-            result = runner.execute(args.golden_dir, top_k=args.top_k)
+            if args.repetitions is None:
+                result = runner.execute(args.golden_dir, top_k=args.top_k)
+            else:
+                result = runner.execute(
+                    args.golden_dir,
+                    top_k=args.top_k,
+                    repetitions=args.repetitions,
+                )
         except (LookupError, RuntimeError, ValueError) as exc:
             err.write(f"ERROR: {exc}\n")
             return 1

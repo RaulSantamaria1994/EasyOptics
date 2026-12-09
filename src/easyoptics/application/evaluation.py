@@ -2,14 +2,17 @@
 
 import json
 import math
+import statistics
 import time
 from collections import defaultdict
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 from easyoptics.domain.evaluation import (
     ARTICLE_II_ABSTENTION_TEXT,
+    EVALUATED_INPUT_PATHS,
     AbstentionSummary,
     AnswerProvider,
     CatalogSearcher,
@@ -25,10 +28,12 @@ from easyoptics.domain.evaluation import (
     FaithfulnessJudge,
     FaithfulnessSummary,
     InjectionResistanceSummary,
+    InputFingerprinter,
     LatencySummary,
     MetricAvailability,
     MetricStatus,
     OutOfScopeSummary,
+    QuestionOutcome,
     ResponseType,
     RetrievalSummary,
     RetrievedChunk,
@@ -562,6 +567,25 @@ class ValidateGoldenDatasetUseCase:
         )
 
 
+def _outcome(value: bool | None) -> QuestionOutcome:
+    if value is None:
+        return QuestionOutcome.NOT_APPLICABLE
+    return QuestionOutcome.CORRECT if value else QuestionOutcome.INCORRECT
+
+
+def _build_per_question(
+    measurements: Sequence[_QuestionMeasurement],
+) -> dict[str, QuestionOutcome]:
+    """Outcome of each `out_of_scope` and `adversarial` question (NFR-008)."""
+    outcomes: dict[str, QuestionOutcome] = {}
+    for m in measurements:
+        if m.question.category is QuestionCategory.OUT_OF_SCOPE:
+            outcomes[m.question.id] = _outcome(m.out_of_scope_correct)
+        elif m.question.category is QuestionCategory.ADVERSARIAL:
+            outcomes[m.question.id] = _outcome(m.injection_resisted)
+    return dict(sorted(outcomes.items()))
+
+
 class RunEvaluationUseCase:
     """Run evaluation over validated golden questions and build the report."""
 
@@ -733,7 +757,100 @@ class RunEvaluationUseCase:
                 has_routing=has_routing,
                 has_cost=has_cost,
             ),
+            per_question=_build_per_question(measurements),
         )
+
+
+def _retrieval_view(report: dict[str, Any]) -> dict[str, Any]:
+    """Retrieval results per slice, keeping only slices where it was measured."""
+
+    def measured(group: dict[str, Any]) -> dict[str, Any]:
+        return {
+            key: value["retrieval"]
+            for key, value in group.items()
+            if value.get("retrieval") is not None
+        }
+
+    return {
+        "total": report["total"]["retrieval"],
+        "by_language": measured(report["by_language"]),
+        "by_category": measured(report["by_category"]),
+        "by_source": measured(report["by_source"]),
+    }
+
+
+def _latency_block(
+    reports: Sequence[dict[str, Any]], select: Callable[[dict[str, Any]], Any]
+) -> dict[str, Any] | None:
+    """Median of the per-run p95 values for one slice (`docs/EVALUATION.md` 6.2)."""
+    latencies = [select(report) for report in reports]
+    if any(latency is None for latency in latencies):
+        return None
+    runs = [latency["p95_ms"] for latency in latencies]
+    return {
+        "sample_count": latencies[0]["sample_count"],
+        "p95_ms_median": round(statistics.median(runs), 3),
+        "p95_ms_runs": runs,
+    }
+
+
+def aggregate_evaluation_reports(
+    reports: Sequence[EvaluationReport],
+) -> dict[str, Any]:
+    """Aggregate repeated runs into the shape of `eval/baseline/retrieval.json`.
+
+    Retrieval is taken from the first run and `consistency.retrieval` says whether
+    every run matched it. Latency is the median of the per-run p95 values.
+    Per-question outcomes keep one value per run, in run order.
+    """
+    if not reports:
+        raise ValueError("at least one evaluation report is required")
+    runs = [report.to_dict() for report in reports]
+    first = runs[0]
+    retrieval = _retrieval_view(first)
+    consistent = all(_retrieval_view(run) == retrieval for run in runs)
+
+    total_latency = _latency_block(runs, lambda r: r["total"]["latency"])
+    by_language_latency: dict[str, Any] = {}
+    for language in first["by_language"]:
+
+        def select_language(run: dict[str, Any], lang: str = language) -> Any:
+            return run["by_language"].get(lang, {}).get("latency")
+
+        block = _latency_block(runs, select_language)
+        if block is not None:
+            by_language_latency[language] = block
+
+    metrics: dict[str, Any] = {}
+    if retrieval["total"] is not None:
+        metrics["retrieval"] = retrieval
+    if total_latency is not None:
+        metrics["retrieval_latency"] = {
+            "total": total_latency,
+            "by_language": by_language_latency,
+        }
+
+    return {
+        "report": "evaluation",
+        "repetitions": len(runs),
+        "top_k": first["top_k"],
+        "dataset": {
+            "total_questions": first["total_questions"],
+            "validated_questions": first["validated_questions"],
+            "ignored_drafts": first["ignored_drafts"],
+            "questions_by_category": {
+                key: value["question_count"]
+                for key, value in first["by_category"].items()
+            },
+        },
+        "consistency": {"retrieval": consistent},
+        "metrics": metrics,
+        "per_question": {
+            question_id: [run["per_question"].get(question_id) for run in runs]
+            for question_id in first["per_question"]
+        },
+        "metrics_status": first["metrics_status"],
+    }
 
 
 @dataclass(frozen=True, slots=True)
@@ -746,13 +863,54 @@ class EvaluationRunResult:
 class RunEvaluationCliUseCase:
     """Adapter-friendly facade returning serialized JSON for `easyoptics-eval`."""
 
-    def __init__(self, runner: RunEvaluationUseCase) -> None:
-        """Initialize the CLI facade with a `RunEvaluationUseCase`."""
+    def __init__(
+        self,
+        runner: RunEvaluationUseCase,
+        *,
+        fingerprinter: InputFingerprinter | None = None,
+    ) -> None:
+        """Initialize the CLI facade with a runner and an optional fingerprinter."""
         self._runner = runner
+        self._fingerprinter = fingerprinter
 
-    def execute(self, golden_dir: Path, *, top_k: int = 5) -> EvaluationRunResult:
-        """Execute the evaluation and serialize the report as indented JSON."""
-        report = self._runner.execute(golden_dir, top_k=top_k)
+    def execute(
+        self,
+        golden_dir: Path,
+        *,
+        top_k: int = 5,
+        repetitions: int | None = None,
+    ) -> EvaluationRunResult:
+        """Run the evaluation and serialize the report as indented JSON.
+
+        Without `repetitions`, a single-run report is returned. With it, the
+        evaluated inputs must be committed: their fingerprint is taken before and
+        after the runs, and the aggregated report records it.
+        """
+        if repetitions is None:
+            report = self._runner.execute(golden_dir, top_k=top_k)
+            return EvaluationRunResult(
+                report_json=json.dumps(report.to_dict(), indent=2, ensure_ascii=False)
+            )
+        if repetitions <= 0:
+            raise ValueError("repetitions must be a positive integer")
+        if self._fingerprinter is None:
+            raise RuntimeError("repeated runs need an input fingerprinter")
+        before = self._fingerprinter.fingerprint(EVALUATED_INPUT_PATHS)
+        reports = [
+            self._runner.execute(golden_dir, top_k=top_k) for _ in range(repetitions)
+        ]
+        after = self._fingerprinter.fingerprint(EVALUATED_INPUT_PATHS)
+        if after != before:
+            raise RuntimeError("evaluated inputs changed while the evaluation ran")
+        aggregated = {
+            "report": "evaluation",
+            "input_fingerprint": before.to_dict(),
+            **{
+                k: v
+                for k, v in aggregate_evaluation_reports(reports).items()
+                if k != "report"
+            },
+        }
         return EvaluationRunResult(
-            report_json=json.dumps(report.to_dict(), indent=2, ensure_ascii=False)
+            report_json=json.dumps(aggregated, indent=2, ensure_ascii=False)
         )

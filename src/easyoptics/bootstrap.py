@@ -31,7 +31,7 @@ from easyoptics.application.retirement import (
 )
 from easyoptics.application.validation import ValidateStagingUseCase
 from easyoptics.domain.embeddings import EmbeddingModel
-from easyoptics.domain.evaluation import ChunkRetriever
+from easyoptics.domain.evaluation import ChunkRetriever, InputFingerprinter
 from easyoptics.domain.golden_dataset import GoldenDataset
 from easyoptics.infrastructure.admission import check_directory_admission
 from easyoptics.infrastructure.chunker import SectionChunker
@@ -46,6 +46,7 @@ from easyoptics.infrastructure.corpus_validation_repository import (
     PostgresCorpusValidationRepository,
 )
 from easyoptics.infrastructure.embedding_repository import PostgresEmbeddingRepository
+from easyoptics.infrastructure.git_fingerprint import GitInputFingerprinter
 from easyoptics.infrastructure.golden_dataset import load_golden_dataset
 from easyoptics.infrastructure.manifest import load_source_manifest
 from easyoptics.infrastructure.ollama_embeddings import (
@@ -383,13 +384,14 @@ def build_run_evaluation_cli_use_case(
     manifest_path: Path,
     *,
     retriever: ChunkRetriever | None = None,
+    fingerprinter: InputFingerprinter | None = None,
 ) -> RunEvaluationCliUseCase:
     """Wire `RunEvaluationUseCase` and its CLI facade."""
     runner = RunEvaluationUseCase(
         _make_golden_dataset_loader(manifest_path),
         retriever=retriever,
     )
-    return RunEvaluationCliUseCase(runner)
+    return RunEvaluationCliUseCase(runner, fingerprinter=fingerprinter)
 
 
 def run_eval_cli(argv: Sequence[str] | None = None) -> None:
@@ -417,7 +419,11 @@ def run_eval_cli(argv: Sequence[str] | None = None) -> None:
                 embedding_model=model,
                 use_active_model=use_active_model,
             )
-        return build_run_evaluation_cli_use_case(manifest_path, retriever=retriever)
+        return build_run_evaluation_cli_use_case(
+            manifest_path,
+            retriever=retriever,
+            fingerprinter=GitInputFingerprinter(),
+        )
 
     try:
         code = execute_eval_cli(

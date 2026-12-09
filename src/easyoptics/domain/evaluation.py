@@ -1,7 +1,7 @@
 """Domain entities and ports for system evaluation (`docs/EVALUATION.md`)."""
 
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import StrEnum
 from typing import Any, Protocol
 
@@ -9,11 +9,31 @@ from easyoptics.domain.golden_dataset import GoldenQuestion
 
 ARTICLE_II_ABSTENTION_TEXT = "No encuentro evidencia en las fuentes disponibles"
 
+# Repository paths whose committed content defines what an evaluation measured
+# (issue #166, decision 4 of #143). A change to any of them needs a new report.
+EVALUATED_INPUT_PATHS: tuple[str, ...] = (
+    "src/easyoptics",
+    "migrations",
+    "eval/golden",
+    "eval/baseline",
+    "data/sources.manifest.yaml",
+    "pyproject.toml",
+    "uv.lock",
+)
+
 
 class MetricStatus(StrEnum):
     """Availability status of an evaluation metric in a report."""
 
     MEASURED = "measured"
+    NOT_APPLICABLE = "not_applicable"
+
+
+class QuestionOutcome(StrEnum):
+    """Per-question result used by the NFR-008 regression rule."""
+
+    CORRECT = "correct"
+    INCORRECT = "incorrect"
     NOT_APPLICABLE = "not_applicable"
 
 
@@ -428,6 +448,7 @@ class EvaluationReport:
     by_source: dict[str, EvaluationSlice]
     by_language: dict[str, EvaluationSlice]
     metrics_status: tuple[MetricAvailability, ...]
+    per_question: dict[str, QuestionOutcome] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         """Serialize the full report into a JSON-compatible dictionary."""
@@ -441,4 +462,25 @@ class EvaluationReport:
             "by_source": {k: v.to_dict() for k, v in self.by_source.items()},
             "by_language": {k: v.to_dict() for k, v in self.by_language.items()},
             "metrics_status": [m.to_dict() for m in self.metrics_status],
+            "per_question": {k: v.value for k, v in self.per_question.items()},
         }
+
+
+@dataclass(frozen=True, slots=True)
+class InputFingerprint:
+    """Commit and git object ids of the evaluated inputs at that commit."""
+
+    commit: str
+    paths: dict[str, str]
+
+    def to_dict(self) -> dict[str, Any]:
+        """Serialize the fingerprint into a JSON-compatible dictionary."""
+        return {"commit": self.commit, "paths": dict(self.paths)}
+
+
+class InputFingerprinter(Protocol):
+    """Port computing the fingerprint of the committed evaluated inputs."""
+
+    def fingerprint(self, paths: Sequence[str]) -> InputFingerprint:
+        """Return the fingerprint, or raise RuntimeError if inputs are uncommitted."""
+        ...
