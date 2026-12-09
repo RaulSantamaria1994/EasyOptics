@@ -17,8 +17,8 @@ from easyoptics.domain.evaluation import RetrievedChunk
 from easyoptics.infrastructure.ollama_embeddings import (
     DEFAULT_OLLAMA_PORT,
     DEFAULT_OLLAMA_TIMEOUT_SECONDS,
+    LocalOllamaHttpClient,
     OllamaError,
-    _default_http_json_request,
     validate_ollama_port,
 )
 
@@ -123,10 +123,8 @@ class OllamaReranker:
         self._instruction = instruction.strip()
         self._port = port
         self._timeout = timeout
-        self._request_fn = request_fn or (
-            lambda method, path, payload: _default_http_json_request(
-                self._port, method, path, payload, self._timeout
-            )
+        self._request_fn = (
+            request_fn or LocalOllamaHttpClient(self._port, self._timeout).request
         )
         self._verified = expected_digest is None
 
