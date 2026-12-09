@@ -21,6 +21,7 @@ from easyoptics.domain.embeddings import (
     EmbeddingModelStatus,
     GeneratedChunkEmbedding,
 )
+from easyoptics.infrastructure.lexical_retriever import PostgresLexicalRetriever
 from easyoptics.infrastructure.ollama_embeddings import (
     LOCAL_OLLAMA_HOST,
     OllamaEmbeddingModel,
@@ -297,3 +298,12 @@ def test_vector_search_sql_matches_the_hnsw_expression_index() -> None:
     order_by = sql.split("ORDER BY", 1)[1]
     assert "c.id" not in order_by
     assert ":model_id" in sql and ":top_k" in sql
+
+
+def test_lexical_retriever_validates_config_top_k_and_blank_query() -> None:
+    with pytest.raises(ValueError, match="ts_config"):
+        PostgresLexicalRetriever(None, ts_config="german")  # type: ignore[arg-type]
+    retriever = PostgresLexicalRetriever(None)  # type: ignore[arg-type]
+    with pytest.raises(ValueError, match="top_k"):
+        retriever.retrieve("dry eye", top_k=0)
+    assert retriever.retrieve("   ", top_k=5) == ()

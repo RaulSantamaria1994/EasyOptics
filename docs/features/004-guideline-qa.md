@@ -139,7 +139,11 @@ Como mantenedor, quiero comparar las variantes de búsqueda y añadir las métri
 - Cómo se delimitan los fragmentos en el prompt (SEC-003).
 - Esquema de la petición y de la respuesta de la API, y ruta del endpoint.
 - Criterio de «evidencia suficiente» para abstenerse.
-- Cómo se tratan en la búsqueda léxica las preguntas en español sobre fuentes en inglés. Se decide en la issue 3 y se mide en la 7.
+- Cómo se tratan en la búsqueda léxica las preguntas en español sobre fuentes en inglés. **Decidido provisionalmente en la issue 3 (#174):**
+  - La pregunta se normaliza con una configuración de una lista cerrada (`english`, `spanish` o `simple`), con `spanish` por defecto.
+  - Sus términos se combinan con OR y el orden es por `ts_rank_cd`.
+  - Medición de la búsqueda solo léxica (84 preguntas `guides`, una pasada): `spanish` 0,4643 (`en` 0,4762, `es` 0,4524), `english` 0,3214 (`en` 0,5476, `es` 0,0952) y `simple` 0,2262. Con AND, 0.
+  - La configuración definitiva se decide en la issue 7, midiendo la búsqueda híbrida.
 - Umbrales y tolerancias de las métricas de respuesta (NFR-010, [EVALUATION.md](../EVALUATION.md), sección 6.1).
 
 ## Issues
