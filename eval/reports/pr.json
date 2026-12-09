@@ -1,10 +1,10 @@
 {
   "report": "evaluation",
   "input_fingerprint": {
-    "commit": "37793fd4c99dbf4ff779dc30b5e3940a09c27c59",
+    "commit": "6cfd213d1bde3568690d41f29b6c5cc1434c7aea",
     "paths": {
-      "src/easyoptics": "011af75238ffde8f888b497f9bc29262ae557d9a",
-      "migrations": "78cba1a1526247583fdb2f8f2dd323d5e1e134ce",
+      "src/easyoptics": "1fd2df13677939baefb3ab936d3b3dfb96208b36",
+      "migrations": "133025567931310b49b40f63ffcdfa9652287120",
       "eval/golden": "a126e4d00f23b5bfd958cdc59540cfe82d69de70",
       "data/sources.manifest.yaml": "63924959a785665b4a06555b0a673d280483cec2",
       "pyproject.toml": "cfa817fccd82b29a5dde539a9691f8f57d3a514c",
@@ -269,36 +269,36 @@
     "retrieval_latency": {
       "total": {
         "sample_count": 84,
-        "p95_ms_median": 83.619,
+        "p95_ms_median": 49.775,
         "p95_ms_runs": [
-          117.864,
-          77.065,
-          82.794,
-          83.619,
-          85.436
+          47.7,
+          50.581,
+          50.74,
+          49.032,
+          49.775
         ]
       },
       "by_language": {
         "en": {
           "sample_count": 42,
-          "p95_ms_median": 83.648,
+          "p95_ms_median": 49.766,
           "p95_ms_runs": [
-            117.864,
-            75.337,
-            82.922,
-            83.648,
-            87.02
+            47.306,
+            49.828,
+            50.047,
+            48.391,
+            49.766
           ]
         },
         "es": {
           "sample_count": 42,
-          "p95_ms_median": 83.183,
+          "p95_ms_median": 49.937,
           "p95_ms_runs": [
-            115.461,
-            77.345,
-            81.196,
-            83.183,
-            83.923
+            48.381,
+            50.581,
+            51.281,
+            49.937,
+            49.775
           ]
         }
       }
