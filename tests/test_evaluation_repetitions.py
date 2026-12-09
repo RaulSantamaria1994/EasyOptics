@@ -365,3 +365,11 @@ def test_git_fingerprint_rejects_uncommitted_inputs(
 def test_git_fingerprint_reports_missing_path(repo: Path) -> None:
     with pytest.raises(RuntimeError, match="rev-parse"):
         GitInputFingerprinter(repo).fingerprint(("missing",))
+
+
+def test_git_fingerprint_for_checking_ignores_working_tree(repo: Path) -> None:
+    expected = GitInputFingerprinter(repo).fingerprint(("src",))
+    (repo / "src" / "a.py").write_text("x = 2\n", encoding="utf-8")
+    (repo / "src" / "cache.pyc").write_bytes(b"\x00")
+    checker = GitInputFingerprinter(repo, require_clean=False)
+    assert checker.fingerprint(("src",)) == expected

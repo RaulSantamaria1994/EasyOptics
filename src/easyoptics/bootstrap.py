@@ -25,6 +25,7 @@ from easyoptics.application.publication import (
     PublishCorpusUseCase,
     ReviewCorpusUseCase,
 )
+from easyoptics.application.regression import RegressionCheckUseCase
 from easyoptics.application.retirement import (
     NonCommercialReportUseCase,
     RetireSourceUseCase,
@@ -54,6 +55,7 @@ from easyoptics.infrastructure.ollama_embeddings import (
     OllamaEmbeddingModel,
 )
 from easyoptics.infrastructure.pdf_loader import PdfMinerLoader
+from easyoptics.infrastructure.regression_config import load_regression_config
 from easyoptics.infrastructure.vector_retriever import PostgresVectorRetriever
 from easyoptics.presentation.api import create_app
 from easyoptics.presentation.cli import execute_cli
@@ -394,6 +396,14 @@ def build_run_evaluation_cli_use_case(
     return RunEvaluationCliUseCase(runner, fingerprinter=fingerprinter)
 
 
+def build_regression_check_use_case(repo_root: Path) -> RegressionCheckUseCase:
+    """Wire the regression check against the PR checkout at `repo_root`."""
+    return RegressionCheckUseCase(
+        load_regression_config,
+        GitInputFingerprinter(repo_root, require_clean=False),
+    )
+
+
 def run_eval_cli(argv: Sequence[str] | None = None) -> None:
     """Run the evaluation CLI: the `easyoptics-eval` command."""
     query_engine: Engine | None = None
@@ -431,6 +441,7 @@ def run_eval_cli(argv: Sequence[str] | None = None) -> None:
             validate_use_case=build_validate_dataset_use_case,
             run_use_case=build_run_evaluation_cli_use_case,
             run_with_retrieval_factory=make_run_use_case,
+            check_use_case=build_regression_check_use_case,
         )
     finally:
         if query_engine is not None:

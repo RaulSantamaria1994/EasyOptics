@@ -1,0 +1,12 @@
+# Umbrales y tolerancias del check de regresión (docs/EVALUATION.md, sección 6).
+# Fijados por el humano en #141. Solo cambian en un PR que lo diga expresamente.
+# El check de CI lee este archivo de la rama base del PR, no de la rama del PR (#143).
+repetitions: 5
+top_k: 5
+retrieval:
+  hit_rate:
+    minimum: 0.82
+    tolerance: 0
+  latency_p95_ms:
+    maximum: 1000
+    tolerance: 50

@@ -165,6 +165,13 @@ Un cambio tiene una regresión si ocurre cualquiera de estas cosas:
 - **Qué PR la ejecutan:** todo PR que toque la recuperación, los prompts, los modelos, la configuración del LLM o el dataset dorado.
 - **Check de CI:** desde F4 hay un check requerido que compara con la línea base y bloquea la fusión si hay regresión (artículo III).
 - **Dónde corre:** si en F4 se comprueba que el runner de la CI puede ejecutar el modelo local en un tiempo razonable, la evaluación corre allí. Si no, corre en la máquina del autor, el informe de resultados se añade al PR y el check de CI comprueba que corresponde al último commit del PR y que no hay regresión.
+- **Cómo se aplica en F4** ([ADR 0012](adr/0012-local-model-runtime-and-models.md), #143):
+  - La evaluación corre en la máquina del autor con `easyoptics-eval run --repetitions 5`. El informe se guarda en `eval/reports/pr.json`, que se sobrescribe en cada PR que lo necesita.
+  - Exigen informe los PRs que cambian `src/easyoptics/`, `migrations/`, `eval/golden/`, `eval/baseline/`, `data/sources.manifest.yaml`, `pyproject.toml` o `uv.lock`.
+  - El informe guarda la huella de las entradas evaluadas: el id de objeto git de cada una de esas rutas en el commit medido, salvo `eval/baseline/`. El check `evaluation` la recalcula sobre el último commit del PR, así que un commit posterior que solo cambie otras rutas no obliga a repetir la evaluación.
+  - El check lee la línea base y los umbrales ([eval/regression.yaml](../eval/regression.yaml)) de la rama base del PR. Una nueva línea base o unos nuevos umbrales se aplican cuando se fusionan.
+  - Si las pasadas dan recuperaciones distintas, el check falla.
+  - Regla NFR-008 con varias pasadas: una pregunta cuenta como correcta en la línea base si fue correcta en todas sus pasadas, y hay regresión si en el informe es incorrecta en alguna.
 
 ## 8. Decisiones que se toman con la evaluación
 
