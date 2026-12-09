@@ -15,7 +15,7 @@ Cualquier cambio de esta configuración se hace en su propia issue y se refleja 
 - GitHub solo cierra automáticamente las issues con «Closes #» cuando el PR se fusiona en la rama por defecto.
 - Los PR, incluidos los creados con `gh pr create`, usan `staging` como base sin tener que indicarlo.
 
-Las dos ramas tienen la misma protección base, más los checks requeridos propios de cada rama. Estado comprobado el 2026-12-07:
+Las dos ramas tienen la misma protección base, más los checks requeridos propios de cada rama. Estado comprobado el 2026-12-07, y los checks requeridos el 2026-12-09:
 
 | Ajuste | Valor | Motivo |
 |---|---|---|
@@ -34,7 +34,7 @@ Las dos ramas tienen la misma protección base, más los checks requeridos propi
 
 ## Checks requeridos (desde la Fase 2)
 
-Los nombres exactos comprobados en los PRs de GitHub (por ejemplo, PR #88) para los checks de GitHub Actions que deben marcarse como requeridos son:
+Los nombres exactos comprobados en los PRs de GitHub (por ejemplo, PR #88 y, para `evaluation`, PR #168) para los checks de GitHub Actions que deben marcarse como requeridos son los siguientes. Están todos marcados como requeridos, según la comprobación del 2026-12-09 con `gh api repos/<propietario>/<repositorio>/branches/<rama>/protection/required_status_checks`:
 
 ### En `staging` y en `main`
 
@@ -57,7 +57,7 @@ Los nombres exactos comprobados en los PRs de GitHub (por ejemplo, PR #88) para 
 |---|---|---|
 | `source-branch` | `.github/workflows/branch-policy.yml` | Rechaza todo PR a `main` cuya rama de origen no sea `staging` del propio repositorio (artículo VIII) |
 
-El check `evaluation` (artículo III) existe desde la Fase 4 (#143). Lo marca el humano como requerido en `staging` y en `main`. Hasta entonces, no aparece en la lista de checks requeridos comprobados.
+El check `evaluation` (artículo III) existe desde la Fase 4 (#143) y el humano lo marcó como requerido en `staging` y en `main` (comprobado el 2026-12-09, #145).
 
 > [!NOTE]
 > En los PRs también pueden aparecer checks externos no definidos en los workflows del repositorio (`CodeQL` de `github-advanced-security` y `Socket Security: ...` de `socket-security`); no forman parte de los checks requeridos de la Fase 2. Los agentes no modifican la protección de ramas ([AGENTS.md](../AGENTS.md)): el humano activa estos checks como requeridos en **Settings** → **Branches**.

@@ -12,7 +12,7 @@ El estado del proyecto vive en este archivo y en GitHub (issues, PRs y milestone
 | F1 Desglose en issues | [F1 Desglose](https://github.com/RaulSantamaria1994/EasyOptics/milestone/2) | Completada |
 | F2 Cimientos técnicos | [F2 Cimientos](https://github.com/RaulSantamaria1994/EasyOptics/milestone/3) | Completada |
 | F3 Ingesta y corpus | [F3 Ingesta](https://github.com/RaulSantamaria1994/EasyOptics/milestone/4) | Completada |
-| F4 Evaluación | [F4 Evaluación](https://github.com/RaulSantamaria1994/EasyOptics/milestone/5) | En curso |
+| F4 Evaluación | [F4 Evaluación](https://github.com/RaulSantamaria1994/EasyOptics/milestone/5) | Completada |
 | F5 RAG de guías | [F5 RAG de guías](https://github.com/RaulSantamaria1994/EasyOptics/milestone/6) | Pendiente |
 | F6 Catálogos de productos | [F6 Catálogos](https://github.com/RaulSantamaria1994/EasyOptics/milestone/7) | Pendiente |
 | F7 Router | [F7 Router](https://github.com/RaulSantamaria1994/EasyOptics/milestone/8) | Pendiente |
@@ -97,10 +97,26 @@ Además de su criterio propio, ninguna fase se cierra hasta que:
 
 - **Objetivo:** poder medir la calidad del sistema antes de construir el RAG, para que cada cambio se compare con una línea base.
 - **Entregables:**
-  - Dataset dorado, escrito y validado por el experto.
-  - Runner de métricas en CI.
+  - Documento de funcionalidad 003 revisado al empezar la fase (#123).
+  - Entorno local de modelos: ADR 0012 con Ollama y `qwen3:14b-q4_K_M` (#125), y servicio restringido a `127.0.0.1` (#126).
+  - Dataset dorado escrito y validado por el experto, con su formato y validación (#127). Contiene 126 preguntas:
+    - 84 `guides` de las 42 fuentes (#128 a #133);
+    - 10 `abstention` y 18 `out_of_scope` (#134);
+    - 14 `adversarial` con documentos propios de prueba T-03 (#135).
+  - Runner `easyoptics-eval` con todas las métricas de `docs/EVALUATION.md`, sección 4:
+    - recuperación y latencia (#136);
+    - métricas de respuesta (#137);
+    - catálogo, elección de herramienta y coste (#138);
+    - repeticiones, resultado por pregunta y huella de lo evaluado (#166).
+  - Adaptador local de embeddings y búsqueda vectorial con el rol `easyoptics_query` (#139).
+  - Modelo `bge-m3:567m` y chunking por secciones aceptados en los ADR 0003 y 0002 (#140).
+  - Parámetros de NFR-010 (*k*, umbrales, tolerancias, repeticiones y mínimos por categoría) en `docs/EVALUATION.md` (#141).
+  - Primera línea base de recuperación en `eval/baseline/retrieval.json` (#142).
+  - Evaluación en la máquina del autor (ADR 0012) y check requerido `evaluation` en la CI. El check comprueba que el informe del PR corresponde a su último commit y aplica las reglas de regresión frente a la línea base de la rama base (#143).
+  - Comandos de evaluación y de embeddings en `docs/COMMANDS.md` (#144).
+  - Criterio de salida de F8 alineado con los umbrales por etapas (#163).
 - **Criterio de salida:** las preguntas `guides`, `abstention`, `out_of_scope` y `adversarial` del dataset dorado están validadas por el experto y la línea base de recuperación está medida y comprobada en CI. Las demás métricas entran en la línea base en F5, F6 y F7 ([docs/features/003-evaluation.md](docs/features/003-evaluation.md), #45).
-- **Estado:** En curso.
+- **Estado:** Completada el 2026-12-09 (#145).
 
 ### F5 RAG de guías
 
