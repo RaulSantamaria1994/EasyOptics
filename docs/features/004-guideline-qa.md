@@ -132,7 +132,20 @@ Como mantenedor, quiero comparar las variantes de búsqueda y añadir las métri
 
 ## Decisiones que se toman en la fase
 
-- Método de fusión, número de candidatos y modelo reranker ([ADR 0004](../adr/0004-hybrid-search-with-reranker.md)).
+- Método de fusión, número de candidatos y modelo reranker ([ADR 0004](../adr/0004-hybrid-search-with-reranker.md)). **Fusión fijada en la issue 5 (#176):**
+  - **Método:** Reciprocal Rank Fusion con *k* = 60 (Cormack, Clarke y Büttcher, SIGIR 2009, doi 10.1145/1571941.1572114). Se fusiona por el id del fragmento y el desempate es por el menor id.
+  - **Parámetros configurables:** peso del ranking léxico (1,0 por defecto, una extensión del artículo) y candidatos por búsqueda (50 por defecto). Sus valores finales se fijan en la issue 7.
+  - **Medición** con `easyoptics-eval run --repetitions 5`, componente léxico `spanish` salvo que se indique otra cosa:
+
+    | Variante | recall@5 | Acierto en 20 | p95 (*k* = 5) |
+    |---|---|---|---|
+    | Vectorial | 0,8214 | 0,9048 | 49,2 ms |
+    | Léxica | 0,4643 | 0,6667 | 72,8 ms |
+    | Híbrida 1:1 | 0,6667 | 0,9048 | 153,5 ms |
+    | Híbrida, peso léxico 0,5 | 0,7143 | 0,9167 | 157,0 ms |
+    | Híbrida 1:1, léxico `english` | 0,6667 (`en` 0,8333, `es` 0,5000) | 0,9048 | 155,0 ms |
+
+  - **Lectura:** sin reranker, la fusión empeora el top 5 en este corpus. Entre los 20 primeros, que son los candidatos del reranker, iguala o mejora ligeramente a la vectorial. La comparación final se hace en la issue 7.
 - Parámetros de construcción y búsqueda del índice HNSW ([DATA-MODEL.md](../DATA-MODEL.md)).
 - Solución técnica de la marca de IA legible por máquina (CMP-009, [AI-ACT.md](../compliance/AI-ACT.md)).
 - Límite de texto literal por respuesta (CMP-020).

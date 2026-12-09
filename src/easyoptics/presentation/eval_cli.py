@@ -10,6 +10,12 @@ from easyoptics.application.evaluation import (
     RunEvaluationCliUseCase,
     ValidateGoldenDatasetUseCase,
 )
+from easyoptics.application.hybrid_retrieval import (
+    DEFAULT_CANDIDATES,
+    DEFAULT_LEXICAL_WEIGHT,
+    RetrievalMode,
+    RetrievalSettings,
+)
 from easyoptics.application.regression import RegressionCheckUseCase
 
 DEFAULT_GOLDEN_DIR = Path("eval/golden")
@@ -106,6 +112,42 @@ def build_eval_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Query whichever embedding_model row is currently marked active.",
     )
+    run_parser.add_argument(
+        "--retrieval",
+        choices=[mode.value for mode in RetrievalMode],
+        default=RetrievalMode.VECTOR.value,
+        help=(
+            "Retrieval variant: vector (default), lexical, or hybrid (reciprocal "
+            "rank fusion of both, k = 60)."
+        ),
+    )
+    run_parser.add_argument(
+        "--candidates",
+        type=int,
+        default=DEFAULT_CANDIDATES,
+        help=(
+            "Hybrid only: candidates taken from each retriever before the fusion "
+            f"(default: {DEFAULT_CANDIDATES})."
+        ),
+    )
+    run_parser.add_argument(
+        "--lexical-weight",
+        type=float,
+        default=DEFAULT_LEXICAL_WEIGHT,
+        help=(
+            "Hybrid only: weight of the lexical ranking in the fusion; the vector "
+            f"ranking weighs 1.0 (default: {DEFAULT_LEXICAL_WEIGHT})."
+        ),
+    )
+    run_parser.add_argument(
+        "--lexical-ts-config",
+        choices=["english", "spanish", "simple"],
+        default=None,
+        help=(
+            "Lexical and hybrid only: text search configuration applied to the "
+            "question (default: spanish)."
+        ),
+    )
 
     check_parser = subparsers.add_parser(
         "check",
@@ -192,11 +234,7 @@ def execute_eval_cli(
         RunEvaluationCliUseCase | Callable[[Path], RunEvaluationCliUseCase] | None
     ) = None,
     run_with_retrieval_factory: (
-        Callable[
-            [Path, str | None, str | None, int | None, bool],
-            RunEvaluationCliUseCase,
-        ]
-        | None
+        Callable[[Path, RetrievalSettings], RunEvaluationCliUseCase] | None
     ) = None,
     check_use_case: Callable[[Path], RegressionCheckUseCase] | None = None,
     stdout: TextIO | None = None,
@@ -235,13 +273,21 @@ def execute_eval_cli(
 
     if args.command == "run":
         if run_with_retrieval_factory is not None:
-            runner = run_with_retrieval_factory(
-                args.manifest,
-                args.embedding_model,
-                args.embedding_version,
-                args.embedding_dimensions,
-                args.use_active_model,
+            settings = RetrievalSettings(
+                mode=RetrievalMode(args.retrieval),
+                embedding_model=args.embedding_model,
+                embedding_version=args.embedding_version,
+                embedding_dimensions=args.embedding_dimensions,
+                use_active_model=args.use_active_model,
+                candidates=args.candidates,
+                lexical_weight=args.lexical_weight,
+                lexical_ts_config=args.lexical_ts_config,
             )
+            try:
+                runner = run_with_retrieval_factory(args.manifest, settings)
+            except ValueError as exc:
+                err.write(f"ERROR: {exc}\n")
+                return 2
         elif run_use_case is not None:
             runner = (
                 run_use_case(args.manifest) if callable(run_use_case) else run_use_case

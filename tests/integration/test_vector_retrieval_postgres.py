@@ -324,6 +324,7 @@ def test_hnsw_index_of_active_model_is_created_used_and_scoped(
     )
     results = retriever.retrieve("dry eye tear film", top_k=50)
     assert len(results) == published_chunks
+    assert len({chunk.chunk_id for chunk in results} - {None}) == published_chunks
     assert results[0].source_id == "src-a"
     scores = [chunk.score or 0.0 for chunk in results]
     assert all(chunk.score is not None for chunk in results)
