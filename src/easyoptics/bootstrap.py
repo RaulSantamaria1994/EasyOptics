@@ -399,7 +399,8 @@ def build_run_evaluation_cli_use_case(
 def build_regression_check_use_case(repo_root: Path) -> RegressionCheckUseCase:
     """Wire the regression check against the PR checkout at `repo_root`."""
     return RegressionCheckUseCase(
-        load_regression_config, GitInputFingerprinter(repo_root)
+        load_regression_config,
+        GitInputFingerprinter(repo_root, require_clean=False),
     )
 
 

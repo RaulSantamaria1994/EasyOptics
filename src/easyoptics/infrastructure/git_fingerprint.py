@@ -18,13 +18,21 @@ from easyoptics.domain.evaluation import InputFingerprint
 class GitInputFingerprinter:
     """`InputFingerprinter` backed by the local git repository."""
 
-    def __init__(self, repo_root: Path | None = None) -> None:
-        """Use `repo_root`, or the repository of the current directory."""
+    def __init__(
+        self, repo_root: Path | None = None, *, require_clean: bool = True
+    ) -> None:
+        """Use `repo_root`, or the repository of the current directory.
+
+        `require_clean` is for whoever writes a report: the measured working tree
+        must be the commit. The CI check only reads committed objects, so it
+        turns it off; its checkout may hold untracked build files.
+        """
         git = shutil.which("git")
         if git is None:
             raise RuntimeError("git executable not found on PATH")
         self._git = git
         self._cwd = repo_root
+        self._require_clean = require_clean
 
     def _run(self, *args: str) -> str:
         completed = subprocess.run(  # nosec B603
@@ -42,8 +50,10 @@ class GitInputFingerprinter:
 
     def fingerprint(self, paths: Sequence[str]) -> InputFingerprint:
         """Return commit and object ids, or fail if a path has uncommitted changes."""
-        dirty = self._run(
-            "status", "--porcelain", "--untracked-files=all", "--", *paths
+        dirty = (
+            self._run("status", "--porcelain", "--untracked-files=all", "--", *paths)
+            if self._require_clean
+            else ""
         )
         if dirty:
             raise RuntimeError(
