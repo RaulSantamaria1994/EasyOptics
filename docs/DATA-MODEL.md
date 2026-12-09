@@ -102,7 +102,7 @@ Objetivos confirmados por el humano el 2026-12-03. Se comprueban con las pruebas
 | NFR-003 | Documentos del corpus que el sistema soporta | 1 000 |
 | NFR-004 | Fragmentos con embedding que el sistema soporta | 500 000 |
 | NFR-005 | Latencia p95 de la búsqueda en catálogo con los volúmenes de NFR-001 y NFR-002, sin LLM | ≤ 200 ms |
-| NFR-006 | Latencia p95 de la recuperación (híbrida y reranker, sin generación) con los volúmenes de NFR-003 y NFR-004 | ≤ 1 s |
+| NFR-006 | Latencia p95 de la recuperación, sin generación, con los volúmenes de NFR-003 y NFR-004 ([ADR 0004](adr/0004-hybrid-search-with-reranker.md)) | ≤ 1 s |
 
 El entorno de medida (hardware y configuración) se fija en F9 y se anota junto a los resultados.
 
@@ -114,7 +114,7 @@ El entorno de medida (hardware y configuración) se fija en F9 y se anota junto 
   - **Búsqueda:** `hnsw.ef_search = 40` e `hnsw.iterative_scan = strict_order`, fijados en cada consulta con `set_config(…, true)`.
   - **Medición con 5 repeticiones:** recall@5 de 0,8214, igual que la búsqueda exacta de la línea base y con los mismos aciertos por fuente. Latencia p95 de 46,7 ms (mediana), frente a 84,9 ms.
   - **Cuándo se crea:** la migración `c41f0e7a9b12` crea el índice del modelo activo al aplicarse, y no hace nada si no hay modelo activo. Al activar otro modelo, su índice se crea en una migración nueva.
-- **Texto completo:** GIN sobre el `tsvector` de los fragmentos para la búsqueda léxica ([ADR 0004](adr/0004-hybrid-search-with-reranker.md)). La consulta (#174) usa `search_vector @@ tsquery`, que aprovecha este índice. El `tsquery` es el OR de los términos de la pregunta, normalizada con la configuración elegida ([004-guideline-qa.md](features/004-guideline-qa.md)).
+- **Texto completo:** GIN sobre el `tsvector` de los fragmentos para la búsqueda léxica ([ADR 0004](adr/0004-hybrid-search-with-reranker.md)). La consulta (#174) usa `search_vector @@ tsquery`, que aprovecha este índice. El `tsquery` es el OR de los términos de la pregunta, normalizada con la configuración elegida ([004-guideline-qa.md](features/004-guideline-qa.md)). Desde #178, la búsqueda léxica solo se usa como variante evaluable.
 - **Filtros del catálogo:** B-tree sobre fabricante, categoría, mercado, estado y vigencia (`valid_from` y `valid_to`) de `product`, y sobre las columnas filtrables de cada tabla tipada.
 - **Rangos:** B-tree sobre `(parámetro, desde, hasta)` de `availability_range`. Opcionalmente, un `numrange` generado con índice GiST si las pruebas de carga lo justifican ([ADR 0008](adr/0008-structured-power-ranges.md)).
 - **Filtros del corpus:** B-tree sobre fuente, mercado y estado de `document_version` y `chunk`. Los filtros se aplican antes o durante la búsqueda vectorial, no después ([ADR 0001](adr/0001-pgvector-over-dedicated-vector-db.md)).

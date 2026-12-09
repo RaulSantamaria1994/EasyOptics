@@ -122,8 +122,7 @@ Además de su criterio propio, ninguna fase se cierra hasta que:
 
 - **Objetivo:** responder preguntas sobre guías clínicas con citas de documento, sección y página.
 - **Entregables:**
-  - Búsqueda híbrida.
-  - Reranker.
+  - Búsqueda híbrida y reranker, medidos frente a la búsqueda vectorial. El ADR 0004 se rechazó y se mantiene la vectorial; las dos quedan como variantes evaluables (#178).
   - Respuesta con citas.
   - Aviso de finalidad.
   - Medición frente a la línea base.

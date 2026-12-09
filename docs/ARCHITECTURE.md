@@ -58,7 +58,7 @@ sequenceDiagram
     API->>R: caso de uso «responder»
     R->>LLM: tool calling con la allowlist de herramientas
     alt pregunta sobre guías
-        R->>G: búsqueda híbrida y reranker (ADR 0004)
+        R->>G: búsqueda vectorial (ADR 0004 rechazado)
         G-->>R: fragmentos con fuente, sección y página
     else pregunta paramétrica
         R->>C: búsqueda con parámetros validados (ADR 0005)
@@ -96,7 +96,7 @@ La ingesta es incremental e idempotente ([ADR 0009](adr/0009-incremental-idempot
 | [0001](adr/0001-pgvector-over-dedicated-vector-db.md) | pgvector frente a una base de datos vectorial dedicada | Aceptado |
 | [0002](adr/0002-section-based-chunking.md) | Chunking por secciones | Propuesto |
 | [0003](adr/0003-multilingual-embedding-model.md) | Modelo de embeddings multilingüe | Propuesto |
-| [0004](adr/0004-hybrid-search-with-reranker.md) | Búsqueda híbrida con reranker | Propuesto |
+| [0004](adr/0004-hybrid-search-with-reranker.md) | Búsqueda híbrida con reranker | Rechazado |
 | [0005](adr/0005-sql-catalog-with-tool-calling.md) | Catálogo en SQL con tool calling frente a text-to-SQL | Aceptado |
 | [0006](adr/0006-llm-provider-abstraction.md) | Abstracción del proveedor de LLM | Aceptado |
 | [0007](adr/0007-extensible-catalog-model.md) | Modelo de catálogo extensible | Aceptado |

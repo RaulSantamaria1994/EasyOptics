@@ -132,7 +132,8 @@ Como mantenedor, quiero comparar las variantes de búsqueda y añadir las métri
 
 ## Decisiones que se toman en la fase
 
-- Método de fusión, número de candidatos y modelo reranker ([ADR 0004](../adr/0004-hybrid-search-with-reranker.md)). **Fusión fijada en la issue 5 (#176):**
+- Método de fusión, número de candidatos y modelo reranker ([ADR 0004](../adr/0004-hybrid-search-with-reranker.md)). **Decidido en la issue 7 (#178): se mantiene la búsqueda solo vectorial y el ADR 0004 queda «Rechazado».** Ninguna variante híbrida alcanza a la vectorial. La vectorial con reranker y 20 candidatos mejora sin regresión, pero queda al límite de NFR-006 y se eligió con el mismo dataset. La fusión y el reranker quedan como variantes evaluables. Historial:
+- **Fusión fijada en la issue 5 (#176):**
   - **Método:** Reciprocal Rank Fusion con *k* = 60 (Cormack, Clarke y Büttcher, SIGIR 2009, doi 10.1145/1571941.1572114). Se fusiona por el id del fragmento y el desempate es por el menor id.
   - **Parámetros configurables:** peso del ranking léxico (1,0 por defecto, una extensión del artículo) y candidatos por búsqueda (50 por defecto). Sus valores finales se fijan en la issue 7.
   - **Medición** con `easyoptics-eval run --repetitions 5`, componente léxico `spanish` salvo que se indique otra cosa:
@@ -172,7 +173,7 @@ Como mantenedor, quiero comparar las variantes de búsqueda y añadir las métri
   - La pregunta se normaliza con una configuración de una lista cerrada (`english`, `spanish` o `simple`), con `spanish` por defecto.
   - Sus términos se combinan con OR y el orden es por `ts_rank_cd`.
   - Medición de la búsqueda solo léxica (84 preguntas `guides`, una pasada): `spanish` 0,4643 (`en` 0,4762, `es` 0,4524), `english` 0,3214 (`en` 0,5476, `es` 0,0952) y `simple` 0,2262. Con AND, 0.
-  - La configuración definitiva se decide en la issue 7, midiendo la búsqueda híbrida.
+  - La configuración definitiva se decide en la issue 7, midiendo la búsqueda híbrida. **Resultado (#178):** con las tres configuraciones, la híbrida queda por debajo de la vectorial, así que la búsqueda léxica no se usa por defecto, y `spanish` queda solo para las variantes evaluables.
 - Umbrales y tolerancias de las métricas de respuesta (NFR-010, [EVALUATION.md](../EVALUATION.md), sección 6.1).
 
 ## Issues

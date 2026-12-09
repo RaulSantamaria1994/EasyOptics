@@ -179,7 +179,7 @@ Un cambio tiene una regresión si ocurre cualquiera de estas cosas:
 |---|---|---|
 | Tamaño máximo, solapamiento y tratamiento de tablas del chunking | [ADR 0002](adr/0002-section-based-chunking.md) | F4 |
 | Modelo de embeddings | [ADR 0003](adr/0003-multilingual-embedding-model.md) | F4 |
-| Método de fusión, número de candidatos y reranker | [ADR 0004](adr/0004-hybrid-search-with-reranker.md) | F5 |
+| Método de fusión, número de candidatos y reranker | [ADR 0004](adr/0004-hybrid-search-with-reranker.md), rechazado en #178: solo vectorial | F5 |
 | Modelo de generación y modelo juez | [ADR 0006](adr/0006-llm-provider-abstraction.md) y el ADR de F4 (sección 2) | F4 |
 | Activar un modelo de embeddings nuevo | [ADR 0010](adr/0010-embedding-versioning.md) | Cuando ocurra |
 | Valores de los límites por petición | SEC-002 del [modelo de amenazas](security/THREAT-MODEL.md) | F8 |
