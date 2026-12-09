@@ -49,6 +49,10 @@ from easyoptics.infrastructure.corpus_validation_repository import (
 from easyoptics.infrastructure.embedding_repository import PostgresEmbeddingRepository
 from easyoptics.infrastructure.git_fingerprint import GitInputFingerprinter
 from easyoptics.infrastructure.golden_dataset import load_golden_dataset
+from easyoptics.infrastructure.lexical_retriever import (
+    DEFAULT_QUESTION_TS_CONFIG,
+    PostgresLexicalRetriever,
+)
 from easyoptics.infrastructure.manifest import load_source_manifest
 from easyoptics.infrastructure.ollama_embeddings import (
     DEFAULT_OLLAMA_PORT,
@@ -288,6 +292,13 @@ def build_vector_retriever(
         embedding_model,
         use_active_model=use_active_model,
     )
+
+
+def build_lexical_retriever(
+    engine: Engine, *, ts_config: str = DEFAULT_QUESTION_TS_CONFIG
+) -> PostgresLexicalRetriever:
+    """Wire `PostgresLexicalRetriever` using a read-only `easyoptics_query` engine."""
+    return PostgresLexicalRetriever(engine, ts_config=ts_config)
 
 
 def run_cli(argv: Sequence[str] | None = None) -> None:
