@@ -186,10 +186,11 @@ La CLI `easyoptics-ingest` gestiona el ciclo completo de las fuentes documentale
 
 1. **Variables de entorno en `.env`:** `DATABASE_URL` y `EASYOPTICS_INGEST_DB_PASSWORD`. La CLI sustituye siempre el usuario de `DATABASE_URL` por el rol `easyoptics_ingest` (`SEC-004`), sin privilegios de cambio de esquema.
 2. **Base de datos migrada:** tener PostgreSQL levantado y las migraciones aplicadas (`uv run --env-file .env alembic upgrade head`).
-3. **Fuentes registradas y descargadas a mano:** cada PDF vive en `data/` (`<source_id>.pdf`) con su entrada comprobada en [data/sources.manifest.yaml](../data/sources.manifest.yaml) ([DATA-SOURCES.md](compliance/DATA-SOURCES.md), sección 2). Los PDF nunca se suben a git ([ADR 0011](adr/0011-data-storage-location.md)).
+3. **Modelo de embeddings (opcional en `ingest`, obligatorio en `embed`):** `EASYOPTICS_EMBEDDING_MODEL` y, si quieres fijarlos, `EASYOPTICS_EMBEDDING_VERSION` y `EASYOPTICS_EMBEDDING_DIMENSIONS` en `.env`. También se pueden pasar como opciones. El modelo elegido es `bge-m3:567m` ([ADR 0003](adr/0003-multilingual-embedding-model.md)), servido por Ollama solo en local (sección [Modelos locales](#modelos-locales-ollama)).
+4. **Fuentes registradas y descargadas a mano:** cada PDF vive en `data/` (`<source_id>.pdf`) con su entrada comprobada en [data/sources.manifest.yaml](../data/sources.manifest.yaml) ([DATA-SOURCES.md](compliance/DATA-SOURCES.md), sección 2). Los PDF nunca se suben a git ([ADR 0011](adr/0011-data-storage-location.md)).
 
 > [!NOTE]
-> En la Fase 3, `easyoptics-ingest ingest` aún no invoca un modelo real de embeddings (se conecta en la Fase 4) y omite las fuentes con `kind: catalog` (se importan en la Fase 6).
+> `easyoptics-ingest ingest` genera los embeddings de los fragmentos nuevos solo si se indica un modelo (`--embedding-model` o `EASYOPTICS_EMBEDDING_MODEL`). Omite las fuentes con `kind: catalog`, que se importan en la Fase 6.
 
 ### Subcomandos
 
@@ -252,6 +253,13 @@ uv run --env-file .env easyoptics-ingest --help
   uv run --env-file .env easyoptics-ingest non-commercial
   ```
 
+- **7. Embeddings sobre versiones ya ingeridas** ([ADR 0010](adr/0010-embedding-versioning.md)): genera solo los vectores que faltan para el modelo indicado y reutiliza los que ya existen. Si se omiten, `--version` y `--dimensions` se consultan a Ollama. `--status` se puede repetir. `--activate` marca el modelo como activo y retira el anterior. Para el corpus publicado con el modelo elegido:
+
+  ```bash
+  uv run --env-file .env easyoptics-ingest embed --model bge-m3:567m --status published --activate
+  uv run --env-file .env easyoptics-ingest embed --model bge-m3:567m --source-id <id>
+  ```
+
 ## Modelos locales (Ollama)
 
 Por decisión del [ADR 0012](adr/0012-local-model-runtime-and-models.md), el entorno de ejecución local es **Ollama** (`v0.40.21`) y el modelo inicial de generación y juez es `qwen3:14b-q4_K_M`. Según `SEC-013` y la amenaza `T-17` del [modelo de amenazas](security/THREAT-MODEL.md), el servicio solo debe aceptar conexiones desde la propia máquina (`127.0.0.1`).
@@ -312,7 +320,91 @@ Aunque Ollama escucha por defecto en `127.0.0.1:11434`, fija explícitamente `OL
 
 ## Evaluación
 
-**Disponible desde la Fase 4.** El runner de evaluación llega en la Fase 4 (ver el [plan de evaluación](EVALUATION.md)).
+La CLI `easyoptics-eval` valida el dataset dorado, ejecuta la evaluación y comprueba regresiones según el [plan de evaluación](EVALUATION.md), secciones 5 a 7. La evaluación corre en la máquina del autor ([ADR 0012](adr/0012-local-model-runtime-and-models.md)), y el PR lleva su informe.
+
+### Requisitos previos
+
+1. PostgreSQL levantado y migrado (sección [Base de datos](#base-de-datos)).
+2. Corpus publicado con los embeddings de `bge-m3:567m` y el modelo activo (subcomando 7 de [Ingesta del corpus](#ingesta-del-corpus)).
+3. Ollama escuchando solo en local, con `bge-m3:567m` descargado (`ollama pull bge-m3:567m`).
+4. `EASYOPTICS_QUERY_DB_PASSWORD` en `.env`: la evaluación consulta con el rol de solo lectura `easyoptics_query` (SEC-004).
+
+### Validar el dataset dorado
+
+Comprueba el formato de `eval/golden/`, los IDs y las fuentes frente a [data/sources.manifest.yaml](../data/sources.manifest.yaml). No necesita base de datos ni modelos:
+
+```bash
+uv run --env-file .env easyoptics-eval validate-dataset
+```
+
+Escribe `VALIDATED_DATASET total=… validated=… drafts=… retired_ids=…` y una línea `CATEGORY <categoría>: <número>` por categoría. Devuelve `0` si el dataset es válido y `1` si no lo es.
+
+### Ejecutar la evaluación
+
+- **Una pasada, para depurar:** no exige commit y no sirve como informe de un PR. Sin `--output`, el informe JSON sale por la salida estándar:
+
+  ```bash
+  uv run --env-file .env easyoptics-eval run --embedding-model bge-m3:567m --top-k 5
+  ```
+
+- **Informe para un PR:** 5 repeticiones con *k* = 5 ([EVALUATION.md](EVALUATION.md), sección 6.2). Se ejecuta después del último commit que toca alguna ruta evaluada:
+  - `src/easyoptics/`
+  - `migrations/`
+  - `eval/golden/`
+  - `data/sources.manifest.yaml`
+  - `pyproject.toml`
+  - `uv.lock`
+
+  Falla si esas rutas tienen cambios sin commit o si cambian mientras corre. Después se hace commit del informe:
+
+  ```bash
+  uv run --env-file .env easyoptics-eval run --embedding-model bge-m3:567m --top-k 5 --repetitions 5 --output eval/reports/pr.json
+  git add eval/reports/pr.json
+  git commit -m "test: refresh evaluation report"
+  ```
+
+  El informe guarda la huella de las rutas evaluadas. Un commit posterior que solo cambie otras rutas, como la documentación, no obliga a repetirlo.
+
+### Comprobar regresiones en local
+
+El check `evaluation` de la CI ([GITHUB-SETTINGS.md](GITHUB-SETTINGS.md)) ejecuta `easyoptics-eval check`, sin modelos ni base de datos. Hace lo siguiente:
+
+- Mira qué rutas cambia el PR. Si no toca ninguna ruta evaluada ni `eval/baseline/`, no exige informe.
+- Si exige informe, comprueba que la huella de `eval/reports/pr.json` corresponde al último commit.
+- Aplica las tres reglas de regresión con la línea base y los umbrales ([eval/regression.yaml](../eval/regression.yaml)) de la rama base.
+
+Para reproducirlo antes de subir la rama, con `staging` como rama base:
+
+- Bash:
+
+  ```bash
+  git fetch origin staging
+  tmp="$(mktemp -d)"
+  git diff --name-only origin/staging...HEAD > "$tmp/changed.txt"
+  git show origin/staging:eval/baseline/retrieval.json > "$tmp/baseline.json"
+  git show origin/staging:eval/regression.yaml > "$tmp/regression.yaml"
+  uv run easyoptics-eval check --changed-files "$tmp/changed.txt" --baseline "$tmp/baseline.json" --config "$tmp/regression.yaml"
+  ```
+
+- PowerShell (las redirecciones pasan por `cmd /c` porque `>` de Windows PowerShell 5.1 escribe en UTF-16):
+
+  ```powershell
+  git fetch origin staging
+  $tmp = Join-Path $env:TEMP "easyoptics-eval-check"
+  New-Item -ItemType Directory -Force $tmp | Out-Null
+  cmd /c "git diff --name-only origin/staging...HEAD > `"$tmp\changed.txt`""
+  cmd /c "git show origin/staging:eval/baseline/retrieval.json > `"$tmp\baseline.json`""
+  cmd /c "git show origin/staging:eval/regression.yaml > `"$tmp\regression.yaml`""
+  uv run easyoptics-eval check --changed-files "$tmp\changed.txt" --baseline "$tmp\baseline.json" --config "$tmp\regression.yaml"
+  ```
+
+Posibles resultados:
+
+| Salida | Código | Significado |
+|---|---|---|
+| `EVALUATION_NOT_REQUIRED` | `0` | El PR no toca ninguna ruta evaluada |
+| `EVALUATION_CHECK_PASSED` | `0` | El informe corresponde al último commit y no hay regresión |
+| `EVALUATION_CHECK_FAILED` | `1` | Una línea `VIOLATION` por cada problema: falta el informe, la huella no coincide o se incumple una regla |
 
 ## Arranque
 
