@@ -109,6 +109,7 @@ Antes de usar la faithfulness para comparar con la línea base, el experto punt�
 ## 5. Línea base
 
 - La línea base es el resultado de la evaluación sobre el sistema fusionado en `staging`. Se guarda en git junto con la configuración que la produjo: versiones de los modelos de generación, juez, embeddings y reranker, versión de los prompts y versión del dataset.
+- La línea base de recuperación está en [eval/baseline/retrieval.json](../eval/baseline/retrieval.json) (#142). La versión del dataset y la del manifiesto de fuentes se registran como el SHA-256 de cada archivo en git en el commit medido, con finales de línea LF.
 - La primera línea base se mide en F4 y contiene las métricas de recuperación y su latencia. Las demás métricas entran cuando existe su componente: las de respuesta en F5, las de catálogo en F6 y la elección de herramienta en F7, cada una en un PR que lo dice expresamente (NFR-009).
 - **Solo cambia en un PR que lo diga expresamente y que apruebe el humano.** Un PR que mejora el sistema propone la nueva línea base en el mismo PR.
 - Cuando cambia el dataset dorado, se vuelve a medir la línea base con el sistema sin cambios, en su propio PR.
