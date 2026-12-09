@@ -36,22 +36,7 @@ _SET_HNSW_OPTIONS_SQL = text(
 )
 
 
-def vector_search_sql(dimensions: int) -> TextClause:
-    """Vector search over the HNSW expression index of a model (#175).
-
-    The index is on `embedding::vector(<dimensions>)` and a cast type modifier
-    cannot be a bind parameter, so the dimension is written into the SQL. It comes
-    only from `embedding_model.dimensions` and is validated here as a positive
-    integer; every other value, including the query vector, stays a bind
-    parameter (article IV). Ordering is by distance only, so the index provides it.
-    """
-    if isinstance(dimensions, bool) or not isinstance(dimensions, int):
-        raise TypeError("dimensions must be an integer")
-    if dimensions <= 0:
-        raise ValueError("dimensions must be a positive integer")
-    vector_type = f"vector({dimensions})"
-    return text(
-        f"""
+_VECTOR_SEARCH_TEMPLATE = """
         SELECT c.source_id,
                c.section_path,
                c.page_start,
@@ -69,7 +54,25 @@ def vector_search_sql(dimensions: int) -> TextClause:
         ORDER BY ce.embedding::{vector_type} <=> CAST(:query_embedding AS {vector_type})
         LIMIT :top_k
         """
-    )
+
+
+def vector_search_sql(dimensions: int) -> TextClause:
+    """Vector search over the HNSW expression index of a model (#175).
+
+    The index is on `embedding::vector(<dimensions>)` and a cast type modifier
+    cannot be a bind parameter, so the dimension is written into the SQL. It comes
+    only from `embedding_model.dimensions` and is validated here as a positive
+    integer; every other value, including the query vector, stays a bind
+    parameter (article IV). Ordering is by distance only, so the index provides it.
+    """
+    if isinstance(dimensions, bool) or not isinstance(dimensions, int):
+        raise TypeError("dimensions must be an integer")
+    if dimensions <= 0:
+        raise ValueError("dimensions must be a positive integer")
+    vector_type = f"vector({dimensions})"
+    # Only the validated integer above is formatted in; values are bind params.
+    sql = _VECTOR_SEARCH_TEMPLATE.format(vector_type=vector_type)  # nosec B608
+    return text(sql)
 
 
 class PostgresVectorRetriever:

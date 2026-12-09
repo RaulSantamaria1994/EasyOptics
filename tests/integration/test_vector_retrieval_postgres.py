@@ -24,6 +24,7 @@ from easyoptics.bootstrap import (
     build_vector_retriever,
 )
 from easyoptics.domain.embeddings import EmbeddingModelInfo
+from easyoptics.infrastructure.vector_retriever import vector_search_sql
 
 pytestmark = pytest.mark.integration
 
@@ -243,3 +244,97 @@ def test_embed_existing_versions_and_vector_retrieve_published_only(
                     "UPDATE embedding_model SET status = 'retired' WHERE version = 'v2'"
                 )
             )
+
+
+def _publish_two_sources(tmp_path: Path, ingest_engine: Engine) -> None:
+    data_dir = tmp_path / "data"
+    data_dir.mkdir()
+    pdf_a = _simple_pdf(
+        [("F2", 18, "1. Tear Film"), ("F1", 12, "Dry eye and tear film guidance.")]
+    )
+    pdf_b = _simple_pdf(
+        [("F2", 18, "1. Myopia Control"), ("F1", 12, "Myopia management guidance.")]
+    )
+    (data_dir / "src-a.pdf").write_bytes(pdf_a)
+    (data_dir / "src-b.pdf").write_bytes(pdf_b)
+    manifest_path = data_dir / "sources.manifest.yaml"
+    _write_manifest(manifest_path, [("src-a", pdf_a), ("src-b", pdf_b)])
+    build_ingest_use_case(ingest_engine, embedding_model=None).execute(
+        data_dir=data_dir, manifest_path=manifest_path
+    )
+    build_validate_use_case(ingest_engine).execute(manifest_path=manifest_path)
+    for source_id in ("src-a", "src-b"):
+        build_review_use_case(ingest_engine).approve(source_id=source_id)
+        build_publish_use_case(ingest_engine).publish(source_id=source_id)
+
+
+def test_hnsw_index_of_active_model_is_created_used_and_scoped(
+    tmp_path: Path,
+    alembic_config: Config,
+    ingest_engine: Engine,
+    query_engine: Engine,
+) -> None:
+    _publish_two_sources(tmp_path, ingest_engine)
+    for version in ("v1", "v2"):
+        build_embed_corpus_use_case(
+            ingest_engine, embedding_model=_DeterministicKeywordEmbedder(version)
+        ).execute(activate=True)
+
+    # The head migration ran before any model existed, so it created no index.
+    # Re-running it with v2 active creates the index of v2 only (#175).
+    command.downgrade(alembic_config, "-1")
+    command.upgrade(alembic_config, "head")
+
+    with query_engine.connect() as conn:
+        v2_id = conn.execute(
+            text("SELECT id FROM embedding_model WHERE status = 'active'")
+        ).scalar_one()
+        indexes = (
+            conn.execute(
+                text(
+                    "SELECT indexname FROM pg_indexes "
+                    "WHERE indexname LIKE 'ix_chunk_embedding_hnsw_model_%'"
+                )
+            )
+            .scalars()
+            .all()
+        )
+        published_chunks = conn.execute(
+            text("SELECT count(*) FROM chunk WHERE status = 'published'")
+        ).scalar_one()
+    index_name = f"ix_chunk_embedding_hnsw_model_{v2_id}"
+    assert indexes == [index_name]
+
+    with query_engine.begin() as conn:
+        conn.execute(text("SET LOCAL enable_seqscan = off"))
+        plan = "\n".join(
+            conn.execute(
+                text(f"EXPLAIN {vector_search_sql(3).text}"),
+                {"query_embedding": "[1,0,0]", "model_id": v2_id, "top_k": 5},
+            ).scalars()
+        )
+    assert index_name in plan
+
+    # Only vectors of the active model: each published chunk appears once even
+    # though v1 stored a vector for every chunk too.
+    retriever = build_vector_retriever(
+        query_engine,
+        embedding_model=_DeterministicKeywordEmbedder("v2"),
+        use_active_model=True,
+    )
+    results = retriever.retrieve("dry eye tear film", top_k=50)
+    assert len(results) == published_chunks
+    assert results[0].source_id == "src-a"
+    scores = [chunk.score or 0.0 for chunk in results]
+    assert all(chunk.score is not None for chunk in results)
+    assert scores == sorted(scores, reverse=True)
+
+    command.downgrade(alembic_config, "-1")
+    with query_engine.connect() as conn:
+        remaining = conn.execute(
+            text(
+                "SELECT count(*) FROM pg_indexes "
+                "WHERE indexname LIKE 'ix_chunk_embedding_hnsw_model_%'"
+            )
+        ).scalar_one()
+    assert remaining == 0
