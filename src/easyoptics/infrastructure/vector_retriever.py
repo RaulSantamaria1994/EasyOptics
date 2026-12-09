@@ -37,7 +37,8 @@ _SET_HNSW_OPTIONS_SQL = text(
 
 
 _VECTOR_SEARCH_TEMPLATE = """
-        SELECT c.source_id,
+        SELECT c.id,
+               c.source_id,
                c.section_path,
                c.page_start,
                c.page_end,
@@ -153,11 +154,12 @@ class PostgresVectorRetriever:
 
         return tuple(
             RetrievedChunk(
-                source_id=str(row[0]),
-                section_path=tuple(str(part) for part in (row[1] or ())),
-                page_start=int(row[2]),
-                page_end=int(row[3]),
-                score=float(row[4]),
+                source_id=str(row[1]),
+                section_path=tuple(str(part) for part in (row[2] or ())),
+                page_start=int(row[3]),
+                page_end=int(row[4]),
+                score=float(row[5]),
+                chunk_id=int(row[0]),
             )
             for row in rows
         )

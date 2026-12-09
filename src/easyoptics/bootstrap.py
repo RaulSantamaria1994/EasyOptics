@@ -20,6 +20,13 @@ from easyoptics.application.evaluation import (
     RunEvaluationUseCase,
     ValidateGoldenDatasetUseCase,
 )
+from easyoptics.application.hybrid_retrieval import (
+    DEFAULT_CANDIDATES,
+    DEFAULT_LEXICAL_WEIGHT,
+    HybridRetriever,
+    RetrievalMode,
+    RetrievalSettings,
+)
 from easyoptics.application.ingestion import IngestCorpusUseCase
 from easyoptics.application.publication import (
     PublishCorpusUseCase,
@@ -301,6 +308,49 @@ def build_lexical_retriever(
     return PostgresLexicalRetriever(engine, ts_config=ts_config)
 
 
+def build_evaluation_retriever(
+    settings: RetrievalSettings,
+    *,
+    embedding_model: EmbeddingModel | None,
+    engine_factory: Callable[[], Engine],
+) -> ChunkRetriever | None:
+    """Wire the retriever `easyoptics-eval run` evaluates (#176, decision 5).
+
+    Vector without an embedding model keeps the former behaviour: no retriever.
+    Options of another variant are rejected so a report never hides them.
+    """
+    mode = settings.mode
+    if mode is not RetrievalMode.HYBRID and (
+        settings.candidates != DEFAULT_CANDIDATES
+        or settings.lexical_weight != DEFAULT_LEXICAL_WEIGHT
+    ):
+        raise ValueError("--candidates and --lexical-weight need --retrieval hybrid")
+    if mode is RetrievalMode.VECTOR and settings.lexical_ts_config is not None:
+        raise ValueError("--lexical-ts-config needs --retrieval lexical or hybrid")
+    ts_config = settings.lexical_ts_config or DEFAULT_QUESTION_TS_CONFIG
+    if mode is RetrievalMode.LEXICAL:
+        return build_lexical_retriever(engine_factory(), ts_config=ts_config)
+    if embedding_model is None:
+        if mode is RetrievalMode.HYBRID:
+            raise ValueError("--retrieval hybrid needs an embedding model")
+        return None
+
+    engine = engine_factory()
+    vector = build_vector_retriever(
+        engine,
+        embedding_model=embedding_model,
+        use_active_model=settings.use_active_model,
+    )
+    if mode is RetrievalMode.VECTOR:
+        return vector
+    return HybridRetriever(
+        vector,
+        build_lexical_retriever(engine, ts_config=ts_config),
+        candidates=settings.candidates,
+        lexical_weight=settings.lexical_weight,
+    )
+
+
 def run_cli(argv: Sequence[str] | None = None) -> None:
     """Run the ingestion CLI: the `easyoptics-ingest` command."""
     engine: Engine | None = None
@@ -419,27 +469,22 @@ def run_eval_cli(argv: Sequence[str] | None = None) -> None:
     """Run the evaluation CLI: the `easyoptics-eval` command."""
     query_engine: Engine | None = None
 
-    def make_run_use_case(
-        manifest_path: Path,
-        embedding_model: str | None,
-        embedding_version: str | None,
-        embedding_dimensions: int | None,
-        use_active_model: bool,
-    ) -> RunEvaluationCliUseCase:
+    def make_engine() -> Engine:
         nonlocal query_engine
+        query_engine = create_engine(load_query_database_url(), pool_pre_ping=True)
+        return query_engine
+
+    def make_run_use_case(
+        manifest_path: Path, settings: RetrievalSettings
+    ) -> RunEvaluationCliUseCase:
         model = build_embedding_model_from_env(
-            model_name=embedding_model,
-            version=embedding_version,
-            dimensions=embedding_dimensions,
+            model_name=settings.embedding_model,
+            version=settings.embedding_version,
+            dimensions=settings.embedding_dimensions,
         )
-        retriever: PostgresVectorRetriever | None = None
-        if model is not None:
-            query_engine = create_engine(load_query_database_url(), pool_pre_ping=True)
-            retriever = build_vector_retriever(
-                query_engine,
-                embedding_model=model,
-                use_active_model=use_active_model,
-            )
+        retriever = build_evaluation_retriever(
+            settings, embedding_model=model, engine_factory=make_engine
+        )
         return build_run_evaluation_cli_use_case(
             manifest_path,
             retriever=retriever,

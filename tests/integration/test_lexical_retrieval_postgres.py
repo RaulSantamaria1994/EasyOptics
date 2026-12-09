@@ -28,6 +28,8 @@ def test_lexical_retrieval_ranks_published_chunks_and_hides_retired(
     results = retriever.retrieve("tear film guidance", top_k=10)
     assert {chunk.source_id for chunk in results} == {"src-a", "src-b"}
     assert results[0].source_id == "src-a"
+    chunk_ids = [chunk.chunk_id for chunk in results]
+    assert None not in chunk_ids and len(set(chunk_ids)) == len(chunk_ids)
     scores = [chunk.score or 0.0 for chunk in results]
     assert scores == sorted(scores, reverse=True)
 

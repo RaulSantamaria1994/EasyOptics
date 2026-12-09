@@ -59,6 +59,7 @@ class RetrievedChunk:
     page_start: int
     page_end: int
     score: float | None = None
+    chunk_id: int | None = None
 
 
 @dataclass(frozen=True, slots=True)
