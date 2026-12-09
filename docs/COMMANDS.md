@@ -356,6 +356,19 @@ Escribe `VALIDATED_DATASET total=… validated=… drafts=… retired_ids=…` y
   uv run --env-file .env easyoptics-eval run --embedding-model bge-m3:567m --top-k 5
   ```
 
+- **Variante de recuperación** (#176): `--retrieval vector|lexical|hybrid`, con `vector` por defecto, que es la que mide la línea base.
+  - `lexical`: búsqueda de texto completo. No necesita modelo de embeddings.
+  - `hybrid`: fusión de las dos con Reciprocal Rank Fusion (*k* = 60). Necesita modelo de embeddings.
+  - Opciones de `hybrid`: `--candidates` (fragmentos que se piden a cada búsqueda, 50 por defecto) y `--lexical-weight` (peso del ranking léxico; el vectorial pesa 1,0; 1,0 por defecto).
+  - Opción de `lexical` y `hybrid`: `--lexical-ts-config english|spanish|simple` (configuración aplicada a la pregunta, `spanish` por defecto).
+  - Una opción de otra variante devuelve un error, para que el informe no la oculte.
+
+  ```bash
+  uv run --env-file .env easyoptics-eval run --embedding-model bge-m3:567m --top-k 5 --retrieval hybrid --candidates 50 --lexical-weight 0.5
+  ```
+
+  El informe todavía no registra la variante ni sus opciones (#183). El informe de un PR se genera siempre con la variante por defecto.
+
 - **Informe para un PR:** 5 repeticiones con *k* = 5 ([EVALUATION.md](EVALUATION.md), sección 6.2). Se ejecuta después del último commit que toca alguna ruta evaluada:
   - `src/easyoptics/`
   - `migrations/`
