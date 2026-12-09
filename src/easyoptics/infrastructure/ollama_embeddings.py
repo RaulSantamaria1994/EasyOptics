@@ -24,48 +24,105 @@ def validate_ollama_port(port: int) -> int:
     return port
 
 
-def _default_http_json_request(
-    port: int,
-    method: str,
-    path: str,
-    payload: Mapping[str, Any] | None,
-    timeout: float,
-) -> dict[str, Any]:
-    body: bytes | None = None
-    headers: dict[str, str] = {}
-    if payload is not None:
-        body = json.dumps(payload).encode("utf-8")
-        headers["Content-Type"] = "application/json"
+# Connection-level failures of a reused keep-alive connection, after which the
+# request is sent once more on a new connection (#192).
+_STALE_CONNECTION_ERRORS = (
+    http.client.RemoteDisconnected,
+    http.client.CannotSendRequest,
+    ConnectionResetError,
+    BrokenPipeError,
+)
 
-    conn = http.client.HTTPConnection(LOCAL_OLLAMA_HOST, port, timeout=timeout)
-    try:
-        conn.request(method, path, body=body, headers=headers)
-        response = conn.getresponse()
-        raw = response.read()
-    except OSError as exc:
-        raise OllamaError(
-            f"Failed to connect to local Ollama at {LOCAL_OLLAMA_HOST}:{port}: {exc}"
-        ) from exc
-    finally:
-        conn.close()
 
-    if response.status >= 400:
-        detail = raw.decode("utf-8", errors="replace").strip()
-        raise OllamaError(
-            f"Ollama returned HTTP {response.status} for {method} {path}: {detail}"
+class LocalOllamaHttpClient:
+    """JSON client for the local Ollama that reuses one HTTP/1.1 connection.
+
+    Opening a connection per call left thousands of local ports in TIME_WAIT
+    during long reranked evaluations and exhausted them on Windows (#192). The
+    host is fixed to loopback (SEC-013). Ollama requests are read-only, so a
+    request that failed because the reused connection was closed is sent once
+    more on a new one; HTTP errors are never retried.
+    """
+
+    def __init__(
+        self,
+        port: int,
+        timeout: float,
+        *,
+        connection_factory: (
+            Callable[[str, int, float], http.client.HTTPConnection] | None
+        ) = None,
+    ) -> None:
+        """Initialize the client; the connection opens on the first request."""
+        self._port = validate_ollama_port(port)
+        self._timeout = timeout
+        self._factory = connection_factory or (
+            lambda host, port, timeout: http.client.HTTPConnection(
+                host, port, timeout=timeout
+            )
         )
-    try:
-        decoded: Any = json.loads(raw.decode("utf-8"))
-    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
-        raise OllamaError(
-            f"Invalid JSON from Ollama for {method} {path}: {exc}"
-        ) from exc
-    if not isinstance(decoded, dict):
-        raise OllamaError(
-            f"Expected JSON object from Ollama for {method} {path}, "
-            f"got {type(decoded).__name__}"
-        )
-    return decoded
+        self._conn: http.client.HTTPConnection | None = None
+
+    def close(self) -> None:
+        """Close the current connection, if any."""
+        if self._conn is not None:
+            self._conn.close()
+            self._conn = None
+
+    def _send(
+        self, method: str, path: str, body: bytes | None, headers: dict[str, str]
+    ) -> tuple[int, bytes]:
+        if self._conn is None:
+            self._conn = self._factory(LOCAL_OLLAMA_HOST, self._port, self._timeout)
+        self._conn.request(method, path, body=body, headers=headers)
+        response = self._conn.getresponse()
+        return response.status, response.read()
+
+    def request(
+        self, method: str, path: str, payload: Mapping[str, Any] | None
+    ) -> dict[str, Any]:
+        """Send one JSON request and return the decoded JSON object."""
+        body: bytes | None = None
+        headers: dict[str, str] = {}
+        if payload is not None:
+            body = json.dumps(payload).encode("utf-8")
+            headers["Content-Type"] = "application/json"
+
+        try:
+            try:
+                status, raw = self._send(method, path, body, headers)
+            except _STALE_CONNECTION_ERRORS:
+                self.close()
+                status, raw = self._send(method, path, body, headers)
+        except OSError as exc:
+            self.close()
+            raise OllamaError(
+                f"Failed to connect to local Ollama at {LOCAL_OLLAMA_HOST}:"
+                f"{self._port}: {exc}"
+            ) from exc
+        except http.client.HTTPException as exc:
+            self.close()
+            raise OllamaError(
+                f"Invalid HTTP exchange with local Ollama for {method} {path}: {exc}"
+            ) from exc
+
+        if status >= 400:
+            detail = raw.decode("utf-8", errors="replace").strip()
+            raise OllamaError(
+                f"Ollama returned HTTP {status} for {method} {path}: {detail}"
+            )
+        try:
+            decoded: Any = json.loads(raw.decode("utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+            raise OllamaError(
+                f"Invalid JSON from Ollama for {method} {path}: {exc}"
+            ) from exc
+        if not isinstance(decoded, dict):
+            raise OllamaError(
+                f"Expected JSON object from Ollama for {method} {path}, "
+                f"got {type(decoded).__name__}"
+            )
+        return decoded
 
 
 class OllamaEmbeddingModel:
@@ -106,10 +163,8 @@ class OllamaEmbeddingModel:
         self._timeout = timeout
         self._explicit_version = cleaned_version
         self._explicit_dimensions = dimensions
-        self._request_fn = request_fn or (
-            lambda method, path, payload: _default_http_json_request(
-                self._port, method, path, payload, self._timeout
-            )
+        self._request_fn = (
+            request_fn or LocalOllamaHttpClient(self._port, self._timeout).request
         )
         self._cached_info: EmbeddingModelInfo | None = (
             EmbeddingModelInfo(
