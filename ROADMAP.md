@@ -13,7 +13,7 @@ El estado del proyecto vive en este archivo y en GitHub (issues, PRs y milestone
 | F2 Cimientos técnicos | [F2 Cimientos](https://github.com/RaulSantamaria1994/EasyOptics/milestone/3) | Completada |
 | F3 Ingesta y corpus | [F3 Ingesta](https://github.com/RaulSantamaria1994/EasyOptics/milestone/4) | Completada |
 | F4 Evaluación | [F4 Evaluación](https://github.com/RaulSantamaria1994/EasyOptics/milestone/5) | Completada |
-| F5 RAG de guías | [F5 RAG de guías](https://github.com/RaulSantamaria1994/EasyOptics/milestone/6) | Pendiente |
+| F5 RAG de guías | [F5 RAG de guías](https://github.com/RaulSantamaria1994/EasyOptics/milestone/6) | En curso |
 | F6 Catálogos de productos | [F6 Catálogos](https://github.com/RaulSantamaria1994/EasyOptics/milestone/7) | Pendiente |
 | F7 Router | [F7 Router](https://github.com/RaulSantamaria1994/EasyOptics/milestone/8) | Pendiente |
 | F8 Guardrails y seguridad | [F8 Guardrails](https://github.com/RaulSantamaria1994/EasyOptics/milestone/9) | Pendiente |
@@ -128,7 +128,7 @@ Además de su criterio propio, ninguna fase se cierra hasta que:
   - Aviso de finalidad.
   - Medición frente a la línea base.
 - **Criterio de salida:** el RAG de guías responde con citas y la evaluación no muestra regresión frente a la línea base.
-- **Estado:** Pendiente.
+- **Estado:** En curso.
 
 ### F6 Catálogos de productos
 
