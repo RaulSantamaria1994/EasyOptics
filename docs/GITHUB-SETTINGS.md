@@ -47,6 +47,7 @@ Los nombres exactos comprobados en los PRs de GitHub (por ejemplo, PR #88) para 
 | `pip-audit` | `.github/workflows/ci.yml` | Vulnerabilidades en dependencias fijadas de `uv.lock` |
 | `bandit` | `.github/workflows/ci.yml` | Análisis estático de seguridad en `src`, `scripts` y `migrations` |
 | `sbom-licenses` | `.github/workflows/ci.yml` | Generación del SBOM CycloneDX y comprobación contra `license-policy.toml` |
+| `evaluation` | `.github/workflows/ci.yml` | Solo en PRs. Si el PR toca una ruta evaluada, exige `eval/reports/pr.json`, comprueba que su huella corresponde al último commit del PR y aplica las tres reglas de regresión de [EVALUATION.md](EVALUATION.md), sección 6.3, frente a la línea base y los umbrales de la rama base (#143) |
 | `codeql (python)` | `.github/workflows/codeql.yml` | Análisis CodeQL de código Python (`security-extended`) |
 | `codeql (actions)` | `.github/workflows/codeql.yml` | Análisis CodeQL de workflows de GitHub Actions (`security-extended`) |
 
@@ -56,7 +57,7 @@ Los nombres exactos comprobados en los PRs de GitHub (por ejemplo, PR #88) para 
 |---|---|---|
 | `source-branch` | `.github/workflows/branch-policy.yml` | Rechaza todo PR a `main` cuya rama de origen no sea `staging` del propio repositorio (artículo VIII) |
 
-Desde la Fase 4 se añadirá la evaluación frente a la línea base (artículo III).
+El check `evaluation` (artículo III) existe desde la Fase 4 (#143). Lo marca el humano como requerido en `staging` y en `main`. Hasta entonces, no aparece en la lista de checks requeridos comprobados.
 
 > [!NOTE]
 > En los PRs también pueden aparecer checks externos no definidos en los workflows del repositorio (`CodeQL` de `github-advanced-security` y `Socket Security: ...` de `socket-security`); no forman parte de los checks requeridos de la Fase 2. Los agentes no modifican la protección de ramas ([AGENTS.md](../AGENTS.md)): el humano activa estos checks como requeridos en **Settings** → **Branches**.

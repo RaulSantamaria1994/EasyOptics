@@ -117,6 +117,7 @@ Con un único usuario y sin cuentas, el repudio entre usuarios no aplica. T-16 c
 | D-05 | T, E | Dependencia de código vulnerable o maliciosa | Política de licencias (CMP-023). Versiones fijadas, pip-audit y SBOM (SEC-009) | pip-audit y SBOM en la CI (F2) |
 | D-06 | T | LLM, modelo de embeddings o reranker manipulado o de origen no verificable | Solo modelos de origen verificable, con versión fijada y hash registrado (SEC-009) | Revisión del ADR y del PR que añade el modelo |
 | D-07 | I | El corpus o los datos de `data/` se suben a git, lo que incumpliría sus licencias | Exclusiones locales. Añadir archivos por nombre (AGENTS.md). Artículo VII | Revisión humana de la lista de archivos de cada PR |
+| D-08 | T | El informe de evaluación se genera en la máquina del autor ([ADR 0012](../adr/0012-local-model-runtime-and-models.md)), así que la CI no puede demostrar que no se ha editado a mano. Un PR también puede cambiar el propio comprobador o el workflow | El informe guarda la huella de las entradas evaluadas en su commit, y el check `evaluation` la compara con el último commit del PR. La línea base y los umbrales se leen de la rama base, no de la del PR. Artículo VIII: solo el humano fusiona (#143) | Check `evaluation` en la CI. Revisión humana del diff del informe, del comprobador y del workflow en cada PR |
 
 ## 9. Correspondencia con el OWASP Top 10 for LLM Applications 2025
 
