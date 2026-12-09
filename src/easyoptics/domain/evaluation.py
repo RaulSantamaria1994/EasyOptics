@@ -60,6 +60,7 @@ class RetrievedChunk:
     page_end: int
     score: float | None = None
     chunk_id: int | None = None
+    content: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -123,6 +124,16 @@ class ChunkRetriever(Protocol):
 
     def retrieve(self, query: str, *, top_k: int) -> Sequence[RetrievedChunk]:
         """Return up to `top_k` ranked fragments for `query`."""
+        ...
+
+
+class Reranker(Protocol):
+    """Port reordering retrieved fragments by relevance to a query (#177)."""
+
+    def rerank(
+        self, query: str, chunks: Sequence[RetrievedChunk], *, top_k: int
+    ) -> tuple[RetrievedChunk, ...]:
+        """Return up to `top_k` of `chunks`, most relevant first, rescored."""
         ...
 
 

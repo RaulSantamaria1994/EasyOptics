@@ -12,6 +12,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass, replace
 from enum import StrEnum
 
+from easyoptics.application.reranking import DEFAULT_RERANK_CANDIDATES
 from easyoptics.domain.evaluation import ChunkRetriever, RetrievedChunk
 
 RRF_K = 60
@@ -27,6 +28,13 @@ class RetrievalMode(StrEnum):
     HYBRID = "hybrid"
 
 
+class RerankInstruction(StrEnum):
+    """Reranker instructions `easyoptics-eval run` can use (#177)."""
+
+    DOMAIN = "domain"
+    OFFICIAL = "official"
+
+
 @dataclass(frozen=True, slots=True)
 class RetrievalSettings:
     """Retrieval options selected on the command line."""
@@ -39,6 +47,9 @@ class RetrievalSettings:
     candidates: int = DEFAULT_CANDIDATES
     lexical_weight: float = DEFAULT_LEXICAL_WEIGHT
     lexical_ts_config: str | None = None
+    rerank: bool = False
+    rerank_candidates: int = DEFAULT_RERANK_CANDIDATES
+    rerank_instruction: RerankInstruction = RerankInstruction.DOMAIN
 
 
 def _validate_weight(weight: float) -> None:

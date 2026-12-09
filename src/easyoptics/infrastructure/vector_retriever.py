@@ -42,6 +42,7 @@ _VECTOR_SEARCH_TEMPLATE = """
                c.section_path,
                c.page_start,
                c.page_end,
+               c.content,
                1.0 - (ce.embedding::{vector_type}
                       <=> CAST(:query_embedding AS {vector_type})) AS score
         FROM chunk_embedding ce
@@ -158,8 +159,9 @@ class PostgresVectorRetriever:
                 section_path=tuple(str(part) for part in (row[2] or ())),
                 page_start=int(row[3]),
                 page_end=int(row[4]),
-                score=float(row[5]),
+                score=float(row[6]),
                 chunk_id=int(row[0]),
+                content=str(row[5]),
             )
             for row in rows
         )

@@ -30,6 +30,7 @@ def test_lexical_retrieval_ranks_published_chunks_and_hides_retired(
     assert results[0].source_id == "src-a"
     chunk_ids = [chunk.chunk_id for chunk in results]
     assert None not in chunk_ids and len(set(chunk_ids)) == len(chunk_ids)
+    assert all(chunk.content for chunk in results)
     scores = [chunk.score or 0.0 for chunk in results]
     assert scores == sorted(scores, reverse=True)
 

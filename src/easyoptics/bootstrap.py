@@ -24,6 +24,7 @@ from easyoptics.application.hybrid_retrieval import (
     DEFAULT_CANDIDATES,
     DEFAULT_LEXICAL_WEIGHT,
     HybridRetriever,
+    RerankInstruction,
     RetrievalMode,
     RetrievalSettings,
 )
@@ -33,13 +34,21 @@ from easyoptics.application.publication import (
     ReviewCorpusUseCase,
 )
 from easyoptics.application.regression import RegressionCheckUseCase
+from easyoptics.application.reranking import (
+    DEFAULT_RERANK_CANDIDATES,
+    RerankingRetriever,
+)
 from easyoptics.application.retirement import (
     NonCommercialReportUseCase,
     RetireSourceUseCase,
 )
 from easyoptics.application.validation import ValidateStagingUseCase
 from easyoptics.domain.embeddings import EmbeddingModel
-from easyoptics.domain.evaluation import ChunkRetriever, InputFingerprinter
+from easyoptics.domain.evaluation import (
+    ChunkRetriever,
+    InputFingerprinter,
+    Reranker,
+)
 from easyoptics.domain.golden_dataset import GoldenDataset
 from easyoptics.infrastructure.admission import check_directory_admission
 from easyoptics.infrastructure.chunker import SectionChunker
@@ -64,6 +73,11 @@ from easyoptics.infrastructure.manifest import load_source_manifest
 from easyoptics.infrastructure.ollama_embeddings import (
     DEFAULT_OLLAMA_PORT,
     OllamaEmbeddingModel,
+)
+from easyoptics.infrastructure.ollama_reranker import (
+    DOMAIN_INSTRUCTION,
+    OFFICIAL_INSTRUCTION,
+    OllamaReranker,
 )
 from easyoptics.infrastructure.pdf_loader import PdfMinerLoader
 from easyoptics.infrastructure.regression_config import load_regression_config
@@ -308,7 +322,44 @@ def build_lexical_retriever(
     return PostgresLexicalRetriever(engine, ts_config=ts_config)
 
 
+def build_reranker(instruction: RerankInstruction) -> OllamaReranker:
+    """Wire the local reranker with the chosen instruction (#177)."""
+    text = (
+        DOMAIN_INSTRUCTION
+        if instruction is RerankInstruction.DOMAIN
+        else OFFICIAL_INSTRUCTION
+    )
+    return OllamaReranker(instruction=text)
+
+
 def build_evaluation_retriever(
+    settings: RetrievalSettings,
+    *,
+    embedding_model: EmbeddingModel | None,
+    engine_factory: Callable[[], Engine],
+    reranker_factory: Callable[[RerankInstruction], Reranker] = build_reranker,
+) -> ChunkRetriever | None:
+    """Wire the retriever `easyoptics-eval run` evaluates, reranked if asked."""
+    if not settings.rerank and (
+        settings.rerank_candidates != DEFAULT_RERANK_CANDIDATES
+        or settings.rerank_instruction is not RerankInstruction.DOMAIN
+    ):
+        raise ValueError("--rerank-candidates and --rerank-instruction need --rerank")
+    base = _build_base_retriever(
+        settings, embedding_model=embedding_model, engine_factory=engine_factory
+    )
+    if not settings.rerank:
+        return base
+    if base is None:
+        raise ValueError("--rerank needs a retriever: pass an embedding model")
+    return RerankingRetriever(
+        base,
+        reranker_factory(settings.rerank_instruction),
+        candidates=settings.rerank_candidates,
+    )
+
+
+def _build_base_retriever(
     settings: RetrievalSettings,
     *,
     embedding_model: EmbeddingModel | None,

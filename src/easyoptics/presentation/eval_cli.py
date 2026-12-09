@@ -13,10 +13,12 @@ from easyoptics.application.evaluation import (
 from easyoptics.application.hybrid_retrieval import (
     DEFAULT_CANDIDATES,
     DEFAULT_LEXICAL_WEIGHT,
+    RerankInstruction,
     RetrievalMode,
     RetrievalSettings,
 )
 from easyoptics.application.regression import RegressionCheckUseCase
+from easyoptics.application.reranking import DEFAULT_RERANK_CANDIDATES
 
 DEFAULT_GOLDEN_DIR = Path("eval/golden")
 DEFAULT_MANIFEST_PATH = Path("data/sources.manifest.yaml")
@@ -147,6 +149,27 @@ def build_eval_parser() -> argparse.ArgumentParser:
             "Lexical and hybrid only: text search configuration applied to the "
             "question (default: spanish)."
         ),
+    )
+    run_parser.add_argument(
+        "--rerank",
+        action="store_true",
+        help="Rerank the best candidates of the chosen retrieval with the local "
+        "reranker model (#177).",
+    )
+    run_parser.add_argument(
+        "--rerank-candidates",
+        type=int,
+        default=DEFAULT_RERANK_CANDIDATES,
+        help=(
+            "Rerank only: candidates reordered per question "
+            f"(default: {DEFAULT_RERANK_CANDIDATES})."
+        ),
+    )
+    run_parser.add_argument(
+        "--rerank-instruction",
+        choices=[item.value for item in RerankInstruction],
+        default=RerankInstruction.DOMAIN.value,
+        help="Rerank only: instruction given to the reranker (default: domain).",
     )
 
     check_parser = subparsers.add_parser(
@@ -282,6 +305,9 @@ def execute_eval_cli(
                 candidates=args.candidates,
                 lexical_weight=args.lexical_weight,
                 lexical_ts_config=args.lexical_ts_config,
+                rerank=args.rerank,
+                rerank_candidates=args.rerank_candidates,
+                rerank_instruction=RerankInstruction(args.rerank_instruction),
             )
             try:
                 runner = run_with_retrieval_factory(args.manifest, settings)
