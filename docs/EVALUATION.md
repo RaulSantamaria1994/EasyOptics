@@ -202,6 +202,8 @@ La evaluación con 5 pasadas (`--repetitions 5`) queda para estos puntos clave, 
 
 En esos puntos se comprueba que las métricas de respuesta y la recuperación coinciden entre pasadas y se anota aquí el resultado. Si alguna varía, el número de pasadas de cada PR se vuelve a decidir en una issue. El check del PR exige una pasada.
 
+La línea base de #212 se midió con una sola pasada: la recuperación, las métricas de respuesta y el resultado de cada pregunta coinciden con la línea base de 5 pasadas de #210, y la latencia p95 de la consulta dio 12 245 ms en total, algo por debajo del rango de #210 (12 266–12 615 ms).
+
 Las tolerancias, que se aplican al total y a cada idioma (salvo la latencia de la consulta, solo en total desde #212), equivalen aproximadamente a una pregunta de un idioma (42 preguntas con respuesta y 9 `out_of_scope` por idioma):
 
 | Métrica | Tolerancia frente a la línea base |

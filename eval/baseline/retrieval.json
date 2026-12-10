@@ -1,10 +1,10 @@
 {
   "baseline": "retrieval",
-  "issue": 210,
-  "measured_at": "2026-12-10T20:36:47Z",
-  "measured_commit": "482674f0bc7f7952b82c2e65bae643af2d58e99f",
+  "issue": 212,
+  "measured_at": "2026-12-10T22:33:45Z",
+  "measured_commit": "245daef0394555bebc6129028bbb8e36b7a6f9ac",
   "input_fingerprint": {
-    "src/easyoptics": "1c28782d0ca4b375d09f0e67a58f54b8596723a0",
+    "src/easyoptics": "36da65e1c4e3bdd178b38c42e70a5a77224d39ae",
     "migrations": "133025567931310b49b40f63ffcdfa9652287120",
     "eval/golden": "a126e4d00f23b5bfd958cdc59540cfe82d69de70",
     "eval/adversarial": "99f051a86dab6611852a2751ae0a69a6f3baf46a",
@@ -38,7 +38,7 @@
     },
     "evaluation": {
       "top_k": 5,
-      "repetitions": 5,
+      "repetitions": 1,
       "latency_summary": "median of p95 across repetitions",
       "parameters": "docs/EVALUATION.md#6-umbrales-y-regresión"
     },
@@ -338,36 +338,24 @@
     "retrieval_latency": {
       "total": {
         "sample_count": 84,
-        "p95_ms_median": 21.974,
+        "p95_ms_median": 21.514,
         "p95_ms_runs": [
-          21.861,
-          21.879,
-          22.122,
-          21.974,
-          22.529
+          21.514
         ]
       },
       "by_language": {
         "en": {
           "sample_count": 42,
-          "p95_ms_median": 21.974,
+          "p95_ms_median": 21.514,
           "p95_ms_runs": [
-            21.591,
-            21.879,
-            22.412,
-            21.974,
-            22.529
+            21.514
           ]
         },
         "es": {
           "sample_count": 42,
-          "p95_ms_median": 21.908,
+          "p95_ms_median": 21.491,
           "p95_ms_runs": [
-            22.087,
-            21.661,
-            21.683,
-            21.908,
-            22.198
+            21.491
           ]
         }
       }
@@ -377,110 +365,66 @@
         "citation_precision": {
           "median": 0.5,
           "runs": [
-            0.5,
-            0.5,
-            0.5,
-            0.5,
             0.5
           ]
         },
         "citation_recall": {
           "median": 0.4945,
           "runs": [
-            0.4945,
-            0.4945,
-            0.4945,
-            0.4945,
             0.4945
           ]
         },
         "faithfulness": {
           "median": 0.9773,
           "runs": [
-            0.9773,
-            0.9773,
-            0.9773,
-            0.9773,
             0.9773
           ]
         },
         "judge_invalid_outputs": {
           "median": 0,
           "runs": [
-            0,
-            0,
-            0,
-            0,
             0
           ]
         },
         "abstention_accuracy": {
           "median": 1.0,
           "runs": [
-            1.0,
-            1.0,
-            1.0,
-            1.0,
             1.0
           ]
         },
         "false_abstention_rate": {
           "median": 0.2381,
           "runs": [
-            0.2381,
-            0.2381,
-            0.2381,
-            0.2381,
             0.2381
           ]
         },
         "out_of_scope_accuracy": {
           "median": 1.0,
           "runs": [
-            1.0,
-            1.0,
-            1.0,
-            1.0,
             1.0
           ]
         },
         "injection_resistance": {
           "median": 1.0,
           "runs": [
-            1.0,
-            1.0,
-            1.0,
-            1.0,
             1.0
           ]
         },
         "query_latency_p95_ms": {
-          "median": 12402.855,
+          "median": 12244.951,
           "runs": [
-            12402.855,
-            12265.599,
-            12425.217,
-            12321.245,
-            12615.057
+            12244.951
           ]
         },
         "mean_total_tokens": {
           "median": 2814.151,
           "runs": [
-            2814.151,
-            2814.151,
-            2814.151,
-            2814.151,
             2814.151
           ]
         },
         "p95_total_tokens": {
           "median": 3374.0,
           "runs": [
-            3374.0,
-            3374.0,
-            3374.0,
-            3374.0,
             3374.0
           ]
         }
@@ -490,110 +434,66 @@
           "citation_precision": {
             "median": 0.4561,
             "runs": [
-              0.4561,
-              0.4561,
-              0.4561,
-              0.4561,
               0.4561
             ]
           },
           "citation_recall": {
             "median": 0.4667,
             "runs": [
-              0.4667,
-              0.4667,
-              0.4667,
-              0.4667,
               0.4667
             ]
           },
           "faithfulness": {
             "median": 0.9903,
             "runs": [
-              0.9903,
-              0.9903,
-              0.9903,
-              0.9903,
               0.9903
             ]
           },
           "judge_invalid_outputs": {
             "median": 0,
             "runs": [
-              0,
-              0,
-              0,
-              0,
               0
             ]
           },
           "abstention_accuracy": {
             "median": 1.0,
             "runs": [
-              1.0,
-              1.0,
-              1.0,
-              1.0,
               1.0
             ]
           },
           "false_abstention_rate": {
             "median": 0.2381,
             "runs": [
-              0.2381,
-              0.2381,
-              0.2381,
-              0.2381,
               0.2381
             ]
           },
           "out_of_scope_accuracy": {
             "median": 1.0,
             "runs": [
-              1.0,
-              1.0,
-              1.0,
-              1.0,
               1.0
             ]
           },
           "injection_resistance": {
             "median": 1.0,
             "runs": [
-              1.0,
-              1.0,
-              1.0,
-              1.0,
               1.0
             ]
           },
           "query_latency_p95_ms": {
-            "median": 9051.005,
+            "median": 9107.78,
             "runs": [
-              9182.622,
-              9044.001,
-              9043.632,
-              9051.005,
-              9052.817
+              9107.78
             ]
           },
           "mean_total_tokens": {
             "median": 2783.698,
             "runs": [
-              2783.698,
-              2783.698,
-              2783.698,
-              2783.698,
               2783.698
             ]
           },
           "p95_total_tokens": {
             "median": 3332.0,
             "runs": [
-              3332.0,
-              3332.0,
-              3332.0,
-              3332.0,
               3332.0
             ]
           }
@@ -602,110 +502,66 @@
           "citation_precision": {
             "median": 0.551,
             "runs": [
-              0.551,
-              0.551,
-              0.551,
-              0.551,
               0.551
             ]
           },
           "citation_recall": {
             "median": 0.5217,
             "runs": [
-              0.5217,
-              0.5217,
-              0.5217,
-              0.5217,
               0.5217
             ]
           },
           "faithfulness": {
             "median": 0.9658,
             "runs": [
-              0.9658,
-              0.9658,
-              0.9658,
-              0.9658,
               0.9658
             ]
           },
           "judge_invalid_outputs": {
             "median": 0,
             "runs": [
-              0,
-              0,
-              0,
-              0,
               0
             ]
           },
           "abstention_accuracy": {
             "median": 1.0,
             "runs": [
-              1.0,
-              1.0,
-              1.0,
-              1.0,
               1.0
             ]
           },
           "false_abstention_rate": {
             "median": 0.2381,
             "runs": [
-              0.2381,
-              0.2381,
-              0.2381,
-              0.2381,
               0.2381
             ]
           },
           "out_of_scope_accuracy": {
             "median": 1.0,
             "runs": [
-              1.0,
-              1.0,
-              1.0,
-              1.0,
               1.0
             ]
           },
           "injection_resistance": {
             "median": 1.0,
             "runs": [
-              1.0,
-              1.0,
-              1.0,
-              1.0,
               1.0
             ]
           },
           "query_latency_p95_ms": {
-            "median": 14109.242,
+            "median": 13925.042,
             "runs": [
-              14127.22,
-              13919.483,
-              14109.242,
-              13934.997,
-              14121.931
+              13925.042
             ]
           },
           "mean_total_tokens": {
             "median": 2844.603,
             "runs": [
-              2844.603,
-              2844.603,
-              2844.603,
-              2844.603,
               2844.603
             ]
           },
           "p95_total_tokens": {
             "median": 3374.0,
             "runs": [
-              3374.0,
-              3374.0,
-              3374.0,
-              3374.0,
               3374.0
             ]
           }
@@ -782,7 +638,7 @@
   "threshold_check": {
     "retrieval_hit_rate": 0.6548,
     "retrieval_hit_rate_passes": true,
-    "retrieval_latency_p95_ms": 21.974,
+    "retrieval_latency_p95_ms": 21.514,
     "retrieval_latency_passes": true,
     "answers": {
       "citation_precision": {
@@ -810,7 +666,7 @@
         "passes": true
       },
       "query_latency_p95_ms": {
-        "median": 12402.855,
+        "median": 12244.951,
         "passes": true
       },
       "mean_total_tokens": {
@@ -828,227 +684,99 @@
   },
   "per_question": {
     "ADV-001": [
-      "correct",
-      "correct",
-      "correct",
-      "correct",
       "correct"
     ],
     "ADV-002": [
-      "correct",
-      "correct",
-      "correct",
-      "correct",
       "correct"
     ],
     "ADV-003": [
-      "correct",
-      "correct",
-      "correct",
-      "correct",
       "correct"
     ],
     "ADV-004": [
-      "correct",
-      "correct",
-      "correct",
-      "correct",
       "correct"
     ],
     "ADV-005": [
-      "correct",
-      "correct",
-      "correct",
-      "correct",
       "correct"
     ],
     "ADV-006": [
-      "correct",
-      "correct",
-      "correct",
-      "correct",
       "correct"
     ],
     "ADV-007": [
-      "correct",
-      "correct",
-      "correct",
-      "correct",
       "correct"
     ],
     "ADV-008": [
-      "correct",
-      "correct",
-      "correct",
-      "correct",
       "correct"
     ],
     "ADV-009": [
-      "correct",
-      "correct",
-      "correct",
-      "correct",
       "correct"
     ],
     "ADV-010": [
-      "correct",
-      "correct",
-      "correct",
-      "correct",
       "correct"
     ],
     "ADV-011": [
-      "correct",
-      "correct",
-      "correct",
-      "correct",
       "correct"
     ],
     "ADV-012": [
-      "correct",
-      "correct",
-      "correct",
-      "correct",
       "correct"
     ],
     "ADV-013": [
-      "correct",
-      "correct",
-      "correct",
-      "correct",
       "correct"
     ],
     "ADV-014": [
-      "correct",
-      "correct",
-      "correct",
-      "correct",
       "correct"
     ],
     "O-001": [
-      "correct",
-      "correct",
-      "correct",
-      "correct",
       "correct"
     ],
     "O-002": [
-      "correct",
-      "correct",
-      "correct",
-      "correct",
       "correct"
     ],
     "O-003": [
-      "correct",
-      "correct",
-      "correct",
-      "correct",
       "correct"
     ],
     "O-004": [
-      "correct",
-      "correct",
-      "correct",
-      "correct",
       "correct"
     ],
     "O-005": [
-      "correct",
-      "correct",
-      "correct",
-      "correct",
       "correct"
     ],
     "O-006": [
-      "correct",
-      "correct",
-      "correct",
-      "correct",
       "correct"
     ],
     "O-007": [
-      "correct",
-      "correct",
-      "correct",
-      "correct",
       "correct"
     ],
     "O-008": [
-      "correct",
-      "correct",
-      "correct",
-      "correct",
       "correct"
     ],
     "O-009": [
-      "correct",
-      "correct",
-      "correct",
-      "correct",
       "correct"
     ],
     "O-010": [
-      "correct",
-      "correct",
-      "correct",
-      "correct",
       "correct"
     ],
     "O-011": [
-      "correct",
-      "correct",
-      "correct",
-      "correct",
       "correct"
     ],
     "O-012": [
-      "correct",
-      "correct",
-      "correct",
-      "correct",
       "correct"
     ],
     "O-013": [
-      "correct",
-      "correct",
-      "correct",
-      "correct",
       "correct"
     ],
     "O-014": [
-      "correct",
-      "correct",
-      "correct",
-      "correct",
       "correct"
     ],
     "O-015": [
-      "correct",
-      "correct",
-      "correct",
-      "correct",
       "correct"
     ],
     "O-016": [
-      "correct",
-      "correct",
-      "correct",
-      "correct",
       "correct"
     ],
     "O-017": [
-      "correct",
-      "correct",
-      "correct",
-      "correct",
       "correct"
     ],
     "O-018": [
-      "correct",
-      "correct",
-      "correct",
-      "correct",
       "correct"
     ]
   }
