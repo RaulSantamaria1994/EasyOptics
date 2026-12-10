@@ -11,6 +11,7 @@ from pathlib import Path
 import uvicorn
 from sqlalchemy import URL, Engine, create_engine, make_url
 
+from easyoptics.application.answering import AnswerQuestionUseCase
 from easyoptics.application.embeddings import (
     EmbedDocumentVersionUseCase,
     EmbedExistingCorpusUseCase,
@@ -87,7 +88,7 @@ from easyoptics.infrastructure.ollama_reranker import (
 from easyoptics.infrastructure.pdf_loader import PdfMinerLoader
 from easyoptics.infrastructure.regression_config import load_regression_config
 from easyoptics.infrastructure.vector_retriever import PostgresVectorRetriever
-from easyoptics.presentation.api import create_app
+from easyoptics.presentation.api import QuestionAnswerer, create_app
 from easyoptics.presentation.cli import execute_cli
 from easyoptics.presentation.eval_cli import execute_eval_cli
 
@@ -133,14 +134,40 @@ def load_api_settings(environ: Mapping[str, str] = os.environ) -> ApiSettings:
     return ApiSettings(host=API_HOST, port=port)
 
 
-def api_server_config(settings: ApiSettings) -> uvicorn.Config:
+def api_server_config(
+    settings: ApiSettings, answerer: QuestionAnswerer
+) -> uvicorn.Config:
     """Build the server configuration for the API."""
-    return uvicorn.Config(create_app(), host=settings.host, port=settings.port)
+    return uvicorn.Config(create_app(answerer), host=settings.host, port=settings.port)
+
+
+def build_answer_use_case(
+    environ: Mapping[str, str] = os.environ,
+) -> AnswerQuestionUseCase:
+    """Wire the question use case of the API (#181).
+
+    Read-only `easyoptics_query` role (SEC-004), vector retrieval with the
+    active embedding model (ADR 0004 rejected in #178, ADR 0010) and the local
+    LLM (ADR 0012). Missing settings stop the start; the database and Ollama
+    are reached on the first question.
+    """
+    engine = create_engine(load_query_database_url(environ), pool_pre_ping=True)
+    embedding_model = build_embedding_model_from_env(environ)
+    if embedding_model is None:
+        raise SystemExit(
+            f"{EMBEDDING_MODEL_VAR} is not set. Copy .env.example to .env and "
+            "fill it in."
+        )
+    retriever = build_vector_retriever(
+        engine, embedding_model=embedding_model, use_active_model=True
+    )
+    return AnswerQuestionUseCase(retriever, build_llm_client(environ))
 
 
 def serve_api() -> None:
     """Run the API: the `easyoptics-api` command."""
-    uvicorn.Server(api_server_config(load_api_settings())).run()
+    settings = load_api_settings()
+    uvicorn.Server(api_server_config(settings, build_answer_use_case())).run()
 
 
 def _load_role_database_url(

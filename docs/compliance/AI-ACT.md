@@ -147,7 +147,7 @@ La tabla omite las fechas que no afectan a EasyOptics (artículo 113, letras b y
 Estos requisitos se aplican antes de la primera puesta en servicio, es decir, antes de cualquier uso profesional.
 
 - **CMP-008.** EasyOptics informa al usuario, de forma clara y distinguible y a más tardar en la primera interacción, de que interactúa con un sistema de IA y de que las respuestas las genera una IA (artículos 50.1 y 50.5). El texto se fija en el aviso de [INTENDED-PURPOSE.md](../INTENDED-PURPOSE.md) mediante la issue #18.
-- **CMP-009.** Cada respuesta generada de la API se marca como generada por IA en un formato legible por máquina (artículo 50.2). La solución técnica se decide en la fase que implemente la respuesta (F5).
+- **CMP-009.** Cada respuesta generada de la API se marca como generada por IA en un formato legible por máquina (artículo 50.2). La solución técnica se decidió en F5 (#181): un objeto `ai_marking` en el cuerpo JSON de cada respuesta ([004-guideline-qa.md](../features/004-guideline-qa.md)).
 - **CMP-010.** Antes de la puesta en servicio se documentan en [SYSTEM-CARD.md](../SYSTEM-CARD.md) las capacidades, las limitaciones y los riesgos conocidos del sistema y del modelo elegido, como medida de alfabetización en IA (artículo 4).
 - **CMP-011.** Este análisis y el de protección de datos ([DPIA.md](DPIA.md)) se revisan, en una issue propia, cuando ocurra cualquiera de los disparadores de la sección 10.
 

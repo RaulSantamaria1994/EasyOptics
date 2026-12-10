@@ -13,6 +13,17 @@ from easyoptics.domain.evaluation import (
 )
 from easyoptics.domain.llm import TokenUsage
 
+# Exact notice of INTENDED-PURPOSE.md, section 6 (FR-001, CMP-008). It changes
+# only through an issue that changes that document; a test keeps them equal.
+PURPOSE_NOTICE = (
+    "EasyOptics ofrece información de referencia para ópticos-optometristas, "
+    "extraída de guías clínicas y fichas técnicas de fabricantes. Las respuestas "
+    "las genera un sistema de inteligencia artificial. No diagnostica ni "
+    "recomienda tratamientos o productos para pacientes concretos, y no "
+    "sustituye el juicio profesional. No introduzcas datos de pacientes. "
+    "Comprueba siempre las fuentes citadas."
+)
+
 
 @dataclass(frozen=True, slots=True)
 class AnswerRequest:

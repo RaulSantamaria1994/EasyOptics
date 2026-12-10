@@ -486,4 +486,4 @@ Arranca la API FastAPI mínima con el script definido en [pyproject.toml](../pyp
 uv run --env-file .env easyoptics-api
 ```
 
-Por defecto escucha en `127.0.0.1:8000` (el puerto se ajusta con `EASYOPTICS_API_PORT` en `.env`; la dirección es siempre local según SEC-001) y expone únicamente `GET /health`.
+Por defecto escucha en `127.0.0.1:8000` (el puerto se ajusta con `EASYOPTICS_API_PORT` en `.env`; la dirección es siempre local según SEC-001) y expone `GET /health` y `POST /questions` (#181). Necesita `EASYOPTICS_EMBEDDING_MODEL` y la contraseña del rol `easyoptics_query`; si faltan, no arranca. La consulta se documenta en #185.

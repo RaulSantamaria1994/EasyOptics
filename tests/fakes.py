@@ -5,6 +5,7 @@ import math
 from collections.abc import Callable, Sequence
 
 from easyoptics.domain.embeddings import EmbeddingModelInfo
+from easyoptics.domain.evaluation import RetrievedChunk
 from easyoptics.domain.llm import ChatMessage, LLMResponse, TokenUsage
 
 
@@ -118,3 +119,23 @@ class FakeLLMClient:
             ),
             finish_reason=finish_reason,
         )
+
+
+class FakeChunkRetriever:
+    """Deterministic `ChunkRetriever` returning a fixed list, or raising."""
+
+    def __init__(
+        self,
+        chunks: Sequence[RetrievedChunk] = (),
+        *,
+        error: Exception | None = None,
+    ) -> None:
+        self._chunks = tuple(chunks)
+        self._error = error
+        self.calls: list[tuple[str, int]] = []
+
+    def retrieve(self, query: str, *, top_k: int) -> tuple[RetrievedChunk, ...]:
+        self.calls.append((query, top_k))
+        if self._error is not None:
+            raise self._error
+        return self._chunks[:top_k]

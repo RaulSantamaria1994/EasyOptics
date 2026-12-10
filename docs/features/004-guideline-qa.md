@@ -164,7 +164,11 @@ Como mantenedor, quiero comparar las variantes de búsqueda y añadir las métri
 
   - **Riesgo de sobreajuste:** la instrucción del dominio se probó sobre el mismo dataset con el que se evalúa. Las variantes finales se comparan en la issue 7.
 - Parámetros de construcción y búsqueda del índice HNSW ([DATA-MODEL.md](../DATA-MODEL.md)).
-- Solución técnica de la marca de IA legible por máquina (CMP-009, [AI-ACT.md](../compliance/AI-ACT.md)).
+- Solución técnica de la marca de IA legible por máquina (CMP-009, [AI-ACT.md](../compliance/AI-ACT.md)). **Decidido en la issue 10 (#181):**
+  - Cada respuesta lleva en el cuerpo JSON un objeto `ai_marking` con `ai_generated`, `system` (`EasyOptics`), `model` y `prompt_version`. Siempre está presente y lo valida el esquema.
+  - `ai_generated` es `true` solo en `answer_with_citations`. En la abstención es `false`, porque su texto es el literal del artículo II y no lo genera el modelo.
+  - `model` y `prompt_version` son `null` cuando no se llamó al LLM.
+  - No se cita ningún estándar de marcado de texto, porque no se ha encontrado ninguno verificado. No se usa una cabecera HTTP.
 - Límite de texto literal por respuesta (CMP-020).
 - Cómo se delimitan los fragmentos en el prompt (SEC-003). **Decidido en la issue 8 (#179):**
   - Los fragmentos van en el mensaje de usuario, dentro de un bloque `<fragmentos>`, cada uno en una etiqueta `<fragmento>` con un identificador corto (`F1`, `F2`…), su fuente, su sección y sus páginas. La pregunta va después, en un bloque `<pregunta>`.
@@ -172,7 +176,11 @@ Como mantenedor, quiero comparar las variantes de búsqueda y añadir las métri
   - En código se escapan `&`, `<` y `>` del texto de los fragmentos y de la pregunta, y también las comillas de los atributos, para que un documento no pueda cerrar un bloque.
   - El LLM devuelve JSON con `answer` y `citations`, una lista de identificadores de fragmento. El esquema se valida con Pydantic, y el documento, la sección y las páginas de cada cita los pone el código a partir del fragmento recuperado. Si la salida no cumple el esquema, no se devuelve ni se reintenta. La issue 9 (#180) cambia el esquema a afirmaciones con sus citas; ver el criterio de «evidencia suficiente».
   - Parámetros: 5 fragmentos (el *k* de recall@5) y 1024 tokens de salida como máximo, sin medición previa; se revisan con las métricas de respuesta (#184). La ventana de contexto de Ollama queda fuera de esta issue.
-- Esquema de la petición y de la respuesta de la API, y ruta del endpoint.
+- Esquema de la petición y de la respuesta de la API, y ruta del endpoint. **Decidido en la issue 10 (#181):**
+  - `POST /questions` con el cuerpo `{"question": "..."}`: no admite campos extra ni una pregunta vacía. Los límites de longitud son de F8 (SEC-002).
+  - La respuesta tiene `type` (uno de los tres valores de FR-003), `notice` (el aviso literal), `answer`, `claims` (cada afirmación con sus citas: `source_id`, `section`, `page_start` y `page_end`) y `ai_marking`. En la abstención, `answer` es el texto del artículo II y `claims` va vacía. No se devuelve el texto de los fragmentos.
+  - Si fallan la recuperación o el LLM, la API responde 503 con `{"detail": "service unavailable"}`, sin detalles internos, y no registra la pregunta.
+  - `easyoptics-api` no arranca si falta la configuración de la base de datos (rol `easyoptics_query`) o `EASYOPTICS_EMBEDDING_MODEL`. La base de datos y Ollama se alcanzan en la primera pregunta. La recuperación es vectorial con el modelo de embeddings activo.
 - Criterio de «evidencia suficiente» para abstenerse. **Decidido en la issue 9 (#180):**
   - La salida del LLM pasa a ser por afirmación (prompt `answer-v2`): `{"claims": [{"text": ..., "citations": ["F1", ...]}]}`. Así el código puede comprobar que cada afirmación lleva cita.
   - Una cita a un fragmento que no se recuperó en la misma petición se descarta (SEC-006).
