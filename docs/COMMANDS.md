@@ -417,12 +417,19 @@ Escribe `VALIDATED_DATASET total=… validated=… drafts=… retired_ids=…` y
   uv run --env-file .env easyoptics-eval run --embedding-model bge-m3:567m --top-k 5 --rerank --rerank-candidates 10
   ```
 
+- **Respuestas** (#184): `--answers` responde además cada pregunta con el caso de uso de la API y juzga la faithfulness con el LLM local (`qwen3:14b-q4_K_M`). Necesita el modelo de embeddings, la base de datos y Ollama. Mide las métricas de respuesta de [EVALUATION.md](EVALUATION.md), sección 4.
+
+  ```bash
+  uv run --env-file .env easyoptics-eval run --embedding-model bge-m3:567m --top-k 5 --answers
+  ```
+
   Con `--repetitions`, el informe agregado registra en `configuration` la variante, sus opciones y los modelos usados (#183). El informe de un PR se genera siempre con la variante por defecto.
 
 - **Informe para un PR:** 5 repeticiones con *k* = 5 ([EVALUATION.md](EVALUATION.md), sección 6.2). Se ejecuta después del último commit que toca alguna ruta evaluada:
   - `src/easyoptics/`
   - `migrations/`
   - `eval/golden/`
+  - `eval/adversarial/` (desde #184)
   - `data/sources.manifest.yaml`
   - `pyproject.toml`
   - `uv.lock`

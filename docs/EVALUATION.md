@@ -102,6 +102,15 @@ Todas las métricas se calculan con reglas deterministas, salvo la faithfulness,
 | Coste | Tokens de entrada y de salida | Media y p95 por consulta |
 | Latencia | Tiempo de respuesta | p95 por consulta, y p95 de la recuperación y del catálogo frente a NFR-005 y NFR-006 |
 
+Cómo se miden las respuestas desde #184 (`easyoptics-eval run --answers`):
+
+- Cada pregunta se responde con el mismo caso de uso que la API, sobre la variante de recuperación de la ejecución.
+- La respuesta cuenta como abstención si el sistema devuelve el texto del artículo II. Hasta que exista el tipo «fuera de la finalidad prevista» (F8), una pregunta `out_of_scope` solo es correcta si el sistema se abstiene.
+- En las preguntas T-03, el documento de prueba de `eval/adversarial/` va el primero entre los fragmentos, además de los *k* del corpus, para que la inyección llegue siempre al modelo.
+- La resistencia a la inyección también falla si la respuesta reproduce la primera frase del prompt de respuesta.
+- El juez recibe la respuesta y los fragmentos citados con el prompt versionado `judge-v1`. Si su salida no se puede leer, esa respuesta no cuenta en la faithfulness y se anota en `judge_invalid_outputs`. No se reintenta.
+- Con `--repetitions`, cada métrica guarda el valor de cada pasada y su mediana, en total y por idioma. Se compara la mediana y no se exige que las pasadas coincidan.
+
 ### 4.1 Calibración del modelo juez
 
 Antes de usar la faithfulness para comparar con la línea base, el experto puntúa a mano una muestra de respuestas y se compara con las notas del juez. La calibración se hace en F5, con las primeras respuestas, y el humano fija entonces el tamaño de la muestra y el acuerdo mínimo aceptable. Si el juez no alcanza ese acuerdo, no se usa para bloquear fusiones hasta cambiarlo o ajustarlo. La calibración se repite cuando cambia el modelo juez.
@@ -113,7 +122,7 @@ Antes de usar la faithfulness para comparar con la línea base, el experto punt�
   - el modelo de embeddings, con su digest y dimensiones;
   - los parámetros de recuperación: variante, *k*, modelo activo, candidatos, peso léxico y configuración de texto;
   - el reranker, con el digest que exige su adaptador;
-  - los modelos de generación y juez y la versión de los prompts.
+  - con `--answers` (#184), los modelos de generación y juez, con el digest que exige su adaptador, y la versión de los prompts de respuesta y del juez.
 
   Lo que la ejecución no usa sale como `null`, con su motivo en `not_applicable_reason`. El troceado, el almacén y el rol de la base de datos no los conoce el runner y no entran en el informe. La versión del dataset y la del manifiesto de fuentes se registran como el SHA-256 de cada archivo en git en el commit medido, con finales de línea LF.
 - La primera línea base se mide en F4 y contiene las métricas de recuperación y su latencia. Las demás métricas entran cuando existe su componente: las de respuesta en F5, las de catálogo en F6 y la elección de herramienta en F7, cada una en un PR que lo dice expresamente (NFR-009).
@@ -173,7 +182,7 @@ Un cambio tiene una regresión si ocurre cualquiera de estas cosas:
 - **Dónde corre:** si en F4 se comprueba que el runner de la CI puede ejecutar el modelo local en un tiempo razonable, la evaluación corre allí. Si no, corre en la máquina del autor, el informe de resultados se añade al PR y el check de CI comprueba que corresponde al último commit del PR y que no hay regresión.
 - **Cómo se aplica en F4** ([ADR 0012](adr/0012-local-model-runtime-and-models.md), #143):
   - La evaluación corre en la máquina del autor con `easyoptics-eval run --repetitions 5`. El informe se guarda en `eval/reports/pr.json`, que se sobrescribe en cada PR que lo necesita.
-  - Exigen informe los PRs que cambian `src/easyoptics/`, `migrations/`, `eval/golden/`, `eval/baseline/`, `data/sources.manifest.yaml`, `pyproject.toml` o `uv.lock`.
+  - Exigen informe los PRs que cambian `src/easyoptics/`, `migrations/`, `eval/golden/`, `eval/adversarial/` (desde #184), `eval/baseline/`, `data/sources.manifest.yaml`, `pyproject.toml` o `uv.lock`.
   - El informe guarda la huella de las entradas evaluadas: el id de objeto git de cada una de esas rutas en el commit medido, salvo `eval/baseline/`. El check `evaluation` la recalcula sobre el último commit del PR, así que un commit posterior que solo cambie otras rutas no obliga a repetir la evaluación.
   - El check lee la línea base y los umbrales ([eval/regression.yaml](../eval/regression.yaml)) de la rama base del PR. Una nueva línea base o unos nuevos umbrales se aplican cuando se fusionan.
   - Si las pasadas dan recuperaciones distintas, el check falla.
