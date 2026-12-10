@@ -219,6 +219,12 @@ Un cambio tiene una regresión si ocurre cualquiera de estas cosas:
   - Exigen informe los PRs que cambian `src/easyoptics/`, `migrations/`, `eval/golden/`, `eval/adversarial/` (desde #184), `eval/baseline/`, `data/sources.manifest.yaml`, `pyproject.toml` o `uv.lock`.
   - El informe guarda la huella de las entradas evaluadas: el id de objeto git de cada una de esas rutas en el commit medido, salvo `eval/baseline/`. El check `evaluation` la recalcula sobre el último commit del PR, así que un commit posterior que solo cambie otras rutas no obliga a repetir la evaluación.
   - El check lee la línea base y los umbrales ([eval/regression.yaml](../eval/regression.yaml)) de la rama base del PR. Una nueva línea base o unos nuevos umbrales se aplican cuando se fusionan.
+  - **Cambio deliberado de la línea base (#208).** Cuando un PR cambia la línea base o los umbrales y la evaluación empeora a propósito, el humano lo aprueba poniendo la etiqueta `baseline-change` en el PR:
+    - El check se repite y compara el informe con la línea base y los umbrales del propio PR, no con los de la rama base.
+    - Lo demás se exige igual: el informe, la huella del último commit, la consistencia de las pasadas y las tres reglas de la sección 6.3.
+    - El resumen del check muestra el diff de los umbrales y las métricas totales de la línea base, antes y después.
+    - Si el PR no cambia `eval/baseline/retrieval.json` ni `eval/regression.yaml`, la etiqueta no tiene efecto.
+    - Un agente nunca pone ni quita esta etiqueta ([AGENTS.md](../AGENTS.md)). Como usa la misma cuenta de GitHub que el humano, GitHub no puede impedirlo: lo garantizan esa regla, que la fusión la hace el humano y que el resumen del check muestra qué cambia.
   - Si las pasadas dan recuperaciones distintas, el check falla.
   - Regla NFR-008 con varias pasadas: una pregunta cuenta como correcta en la línea base si fue correcta en todas sus pasadas, y hay regresión si en el informe es incorrecta en alguna.
 

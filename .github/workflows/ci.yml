@@ -3,6 +3,9 @@ name: CI
 on:
   pull_request:
     branches: [staging, main]
+    # labeled and unlabeled rerun the checks when the human adds or removes
+    # the baseline-change label (#208).
+    types: [opened, synchronize, reopened, labeled, unlabeled]
   push:
     branches: [staging, main]
 
@@ -160,17 +163,71 @@ jobs:
         run: uv sync --locked
       - name: List the paths changed by the PR
         run: git diff --name-only "origin/${BASE_REF}...HEAD" > "$RUNNER_TEMP/changed.txt"
-      - name: Take the baseline and the thresholds from the base branch
+      # With the baseline-change label, which only the human adds (AGENTS.md),
+      # a PR that changes the baseline or the thresholds is checked against its
+      # own copies, and the job summary shows what changes (#208, NFR-009).
+      - name: Take the baseline and the thresholds
+        env:
+          APPROVED: ${{ contains(github.event.pull_request.labels.*.name, 'baseline-change') }}
         run: |
+          use_pr_copy=false
+          if [ "$APPROVED" = "true" ]; then
+            if grep -qxE 'eval/baseline/retrieval\.json|eval/regression\.yaml' "$RUNNER_TEMP/changed.txt"; then
+              use_pr_copy=true
+            else
+              echo "::notice::baseline-change is set, but the PR changes neither the baseline nor the thresholds; using ${BASE_REF}"
+            fi
+          fi
           for file in eval/baseline/retrieval.json eval/regression.yaml; do
             target="$RUNNER_TEMP/base-$(basename "$file")"
             if git cat-file -e "origin/${BASE_REF}:${file}" 2>/dev/null; then
-              git show "origin/${BASE_REF}:${file}" > "$target"
+              git show "origin/${BASE_REF}:${file}" > "$RUNNER_TEMP/ref-$(basename "$file")"
+            fi
+            if [ "$use_pr_copy" = true ]; then
+              cp "$file" "$target"
+            elif [ -f "$RUNNER_TEMP/ref-$(basename "$file")" ]; then
+              cp "$RUNNER_TEMP/ref-$(basename "$file")" "$target"
             else
               echo "::notice::${file} is not in ${BASE_REF} yet; using the PR's copy"
               cp "$file" "$target"
             fi
           done
+          if [ "$use_pr_copy" = true ]; then
+            echo "::warning::baseline-change: checking against this PR's baseline and thresholds, not ${BASE_REF}'s"
+            old="$RUNNER_TEMP/ref-retrieval.json"
+            [ -f "$old" ] || echo '{}' > "$old"
+            {
+              echo "## Approved baseline change"
+              echo
+              echo "The \`baseline-change\` label is set: this check uses the PR's baseline and thresholds, not those of \`${BASE_REF}\`."
+              echo
+              echo "### Thresholds (\`eval/regression.yaml\`)"
+              echo
+              echo '```diff'
+              git diff "origin/${BASE_REF}" HEAD -- eval/regression.yaml
+              echo '```'
+              echo
+              echo "### Baseline, total (\`eval/baseline/retrieval.json\`)"
+              echo
+              echo "| Metric | ${BASE_REF} | This PR |"
+              echo "|---|---|---|"
+              for path in \
+                retrieval.total.hit_rate \
+                retrieval_latency.total.p95_ms_median \
+                answers.total.citation_precision.median \
+                answers.total.citation_recall.median \
+                answers.total.abstention_accuracy.median \
+                answers.total.false_abstention_rate.median \
+                answers.total.out_of_scope_accuracy.median \
+                answers.total.injection_resistance.median \
+                answers.total.query_latency_p95_ms.median \
+                answers.total.mean_total_tokens.median \
+                answers.total.p95_total_tokens.median; do
+                query=".metrics.${path} // \"-\""
+                echo "| ${path} | $(jq -r "$query" "$old") | $(jq -r "$query" eval/baseline/retrieval.json) |"
+              done
+            } | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
       - name: Check the evaluation report
         run: >-
           uv run easyoptics-eval check

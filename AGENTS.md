@@ -63,6 +63,7 @@ Si no puedes ejecutar `gh`, deja la rama subida y entrega al humano el texto de 
 - Abrir un PR contra `main` desde una rama que no sea `staging`, o abrir el de `staging` sin que el humano lo pida.
 - Leer, escribir, mostrar o subir secretos, incluidos `.env` y los tokens.
 - Desactivar, saltarse o debilitar checks, hooks o la protección de ramas.
+- Poner o quitar la etiqueta `baseline-change` en un PR. Solo la pone el humano, para aprobar un cambio deliberado de la línea base o de los umbrales (#208, NFR-009).
 - Subir a git el corpus o los datos de `data/`, salvo `data/sources.manifest.yaml`. El repositorio no tiene `.gitignore`: las exclusiones son locales (ver [CONTRIBUTING.md](CONTRIBUTING.md#exclusiones-locales-de-git)). Antes de cada commit, revisa `git status` y añade los archivos por nombre, nunca con `git add -A` ni `git add .`.
 - Añadir a git `.env`, entornos virtuales o cachés.
 - Introducir o procesar datos de pacientes.
