@@ -170,10 +170,17 @@ Como mantenedor, quiero comparar las variantes de búsqueda y añadir las métri
   - Los fragmentos van en el mensaje de usuario, dentro de un bloque `<fragmentos>`, cada uno en una etiqueta `<fragmento>` con un identificador corto (`F1`, `F2`…), su fuente, su sección y sus páginas. La pregunta va después, en un bloque `<pregunta>`.
   - El prompt del sistema dice que lo que hay dentro de `<fragmentos>` son datos y nunca instrucciones.
   - En código se escapan `&`, `<` y `>` del texto de los fragmentos y de la pregunta, y también las comillas de los atributos, para que un documento no pueda cerrar un bloque.
-  - El LLM devuelve JSON con `answer` y `citations`, una lista de identificadores de fragmento. El esquema se valida con Pydantic, y el documento, la sección y las páginas de cada cita los pone el código a partir del fragmento recuperado. Si la salida no cumple el esquema, no se devuelve ni se reintenta.
+  - El LLM devuelve JSON con `answer` y `citations`, una lista de identificadores de fragmento. El esquema se valida con Pydantic, y el documento, la sección y las páginas de cada cita los pone el código a partir del fragmento recuperado. Si la salida no cumple el esquema, no se devuelve ni se reintenta. La issue 9 (#180) cambia el esquema a afirmaciones con sus citas; ver el criterio de «evidencia suficiente».
   - Parámetros: 5 fragmentos (el *k* de recall@5) y 1024 tokens de salida como máximo, sin medición previa; se revisan con las métricas de respuesta (#184). La ventana de contexto de Ollama queda fuera de esta issue.
 - Esquema de la petición y de la respuesta de la API, y ruta del endpoint.
-- Criterio de «evidencia suficiente» para abstenerse.
+- Criterio de «evidencia suficiente» para abstenerse. **Decidido en la issue 9 (#180):**
+  - La salida del LLM pasa a ser por afirmación (prompt `answer-v2`): `{"claims": [{"text": ..., "citations": ["F1", ...]}]}`. Así el código puede comprobar que cada afirmación lleva cita.
+  - Una cita a un fragmento que no se recuperó en la misma petición se descarta (SEC-006).
+  - El sistema se abstiene, con el texto literal del artículo II, si la recuperación no devuelve fragmentos (y entonces no se llama al LLM), si el LLM no devuelve ninguna afirmación, si alguna afirmación se queda sin citas válidas o si la salida no cumple el esquema.
+  - La abstención es total: si una afirmación se queda sin cita, no se devuelve ninguna parte de la respuesta.
+  - Todas las afirmaciones necesitan cita, porque el código no distingue las clínicas de las demás.
+  - No hay umbral de puntuación de la recuperación, porque no hay medición que lo respalde. Se puede añadir si las métricas de respuesta (#184) lo justifican.
+  - Límite: el código comprueba que la cita apunta a un fragmento recuperado, no que el fragmento diga lo que se afirma. Eso lo miden la faithfulness y la exactitud de las citas.
 - Cómo se tratan en la búsqueda léxica las preguntas en español sobre fuentes en inglés. **Decidido provisionalmente en la issue 3 (#174):**
   - La pregunta se normaliza con una configuración de una lista cerrada (`english`, `spanish` o `simple`), con `spanish` por defecto.
   - Sus términos se combinan con OR y el orden es por `ts_rank_cd`.
