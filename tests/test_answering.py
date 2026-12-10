@@ -6,6 +6,7 @@ from collections.abc import Sequence
 from importlib import resources
 
 import pytest
+from fakes import FakeChunkRetriever as FakeRetriever
 from fakes import FakeLLMClient
 
 from easyoptics.application.answering import (
@@ -32,18 +33,6 @@ from easyoptics.domain.evaluation import (
     RetrievedChunk,
 )
 from easyoptics.domain.llm import ChatRole, TokenUsage
-
-
-class FakeRetriever:
-    """Deterministic `ChunkRetriever` returning a fixed list."""
-
-    def __init__(self, chunks: Sequence[RetrievedChunk]) -> None:
-        self._chunks = tuple(chunks)
-        self.calls: list[tuple[str, int]] = []
-
-    def retrieve(self, query: str, *, top_k: int) -> tuple[RetrievedChunk, ...]:
-        self.calls.append((query, top_k))
-        return self._chunks[:top_k]
 
 
 def chunk(

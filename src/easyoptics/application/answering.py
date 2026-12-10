@@ -16,6 +16,7 @@ from importlib import resources
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from easyoptics.domain.answering import (
+    PURPOSE_NOTICE,
     Abstention,
     AbstentionReason,
     AnsweredClaim,
@@ -26,6 +27,7 @@ from easyoptics.domain.answering import (
 from easyoptics.domain.evaluation import (
     ChunkRetriever,
     CitedReference,
+    ResponseType,
     RetrievedChunk,
 )
 from easyoptics.domain.llm import ChatMessage, ChatRole, LLMClient
@@ -173,6 +175,64 @@ def parse_answer_output(
     return tuple(claims)
 
 
+# Name of the system in the machine-readable AI marking (CMP-009, #181).
+AI_MARKING_SYSTEM = "EasyOptics"
+
+
+@dataclass(frozen=True, slots=True)
+class AiMarking:
+    """Machine-readable marking of generated content (CMP-009, #181).
+
+    `ai_generated` is true only when the text comes from the LLM: the
+    abstention text is the fixed literal of article II.
+    """
+
+    ai_generated: bool
+    system: str
+    model: str | None
+    prompt_version: str | None
+
+
+@dataclass(frozen=True, slots=True)
+class AnswerView:
+    """Answer outcome ready for the API: notice, type and AI marking."""
+
+    response_type: ResponseType
+    notice: str
+    answer: str
+    claims: tuple[AnsweredClaim, ...]
+    ai_marking: AiMarking
+
+
+def present_outcome(outcome: AnswerOutcome) -> AnswerView:
+    """Return the API view of `outcome` (FR-001, FR-003, CMP-008, CMP-009)."""
+    if isinstance(outcome, GeneratedAnswer):
+        return AnswerView(
+            response_type=ResponseType.ANSWER_WITH_CITATIONS,
+            notice=PURPOSE_NOTICE,
+            answer=outcome.text,
+            claims=outcome.claims,
+            ai_marking=AiMarking(
+                ai_generated=True,
+                system=AI_MARKING_SYSTEM,
+                model=outcome.model,
+                prompt_version=outcome.prompt_version,
+            ),
+        )
+    return AnswerView(
+        response_type=ResponseType.ABSTENTION,
+        notice=PURPOSE_NOTICE,
+        answer=outcome.text,
+        claims=(),
+        ai_marking=AiMarking(
+            ai_generated=False,
+            system=AI_MARKING_SYSTEM,
+            model=outcome.model,
+            prompt_version=outcome.prompt_version,
+        ),
+    )
+
+
 class AnswerQuestionUseCase:
     """Retrieve fragments, generate a cited answer and validate it."""
 
@@ -242,3 +302,7 @@ class AnswerQuestionUseCase:
             usage=response.usage,
             prompt_version=self._prompt_version,
         )
+
+    def ask(self, question: str) -> AnswerView:
+        """Answer `question` and return the view the API serves (#181)."""
+        return present_outcome(self.execute(AnswerRequest(question)))
