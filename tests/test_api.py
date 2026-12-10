@@ -62,6 +62,7 @@ def test_health_reports_ok(client: TestClient) -> None:
 
 
 def test_routes_are_health_and_questions() -> None:
+    """CMP-020: no route downloads or browses the documents of the corpus."""
     app = create_app(use_case())
     routes = {
         (route.path, method)
@@ -100,6 +101,7 @@ def test_answer_has_notice_type_claims_and_ai_marking(client: TestClient) -> Non
             "prompt_version": "answer-v2",
         },
     }
+    # CMP-020: the text of the retrieved fragments is never returned.
     assert "Texto del fragmento." not in response.text
 
 

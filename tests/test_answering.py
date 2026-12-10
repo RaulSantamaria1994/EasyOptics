@@ -13,10 +13,13 @@ from easyoptics.application.answering import (
     ANSWER_PROMPT_VERSION,
     DEFAULT_ANSWER_MAX_TOKENS,
     DEFAULT_ANSWER_TOP_K,
+    MAX_VERBATIM_WORDS,
     AnswerParseError,
     AnswerQuestionUseCase,
     build_user_message,
     load_answer_prompt,
+    longest_common_word_run,
+    normalized_words,
     parse_answer_output,
 )
 from easyoptics.domain.answering import (
@@ -162,6 +165,72 @@ def test_abstention_never_exposes_the_llm_output() -> None:
 
     assert isinstance(outcome, Abstention)
     assert "secreto" not in repr(outcome)
+
+
+def numbered_words(count: int, start: int = 0) -> str:
+    return " ".join(f"palabra{n}" for n in range(start, start + count))
+
+
+SOURCE_TEXT = numbered_words(120)
+
+
+def test_verbatim_limit_is_fifty_words() -> None:
+    assert MAX_VERBATIM_WORDS == 50
+
+
+def test_normalized_words_ignore_case_and_punctuation() -> None:
+    assert normalized_words("El Ojo, seco; (DEWS-III).") == (
+        "el",
+        "ojo",
+        "seco",
+        "dews",
+        "iii",
+    )
+
+
+@pytest.mark.parametrize(
+    ("first", "second", "expected"),
+    [
+        ("a b c d", "x a b c y", 3),
+        ("a b c", "c b a", 1),
+        ("", "a b", 0),
+        ("a b a b c", "a b c", 3),
+    ],
+)
+def test_longest_common_word_run(first: str, second: str, expected: int) -> None:
+    assert longest_common_word_run(first.split(), second.split()) == expected
+
+
+def test_copy_at_the_limit_is_kept() -> None:
+    copied = numbered_words(MAX_VERBATIM_WORDS, start=10) + "."
+    outcome, _, _ = run(output((copied, ["F1"])), chunks=(chunk(1, SOURCE_TEXT),))
+
+    assert isinstance(outcome, GeneratedAnswer)
+
+
+def test_copy_over_the_limit_turns_answer_into_abstention() -> None:
+    copied = numbered_words(MAX_VERBATIM_WORDS + 1, start=10).upper() + "!"
+    outcome, _, _ = run(output((copied, ["F1"])), chunks=(chunk(1, SOURCE_TEXT),))
+
+    assert_abstention(outcome, AbstentionReason.VERBATIM_LIMIT)
+    assert "PALABRA" not in repr(outcome)
+
+
+def test_copy_from_an_uncited_fragment_also_counts() -> None:
+    copied = numbered_words(MAX_VERBATIM_WORDS + 1)
+    outcome, _, _ = run(
+        output((copied, ["F1"])),
+        chunks=(chunk(1, "Otro texto."), chunk(2, SOURCE_TEXT)),
+    )
+
+    assert_abstention(outcome, AbstentionReason.VERBATIM_LIMIT)
+
+
+def test_short_copies_in_several_claims_do_not_add_up() -> None:
+    claims = [(numbered_words(40, start=n * 40), ["F1"]) for n in range(3)]
+    outcome, _, _ = run(output(*claims), chunks=(chunk(1, SOURCE_TEXT),))
+
+    assert isinstance(outcome, GeneratedAnswer)
 
 
 def test_messages_put_system_prompt_first_and_fragments_in_user_turn() -> None:

@@ -85,12 +85,13 @@ class GeneratedAnswer:
 
 
 class AbstentionReason(StrEnum):
-    """Why the system answered with the text of article II (#180)."""
+    """Why the system answered with the text of article II (#180, #182)."""
 
     NO_FRAGMENTS = "no_fragments"
     MODEL_DECLINED = "model_declined"
     UNCITED_CLAIM = "uncited_claim"
     INVALID_OUTPUT = "invalid_output"
+    VERBATIM_LIMIT = "verbatim_limit"
 
 
 @dataclass(frozen=True, slots=True)

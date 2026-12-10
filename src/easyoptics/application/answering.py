@@ -9,6 +9,7 @@ holds no secret and no control depends on it (SEC-007).
 """
 
 import html
+import re
 from collections.abc import Sequence
 from dataclasses import dataclass
 from importlib import resources
@@ -39,6 +40,12 @@ ANSWER_PROMPT_VERSION = "answer-v2"
 DEFAULT_ANSWER_TOP_K = 5
 # Approved by the human in #179 without a measurement; revisited in #184.
 DEFAULT_ANSWER_MAX_TOKENS = 1024
+# CMP-020: longest run of consecutive words a claim may copy from one retrieved
+# fragment. Set by the human in #182 (50, raised from the 30 recommended after
+# measuring a maximum of 28 on 20 answers); no legal source gives a figure.
+MAX_VERBATIM_WORDS = 50
+
+_WORD = re.compile(r"\w+")
 
 
 def load_answer_prompt(version: str = ANSWER_PROMPT_VERSION) -> str:
@@ -233,6 +240,43 @@ def present_outcome(outcome: AnswerOutcome) -> AnswerView:
     )
 
 
+def normalized_words(text: str) -> tuple[str, ...]:
+    """Return the lower-case words of `text`, without punctuation."""
+    return tuple(_WORD.findall(text.lower()))
+
+
+def longest_common_word_run(first: Sequence[str], second: Sequence[str]) -> int:
+    """Return the length of the longest run of consecutive words in both."""
+    best = 0
+    previous = [0] * (len(second) + 1)
+    for word in first:
+        current = [0] * (len(second) + 1)
+        for index, other in enumerate(second, start=1):
+            if word == other:
+                current[index] = previous[index - 1] + 1
+                best = max(best, current[index])
+        previous = current
+    return best
+
+
+def longest_verbatim_run(
+    claims: Sequence[ParsedClaim], chunks: Sequence[RetrievedChunk]
+) -> int:
+    """Return the longest run any claim copies from any retrieved fragment.
+
+    Every fragment sent to the LLM counts, cited or not (CMP-020, #182).
+    """
+    fragments = [normalized_words(chunk.content or "") for chunk in chunks]
+    return max(
+        (
+            longest_common_word_run(normalized_words(claim.text), fragment)
+            for claim in claims
+            for fragment in fragments
+        ),
+        default=0,
+    )
+
+
 class AnswerQuestionUseCase:
     """Retrieve fragments, generate a cited answer and validate it."""
 
@@ -262,7 +306,9 @@ class AnswerQuestionUseCase:
 
         The system abstains when nothing is retrieved (the LLM is not called),
         when the LLM returns no claims, when a claim is left without valid
-        citations, or when the output does not match the schema (#180). The
+        citations, when the output does not match the schema (#180), or when
+        a claim copies more than `MAX_VERBATIM_WORDS` consecutive words from a
+        retrieved fragment (CMP-020, #182). The
         LLM output is never returned in an abstention, and it is not retried.
         """
         retrieved = tuple(self._retriever.retrieve(request.question, top_k=self._top_k))
@@ -293,6 +339,8 @@ class AnswerQuestionUseCase:
             return abstain(AbstentionReason.MODEL_DECLINED)
         if any(not claim.citations for claim in parsed):
             return abstain(AbstentionReason.UNCITED_CLAIM)
+        if longest_verbatim_run(parsed, retrieved) > MAX_VERBATIM_WORDS:
+            return abstain(AbstentionReason.VERBATIM_LIMIT)
         return GeneratedAnswer(
             claims=tuple(
                 AnsweredClaim(claim.text, claim.citations) for claim in parsed
