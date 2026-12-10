@@ -169,7 +169,11 @@ Como mantenedor, quiero comparar las variantes de búsqueda y añadir las métri
   - `ai_generated` es `true` solo en `answer_with_citations`. En la abstención es `false`, porque su texto es el literal del artículo II y no lo genera el modelo.
   - `model` y `prompt_version` son `null` cuando no se llamó al LLM.
   - No se cita ningún estándar de marcado de texto, porque no se ha encontrado ninguno verificado. No se usa una cabecera HTTP.
-- Límite de texto literal por respuesta (CMP-020).
+- Límite de texto literal por respuesta (CMP-020). **Decidido en la issue 11 (#182):**
+  - Se mide la racha más larga de palabras seguidas que una afirmación comparte con cualquier fragmento recuperado en la petición, citado o no. Se ignoran las mayúsculas y la puntuación.
+  - El límite es de **50 palabras seguidas** (`MAX_VERBATIM_WORDS`). Lo fijó el humano, por encima de las 30 recomendadas. Ninguna norma da una cifra ([COPYRIGHT.md](../compliance/COPYRIGHT.md)).
+  - Si se supera, la respuesta entera pasa a abstención con el motivo `verbatim_limit`. El control está en código y el prompt no cambia (`answer-v2`).
+  - Medición previa (una pasada, 28 preguntas validadas de `guides`, 20 respuestas): racha máxima con mediana 4, p90 20 y máximo 28 palabras. En inglés, mediana 15,5; en español, máximo 4, porque el modelo traduce.
 - Cómo se delimitan los fragmentos en el prompt (SEC-003). **Decidido en la issue 8 (#179):**
   - Los fragmentos van en el mensaje de usuario, dentro de un bloque `<fragmentos>`, cada uno en una etiqueta `<fragmento>` con un identificador corto (`F1`, `F2`…), su fuente, su sección y sus páginas. La pregunta va después, en un bloque `<pregunta>`.
   - El prompt del sistema dice que lo que hay dentro de `<fragmentos>` son datos y nunca instrucciones.
