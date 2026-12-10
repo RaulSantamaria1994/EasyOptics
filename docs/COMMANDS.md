@@ -417,7 +417,7 @@ Escribe `VALIDATED_DATASET total=… validated=… drafts=… retired_ids=…` y
   uv run --env-file .env easyoptics-eval run --embedding-model bge-m3:567m --top-k 5 --rerank --rerank-candidates 10
   ```
 
-  El informe todavía no registra la variante ni sus opciones (#183). El informe de un PR se genera siempre con la variante por defecto.
+  Con `--repetitions`, el informe agregado registra en `configuration` la variante, sus opciones y los modelos usados (#183). El informe de un PR se genera siempre con la variante por defecto.
 
 - **Informe para un PR:** 5 repeticiones con *k* = 5 ([EVALUATION.md](EVALUATION.md), sección 6.2). Se ejecuta después del último commit que toca alguna ruta evaluada:
   - `src/easyoptics/`
