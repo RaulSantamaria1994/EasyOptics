@@ -199,7 +199,8 @@ def _check_answers(
 ) -> list[str]:
     """Rules 1 and 2 for the answer metrics of `eval/regression.yaml` (#184).
 
-    Each metric compares the median of its runs, in total and by language.
+    Each metric compares the median of its runs, in total and, unless its
+    threshold says `by_language: false` (#212), by language.
     """
     violations: list[str] = []
     languages = _get(baseline, "metrics", "answers", "by_language")
@@ -221,7 +222,7 @@ def _check_answers(
                 f"{'above the maximum' if ceiling else 'below the minimum'} "
                 f"{threshold.value}"
             )
-        for keys in slices:
+        for keys in slices if threshold.by_language else slices[:1]:
             before = _answer_median(baseline, metric, *keys)
             if before is None:
                 continue

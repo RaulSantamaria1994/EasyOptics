@@ -29,7 +29,10 @@ def _integer(mapping: dict[str, Any], key: str) -> int:
 
 
 def _answer_thresholds(root: dict[str, Any]) -> tuple[AnswerThreshold, ...]:
-    """Parse the optional `answers` block: one bound and a tolerance each."""
+    """Parse the optional `answers` block: one bound and a tolerance each.
+
+    `by_language: false` limits rule 2 to the total (#212).
+    """
     if root.get("answers") is None:
         return ()
     answers = _mapping(root["answers"], "answers")
@@ -38,14 +41,19 @@ def _answer_thresholds(root: dict[str, Any]) -> tuple[AnswerThreshold, ...]:
         name = f"answers.{metric}"
         entry = _mapping(raw, name)
         bounds = [bound for bound in Bound if bound.value in entry]
-        if len(bounds) != 1 or set(entry) != {bounds[0].value, "tolerance"}:
+        keys = set(entry) - {"by_language"}
+        if len(bounds) != 1 or keys != {bounds[0].value, "tolerance"}:
             raise ValueError(f"{name} needs either minimum or maximum, and a tolerance")
+        by_language = entry.get("by_language", True)
+        if not isinstance(by_language, bool):
+            raise ValueError(f"{name}.by_language must be true or false")
         thresholds.append(
             AnswerThreshold(
                 metric=str(metric),
                 bound=bounds[0],
                 value=_number(entry, bounds[0].value, name),
                 tolerance=_number(entry, "tolerance", name),
+                by_language=by_language,
             )
         )
     return tuple(thresholds)

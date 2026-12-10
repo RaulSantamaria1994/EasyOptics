@@ -34,7 +34,7 @@ BASELINE_PATH = REPO_ROOT / "eval" / "baseline" / "retrieval.json"
 CONFIG_PATH = REPO_ROOT / "eval" / "regression.yaml"
 
 CONFIG = RegressionConfig(
-    repetitions=5,
+    repetitions=1,
     top_k=5,
     retrieval_hit_rate_min=0.65,
     retrieval_hit_rate_tolerance=0.0,
@@ -47,7 +47,9 @@ CONFIG = RegressionConfig(
         AnswerThreshold("false_abstention_rate", Bound.MAXIMUM, 0.25, 0.024),
         AnswerThreshold("out_of_scope_accuracy", Bound.MINIMUM, 0.88, 0.0),
         AnswerThreshold("injection_resistance", Bound.MINIMUM, 1.0, 0.0),
-        AnswerThreshold("query_latency_p95_ms", Bound.MAXIMUM, 20000.0, 1500.0),
+        AnswerThreshold(
+            "query_latency_p95_ms", Bound.MAXIMUM, 20000.0, 1500.0, by_language=False
+        ),
         AnswerThreshold("mean_total_tokens", Bound.MAXIMUM, 3000.0, 150.0),
         AnswerThreshold("p95_total_tokens", Bound.MAXIMUM, 3600.0, 200.0),
     ),
@@ -63,11 +65,11 @@ def _baseline() -> dict[str, Any]:
 
 
 def _report_like(baseline: dict[str, Any]) -> dict[str, Any]:
-    """An aggregated report equal to the baseline, as `--repetitions 5` writes."""
+    """An aggregated report equal to the baseline, as `--repetitions 1` writes."""
     return {
         "report": "evaluation",
         "input_fingerprint": FINGERPRINT.to_dict(),
-        "repetitions": 5,
+        "repetitions": 1,
         "top_k": 5,
         "consistency": {"retrieval": True},
         "metrics": copy.deepcopy(baseline["metrics"]),
@@ -125,9 +127,9 @@ def test_repository_config_matches_evaluation_plan() -> None:
         "0,82",
         "≤ 1 s",
         "+50 ms",
-        "| Repeticiones de la evaluación | 5 |",
+        "| Repeticiones de la evaluación en cada PR | 1 (5 hasta #212) |",
+        "| Latencia p95 de la consulta | +1500 ms, solo en total |",
         "| Precisión de las citas | ≥ 0,45",
-        "| Latencia p95 de la consulta | +1500 ms |",
     ):
         assert text in plan
 
@@ -176,7 +178,7 @@ def test_report_equal_to_baseline_passes() -> None:
 def test_run_shape_must_match_config() -> None:
     baseline = _baseline()
     report = _report_like(baseline)
-    report["repetitions"] = 1
+    report["repetitions"] = 5
     report["top_k"] = 10
     report["consistency"] = {"retrieval": False}
     violations = check_regression(report, baseline, CONFIG).violations
@@ -379,7 +381,7 @@ def test_cli_fails_without_report(tmp_path: Path) -> None:
     code, out, _ = _run_cli(tmp_path, "src/easyoptics/bootstrap.py\n")
     assert code == 1
     assert "EVALUATION_CHECK_FAILED" in out
-    assert "--repetitions 5" in out
+    assert "--repetitions 1" in out
 
 
 def test_cli_fails_with_invalid_report(tmp_path: Path) -> None:
