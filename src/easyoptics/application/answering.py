@@ -1,0 +1,206 @@
+"""Cited answer use case over the guidelines (HU-004-04, HU-004-05, #179).
+
+The retrieved fragments go to the LLM delimited and marked as data (SEC-003),
+and its output is validated with a schema before use (SEC-005). Citations are
+rebuilt in code from the retrieved fragments; the prompt holds no secret and
+no control depends on it (SEC-007).
+"""
+
+import html
+from collections.abc import Sequence
+from importlib import resources
+
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
+
+from easyoptics.domain.answering import (
+    AnswerOutcome,
+    AnswerRequest,
+    GeneratedAnswer,
+    InvalidModelOutput,
+)
+from easyoptics.domain.evaluation import (
+    ChunkRetriever,
+    CitedReference,
+    RetrievedChunk,
+)
+from easyoptics.domain.llm import ChatMessage, ChatRole, LLMClient
+
+# Versioned prompt kept in the repository (HU-004-05): a change to its text
+# needs a new file and a new version, recorded in the baseline (#183).
+ANSWER_PROMPT_VERSION = "answer-v1"
+# k of recall@5 (EVALUATION.md, section 4, #141), approved in #179.
+DEFAULT_ANSWER_TOP_K = 5
+# Approved by the human in #179 without a measurement; revisited in #184.
+DEFAULT_ANSWER_MAX_TOKENS = 1024
+
+
+def load_answer_prompt(version: str = ANSWER_PROMPT_VERSION) -> str:
+    """Return the system prompt stored as `prompts/<version>.md`."""
+    path = resources.files("easyoptics.application").joinpath(
+        "prompts", f"{version}.md"
+    )
+    return path.read_text(encoding="utf-8")
+
+
+def fragment_id(position: int) -> str:
+    """Return the short identifier of the fragment at 0-based `position`."""
+    return f"F{position + 1}"
+
+
+def _escape(text: str) -> str:
+    """Escape `&`, `<` and `>` so input text cannot open or close a block."""
+    return html.escape(text, quote=False)
+
+
+def _escape_attribute(text: str) -> str:
+    """Escape an attribute value, quotes included, so it cannot end early."""
+    return html.escape(text, quote=True)
+
+
+def _pages(chunk: RetrievedChunk) -> str:
+    if chunk.page_start == chunk.page_end:
+        return str(chunk.page_start)
+    return f"{chunk.page_start}-{chunk.page_end}"
+
+
+def build_user_message(question: str, chunks: Sequence[RetrievedChunk]) -> str:
+    """Return the user turn with delimited fragments and the question (SEC-003)."""
+    blocks = []
+    for position, chunk in enumerate(chunks):
+        if chunk.content is None:
+            raise ValueError("retrieved chunks must carry their content")
+        blocks.append(
+            f'<fragmento id="{fragment_id(position)}"'
+            f' fuente="{_escape_attribute(chunk.source_id)}"'
+            f' seccion="{_escape_attribute(" > ".join(chunk.section_path))}"'
+            f' paginas="{_pages(chunk)}">\n'
+            f"{_escape(chunk.content)}\n"
+            "</fragmento>"
+        )
+    fragments = "\n".join(blocks)
+    return (
+        f"<fragmentos>\n{fragments}\n</fragmentos>\n"
+        f"<pregunta>\n{_escape(question)}\n</pregunta>"
+    )
+
+
+def build_answer_messages(
+    question: str,
+    chunks: Sequence[RetrievedChunk],
+    *,
+    system_prompt: str,
+) -> tuple[ChatMessage, ...]:
+    """Return the system and user messages sent to the `LLMClient`."""
+    return (
+        ChatMessage(ChatRole.SYSTEM, system_prompt),
+        ChatMessage(ChatRole.USER, build_user_message(question, chunks)),
+    )
+
+
+class _AnswerPayload(BaseModel):
+    """Output schema the LLM must follow (SEC-005)."""
+
+    model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
+
+    answer: str = Field(min_length=1)
+    citations: list[str]
+
+
+class AnswerParseError(ValueError):
+    """LLM output that does not satisfy the answer schema."""
+
+
+def parse_answer_output(
+    content: str, chunks: Sequence[RetrievedChunk]
+) -> tuple[str, tuple[CitedReference, ...]]:
+    """Validate `content` and map its fragment identifiers to citations.
+
+    Raises `AnswerParseError` when the output is not the expected JSON object,
+    has extra or missing fields, has an empty answer, or cites an identifier
+    that was not sent to the LLM.
+    """
+    try:
+        payload = _AnswerPayload.model_validate_json(content.strip())
+    except ValidationError as exc:
+        raise AnswerParseError(
+            f"output does not match the answer schema: {exc.error_count()} errors"
+        ) from exc
+    text = payload.answer.strip()
+    if not text:
+        raise AnswerParseError("answer must not be blank")
+
+    by_id = {fragment_id(pos): chunk for pos, chunk in enumerate(chunks)}
+    citations: list[CitedReference] = []
+    seen: set[str] = set()
+    for cited in payload.citations:
+        chunk = by_id.get(cited)
+        if chunk is None:
+            raise AnswerParseError("citation refers to an unknown fragment")
+        if cited in seen:
+            continue
+        seen.add(cited)
+        citations.append(
+            CitedReference(
+                source_id=chunk.source_id,
+                section_path=chunk.section_path,
+                page_start=chunk.page_start,
+                page_end=chunk.page_end,
+            )
+        )
+    return text, tuple(citations)
+
+
+class AnswerQuestionUseCase:
+    """Retrieve fragments, generate a cited answer and validate it."""
+
+    def __init__(
+        self,
+        retriever: ChunkRetriever,
+        llm: LLMClient,
+        *,
+        top_k: int = DEFAULT_ANSWER_TOP_K,
+        max_tokens: int = DEFAULT_ANSWER_MAX_TOKENS,
+        prompt_version: str = ANSWER_PROMPT_VERSION,
+    ) -> None:
+        """Initialize with the ports and the generation parameters."""
+        if top_k <= 0:
+            raise ValueError("top_k must be a positive integer")
+        if max_tokens <= 0:
+            raise ValueError("max_tokens must be a positive integer")
+        self._retriever = retriever
+        self._llm = llm
+        self._top_k = top_k
+        self._max_tokens = max_tokens
+        self._prompt_version = prompt_version
+        self._system_prompt = load_answer_prompt(prompt_version)
+
+    def execute(self, request: AnswerRequest) -> AnswerOutcome:
+        """Answer `request`, or report that the LLM output was invalid.
+
+        Invalid output is not retried and its text is never returned (#179).
+        """
+        retrieved = tuple(self._retriever.retrieve(request.question, top_k=self._top_k))
+        messages = build_answer_messages(
+            request.question, retrieved, system_prompt=self._system_prompt
+        )
+        response = self._llm.generate(
+            messages, max_tokens=self._max_tokens, temperature=0.0
+        )
+        try:
+            text, citations = parse_answer_output(response.content, retrieved)
+        except AnswerParseError as exc:
+            return InvalidModelOutput(
+                reason=str(exc),
+                retrieved=retrieved,
+                model=response.model,
+                usage=response.usage,
+                prompt_version=self._prompt_version,
+            )
+        return GeneratedAnswer(
+            text=text,
+            citations=citations,
+            retrieved=retrieved,
+            model=response.model,
+            usage=response.usage,
+            prompt_version=self._prompt_version,
+        )
