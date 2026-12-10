@@ -89,7 +89,7 @@ class RepageCorpusUseCase:
         for item in admission.admitted:
             if item.source.kind is SourceKind.CATALOG:
                 continue
-            version_id = self._repository.find_document_version_id(
+            version_id = self._repository.find_current_version_id(
                 item.source.id, item.sha256
             )
             if version_id is None:

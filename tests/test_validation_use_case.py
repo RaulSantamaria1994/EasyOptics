@@ -514,7 +514,9 @@ def test_ingest_cli_signature_still_works_without_validate_use_case(
 
     # Sanity check that existing `ingest` wiring stays unaffected.
     class _EmptyRepo:
-        def find_document_version_id(self, source_id: str, sha256: str) -> int | None:
+        def find_document_version_id(
+            self, source_id: str, sha256: str, content_sha256: str
+        ) -> int | None:
             return None
 
         def ingest_document_version(self, source: Any, sha256: str, chunks: Any) -> int:

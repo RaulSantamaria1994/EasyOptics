@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from easyoptics.application.embeddings import EmbedDocumentVersionUseCase
-from easyoptics.domain.chunking import DocumentChunker
+from easyoptics.domain.chunking import DocumentChunker, content_sha256
 from easyoptics.domain.documents import PdfLoader
 from easyoptics.domain.ingestion import (
     CorpusRepository,
@@ -56,7 +56,7 @@ class IngestCommandResult:
 
     @property
     def skipped_count(self) -> int:
-        """Count of unchanged sources skipped by hash."""
+        """Count of sources skipped because their PDF and text are already loaded."""
         return sum(
             1 for item in self.outcomes if item.status == IngestionStatus.SKIPPED.value
         )
@@ -101,8 +101,10 @@ class IngestCorpusUseCase:
                 skipped_catalogs.append(item.source.id)
                 continue
 
+            extracted = self._pdf_loader.load(item.file_path)
+            chunks = self._chunker.chunk(item.source.id, extracted)
             existing_version_id = self._repository.find_document_version_id(
-                item.source.id, item.sha256
+                item.source.id, item.sha256, content_sha256(chunks)
             )
             if existing_version_id is not None:
                 generated = 0
@@ -133,8 +135,6 @@ class IngestCorpusUseCase:
                 )
                 continue
 
-            extracted = self._pdf_loader.load(item.file_path)
-            chunks = self._chunker.chunk(item.source.id, extracted)
             version_id = self._repository.ingest_document_version(
                 item.source, item.sha256, chunks
             )

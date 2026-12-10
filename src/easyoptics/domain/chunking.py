@@ -1,5 +1,7 @@
 """Domain types and port for section-based document chunking (ADR 0002, HU-002-04)."""
 
+import hashlib
+from collections.abc import Sequence
 from dataclasses import dataclass
 from enum import StrEnum
 from typing import Protocol
@@ -47,6 +49,18 @@ class TextChunk:
     page_end: int
     content: str
     content_hash: str
+
+
+def content_sha256(chunks: Sequence[TextChunk]) -> str:
+    """Fingerprint the text of a document version (#206).
+
+    SHA-256 of the chunks' `content_hash` values in `chunk_index` order, one per
+    line. The migration that adds `document_version.content_sha256` computes the
+    same value in SQL for the versions loaded before it.
+    """
+    ordered = sorted(chunks, key=lambda chunk: chunk.chunk_index)
+    joined = "\n".join(chunk.content_hash for chunk in ordered)
+    return hashlib.sha256(joined.encode("utf-8")).hexdigest()
 
 
 class DocumentChunker(Protocol):

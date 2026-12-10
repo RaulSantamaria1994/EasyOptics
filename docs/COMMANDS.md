@@ -200,7 +200,7 @@ Todos los comandos se ejecutan cargando `.env` con `uv`:
 uv run --env-file .env easyoptics-ingest --help
 ```
 
-- **1. Ingesta incremental en `staging`** (admite solo archivos con entrada válida en el manifiesto, `sha256` coincidente y licencia/TDM permitidos; omite versiones ya cargadas con el mismo `sha256`):
+- **1. Ingesta incremental en `staging`** (admite solo archivos con entrada válida en el manifiesto, `sha256` coincidente y licencia/TDM permitidos; omite las versiones ya cargadas con el mismo `sha256` y el mismo texto extraído). Si el PDF es el mismo pero su texto extraído cambia, por ejemplo tras cambiar el extractor, carga una versión nueva en `staging` que pasa por validación, revisión y publicación; al publicarla se retira la anterior (#206). Para comparar el texto, extrae todos los PDF en cada ejecución:
 
   ```bash
   uv run --env-file .env easyoptics-ingest ingest
@@ -275,7 +275,7 @@ uv run --env-file .env easyoptics-ingest --help
   uv run --env-file .env easyoptics-ingest repage
   ```
 
-  Escribe una línea por fuente (`updated`, `unchanged`, `mismatch` o `not_ingested`) y un resumen. Devuelve `1` si alguna versión queda en `mismatch`. Mientras la extracción no sea determinista (#206), 7 versiones dan `mismatch`.
+  Escribe una línea por fuente (`updated`, `unchanged`, `mismatch` o `not_ingested`) y un resumen. Devuelve `1` si alguna versión queda en `mismatch`. Trabaja sobre la versión vigente de cada PDF: la más reciente que no está retirada (#206).
 
 ## Modelos locales (Ollama)
 

@@ -84,8 +84,14 @@ class DirectoryAdmissionChecker(Protocol):
 class CorpusRepository(Protocol):
     """Persistence port for incremental document ingestion (`easyoptics_ingest`)."""
 
-    def find_document_version_id(self, source_id: str, sha256: str) -> int | None:
-        """Return existing `document_version.id` for `(source_id, sha256)`, if any."""
+    def find_document_version_id(
+        self, source_id: str, sha256: str, content_sha256: str
+    ) -> int | None:
+        """Return the `document_version.id` with this PDF and this text, if any.
+
+        The same PDF can have several versions when its extracted text changes
+        (#206); `content_sha256` is `easyoptics.domain.chunking.content_sha256`.
+        """
         ...
 
     def ingest_document_version(
@@ -94,7 +100,10 @@ class CorpusRepository(Protocol):
         sha256: str,
         chunks: Sequence[TextChunk],
     ) -> int:
-        """Persist `source`, a new `staging` `document_version`, and its chunks."""
+        """Persist `source`, a new `staging` `document_version`, and its chunks.
+
+        The version records `content_sha256(chunks)`.
+        """
         ...
 
 
@@ -111,8 +120,11 @@ class StoredChunkPages:
 class ChunkPagesRepository(Protocol):
     """Port to correct the pages of chunks already loaded (`easyoptics_ingest`)."""
 
-    def find_document_version_id(self, source_id: str, sha256: str) -> int | None:
-        """Return existing `document_version.id` for `(source_id, sha256)`, if any."""
+    def find_current_version_id(self, source_id: str, sha256: str) -> int | None:
+        """Return the newest version of this PDF that is not retired, if any.
+
+        A PDF can have several versions when its extracted text changes (#206).
+        """
         ...
 
     def stored_chunk_pages(self, version_id: int) -> Sequence[StoredChunkPages]:

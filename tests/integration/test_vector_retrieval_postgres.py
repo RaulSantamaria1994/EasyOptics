@@ -30,6 +30,8 @@ pytestmark = pytest.mark.integration
 
 QUERY_ROLE = "easyoptics_query"
 INGEST_ROLE = "easyoptics_ingest"
+# Revision before the migration that creates the HNSW index (#175).
+BEFORE_HNSW_INDEX = "a77fc8d4288c"
 
 
 def _simple_pdf(lines: list[tuple[str, int, str]]) -> bytes:
@@ -282,7 +284,7 @@ def test_hnsw_index_of_active_model_is_created_used_and_scoped(
 
     # The head migration ran before any model existed, so it created no index.
     # Re-running it with v2 active creates the index of v2 only (#175).
-    command.downgrade(alembic_config, "-1")
+    command.downgrade(alembic_config, BEFORE_HNSW_INDEX)
     command.upgrade(alembic_config, "head")
 
     with query_engine.connect() as conn:
@@ -331,7 +333,7 @@ def test_hnsw_index_of_active_model_is_created_used_and_scoped(
     assert all(chunk.score is not None for chunk in results)
     assert scores == sorted(scores, reverse=True)
 
-    command.downgrade(alembic_config, "-1")
+    command.downgrade(alembic_config, BEFORE_HNSW_INDEX)
     with query_engine.connect() as conn:
         remaining = conn.execute(
             text(

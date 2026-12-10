@@ -135,14 +135,17 @@ def test_ingest_writes_and_query_reads_corpus_rows(
         version_id = conn.execute(
             text(
                 """
-                INSERT INTO document_version (source_id, sha256, language, market)
-                VALUES (:source_id, :sha256, :language, :market)
+                INSERT INTO document_version (
+                    source_id, sha256, content_sha256, language, market
+                )
+                VALUES (:source_id, :sha256, :content_sha256, :language, :market)
                 RETURNING id
                 """
             ),
             {
                 "source_id": "tfos-dews-iii-editorial",
                 "sha256": "a" * 64,
+                "content_sha256": "b" * 64,
                 "language": "en",
                 "market": None,
             },
@@ -216,34 +219,40 @@ def test_corpus_constraints_reject_invalid_rows(ingest_engine: Engine) -> None:
         version_id = conn.execute(
             text(
                 """
-                INSERT INTO document_version (source_id, sha256, language, status)
-                VALUES (:source_id, :sha256, 'en', 'staging')
+                INSERT INTO document_version (
+                    source_id, sha256, content_sha256, language, status
+                )
+                VALUES (:source_id, :sha256, :content_sha256, 'en', 'staging')
                 RETURNING id
                 """
             ),
-            {"source_id": "valid-src", "sha256": "c" * 64},
+            {"source_id": "valid-src", "sha256": "c" * 64, "content_sha256": "e" * 64},
         ).scalar_one()
 
     with pytest.raises(IntegrityError), ingest_engine.begin() as conn:
         conn.execute(
             text(
                 """
-                INSERT INTO document_version (source_id, sha256, language, status)
-                VALUES (:source_id, :sha256, 'en', 'invalid_status')
+                INSERT INTO document_version (
+                    source_id, sha256, content_sha256, language, status
+                )
+                VALUES (:source_id, :sha256, :content_sha256, 'en', 'invalid_status')
                 """
             ),
-            {"source_id": "valid-src", "sha256": "d" * 64},
+            {"source_id": "valid-src", "sha256": "d" * 64, "content_sha256": "e" * 64},
         )
 
     with pytest.raises(IntegrityError), ingest_engine.begin() as conn:
         conn.execute(
             text(
                 """
-                INSERT INTO document_version (source_id, sha256, language)
-                VALUES (:source_id, :sha256, 'en')
+                INSERT INTO document_version (
+                    source_id, sha256, content_sha256, language
+                )
+                VALUES (:source_id, :sha256, :content_sha256, 'en')
                 """
             ),
-            {"source_id": "valid-src", "sha256": "c" * 64},
+            {"source_id": "valid-src", "sha256": "c" * 64, "content_sha256": "e" * 64},
         )
 
     with pytest.raises(IntegrityError), ingest_engine.begin() as conn:
