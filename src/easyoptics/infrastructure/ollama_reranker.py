@@ -20,6 +20,7 @@ from easyoptics.infrastructure.ollama_embeddings import (
     LocalOllamaHttpClient,
     OllamaError,
     validate_ollama_port,
+    verify_ollama_model_digest,
 )
 
 # Model imported in #177; its Ollama digest is checked before first use.
@@ -129,23 +130,14 @@ class OllamaReranker:
         self._verified = expected_digest is None
 
     def _verify_digest(self) -> None:
-        if self._verified:
+        if self._verified or self._expected_digest is None:
             return
-        models = self._request_fn("GET", "/api/tags", None).get("models")
-        digest = None
-        if isinstance(models, list):
-            for item in models:
-                if isinstance(item, Mapping) and self._model_name in (
-                    str(item.get("name", "")),
-                    str(item.get("model", "")),
-                ):
-                    digest = item.get("digest")
-                    break
-        if digest != self._expected_digest:
-            raise OllamaError(
-                f"Reranker model '{self._model_name}' has digest {digest!r}, "
-                f"expected {self._expected_digest!r} (SEC-009)"
-            )
+        verify_ollama_model_digest(
+            self._request_fn,
+            self._model_name,
+            self._expected_digest,
+            role="Reranker model",
+        )
         self._verified = True
 
     def score(self, query: str, document: str) -> float:

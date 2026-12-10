@@ -74,6 +74,11 @@ from easyoptics.infrastructure.ollama_embeddings import (
     DEFAULT_OLLAMA_PORT,
     OllamaEmbeddingModel,
 )
+from easyoptics.infrastructure.ollama_llm import (
+    DEFAULT_LLM_DIGEST,
+    DEFAULT_LLM_MODEL,
+    OllamaLLMClient,
+)
 from easyoptics.infrastructure.ollama_reranker import (
     DOMAIN_INSTRUCTION,
     OFFICIAL_INSTRUCTION,
@@ -330,6 +335,22 @@ def build_reranker(instruction: RerankInstruction) -> OllamaReranker:
         else OFFICIAL_INSTRUCTION
     )
     return OllamaReranker(instruction=text)
+
+
+def build_llm_client(
+    environ: Mapping[str, str] = os.environ,
+    *,
+    model_name: str = DEFAULT_LLM_MODEL,
+    expected_digest: str | None = DEFAULT_LLM_DIGEST,
+    think: bool = False,
+) -> OllamaLLMClient:
+    """Wire the local `LLMClient` adapter on loopback (`ADR 0012`, `SEC-013`)."""
+    return OllamaLLMClient(
+        model_name=model_name,
+        expected_digest=expected_digest,
+        port=load_ollama_port(environ),
+        think=think,
+    )
 
 
 def build_evaluation_retriever(
