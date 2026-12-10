@@ -234,3 +234,18 @@ def test_loader_flags_document_without_headings(tmp_path: Path) -> None:
 def test_loader_raises_for_missing_file(tmp_path: Path) -> None:
     with pytest.raises(FileNotFoundError):
         PdfMinerLoader().load(tmp_path / "missing.pdf")
+
+
+def test_loader_extracts_the_same_text_twice(tmp_path: Path) -> None:
+    pdf_path = tmp_path / "doc.pdf"
+    pdf_path.write_bytes(
+        build_test_pdf(
+            [
+                [("F2", 18, "Introduction"), ("F1", 10, "First paragraph.")],
+                [("F2", 18, "Methods"), ("F1", 10, "Second paragraph.")],
+            ]
+        )
+    )
+    loader = PdfMinerLoader()
+
+    assert loader.load(pdf_path) == loader.load(pdf_path)

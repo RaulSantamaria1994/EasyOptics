@@ -6,7 +6,6 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from pdfminer.high_level import extract_pages
 from pdfminer.layout import (
     LAParams,
     LTChar,
@@ -20,6 +19,7 @@ from pdfminer.pdfparser import PDFParser
 from pdfminer.pdftypes import PDFObjRef, resolve1
 
 from easyoptics.domain.documents import ExtractedDocument, ExtractedSection
+from easyoptics.infrastructure.pdf_layout import extract_pages
 
 _NO_HEADINGS_WARNING = (
     "No headings detected in PDF document; text extracted without section hierarchy."
@@ -205,9 +205,7 @@ class PdfMinerLoader:
         lines: list[_TextLine] = []
         page_count = 0
 
-        for page_num, page in enumerate(
-            extract_pages(str(path), laparams=self._laparams), start=1
-        ):
+        for page_num, page in enumerate(extract_pages(path, self._laparams), start=1):
             page_count = page_num
             for element in page:
                 for raw_line in _iter_text_lines(element):
