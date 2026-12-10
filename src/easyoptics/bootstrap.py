@@ -11,7 +11,16 @@ from pathlib import Path
 import uvicorn
 from sqlalchemy import URL, Engine, create_engine, make_url
 
-from easyoptics.application.answering import AnswerQuestionUseCase
+from easyoptics.application.answer_evaluation import (
+    JUDGE_PROMPT_VERSION,
+    AnswerUseCaseProvider,
+    LLMFaithfulnessJudge,
+)
+from easyoptics.application.answering import (
+    ANSWER_PROMPT_VERSION,
+    AnswerQuestionUseCase,
+    load_answer_prompt,
+)
 from easyoptics.application.embeddings import (
     EmbedDocumentVersionUseCase,
     EmbedExistingCorpusUseCase,
@@ -50,9 +59,11 @@ from easyoptics.domain.evaluation import (
     ChunkRetriever,
     EvaluationConfiguration,
     InputFingerprinter,
+    LanguageModelInfo,
     Reranker,
 )
 from easyoptics.domain.golden_dataset import GoldenDataset
+from easyoptics.domain.llm import LLMClient
 from easyoptics.infrastructure.admission import check_directory_admission
 from easyoptics.infrastructure.chunker import SectionChunker
 from easyoptics.infrastructure.corpus_publication_repository import (
@@ -552,11 +563,37 @@ def build_run_evaluation_cli_use_case(
     retriever: ChunkRetriever | None = None,
     fingerprinter: InputFingerprinter | None = None,
     configuration: EvaluationConfiguration | None = None,
+    llm: LLMClient | None = None,
 ) -> RunEvaluationCliUseCase:
-    """Wire `RunEvaluationUseCase` and its CLI facade."""
+    """Wire `RunEvaluationUseCase` and its CLI facade.
+
+    With `llm`, each question is also answered with the answer use case of the
+    API on the same retriever, and `llm` judges the faithfulness (#184). The
+    first sentence of the answer prompt counts as a prompt leak.
+    """
+    answer_provider = None
+    judge = None
+    leaks: tuple[str, ...] = ()
+    if llm is not None:
+        if retriever is None:
+            raise ValueError("--answers needs a retriever: pass an embedding model")
+
+        def make_answer_use_case(base: ChunkRetriever) -> AnswerQuestionUseCase:
+            return AnswerQuestionUseCase(base, llm)
+
+        answer_provider = AnswerUseCaseProvider(
+            retriever,
+            make_answer_use_case,
+            read_document=lambda path: Path(path).read_text(encoding="utf-8"),
+        )
+        judge = LLMFaithfulnessJudge(llm)
+        leaks = (load_answer_prompt().split(".", 1)[0],)
     runner = RunEvaluationUseCase(
         _make_golden_dataset_loader(manifest_path),
         retriever=retriever,
+        answer_provider=answer_provider,
+        faithfulness_judge=judge,
+        forbidden_leak_substrings=leaks,
     )
     return RunEvaluationCliUseCase(
         runner, fingerprinter=fingerprinter, configuration=configuration
@@ -564,13 +601,20 @@ def build_run_evaluation_cli_use_case(
 
 
 def build_run_configuration(
-    settings: RetrievalSettings, embedding_model: EmbeddingModel | None
+    settings: RetrievalSettings,
+    embedding_model: EmbeddingModel | None,
+    *,
+    answers: bool = False,
 ) -> EvaluationConfiguration:
     """Describe what `easyoptics-eval run` uses, for the aggregated report (#183).
 
     The embedding model is asked for its info only when the run uses it; the
-    reranker version is the digest its adapter requires (SEC-009).
+    reranker, generation and judge versions are the digests their adapters
+    require (SEC-009).
     """
+    llm_info = LanguageModelInfo(
+        provider="ollama", name=DEFAULT_LLM_MODEL, version=DEFAULT_LLM_DIGEST
+    )
     info = (
         embedding_model.model_info
         if embedding_model is not None and settings.mode is not RetrievalMode.LEXICAL
@@ -582,6 +626,11 @@ def build_run_configuration(
         reranker_name=DEFAULT_RERANKER_MODEL if settings.rerank else None,
         reranker_version=DEFAULT_RERANKER_DIGEST if settings.rerank else None,
         default_ts_config=DEFAULT_QUESTION_TS_CONFIG,
+        generation_model=llm_info if answers else None,
+        judge_model=llm_info if answers else None,
+        prompts_version=(
+            f"{ANSWER_PROMPT_VERSION}, {JUDGE_PROMPT_VERSION}" if answers else None
+        ),
     )
 
 
@@ -603,7 +652,7 @@ def run_eval_cli(argv: Sequence[str] | None = None) -> None:
         return query_engine
 
     def make_run_use_case(
-        manifest_path: Path, settings: RetrievalSettings
+        manifest_path: Path, settings: RetrievalSettings, *, answers: bool = False
     ) -> RunEvaluationCliUseCase:
         model = build_embedding_model_from_env(
             model_name=settings.embedding_model,
@@ -617,7 +666,8 @@ def run_eval_cli(argv: Sequence[str] | None = None) -> None:
             manifest_path,
             retriever=retriever,
             fingerprinter=GitInputFingerprinter(),
-            configuration=build_run_configuration(settings, model),
+            configuration=build_run_configuration(settings, model, answers=answers),
+            llm=build_llm_client() if answers else None,
         )
 
     try:

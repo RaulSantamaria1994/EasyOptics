@@ -50,6 +50,11 @@ _WORD = re.compile(r"\w+")
 
 def load_answer_prompt(version: str = ANSWER_PROMPT_VERSION) -> str:
     """Return the system prompt stored as `prompts/<version>.md`."""
+    return load_prompt(version)
+
+
+def load_prompt(version: str) -> str:
+    """Return the versioned prompt stored as `prompts/<version>.md`."""
     path = resources.files("easyoptics.application").joinpath(
         "prompts", f"{version}.md"
     )
@@ -79,6 +84,13 @@ def _pages(chunk: RetrievedChunk) -> str:
 
 def build_user_message(question: str, chunks: Sequence[RetrievedChunk]) -> str:
     """Return the user turn with delimited fragments and the question (SEC-003)."""
+    return (
+        f"{build_fragments_block(chunks)}\n<pregunta>\n{_escape(question)}\n</pregunta>"
+    )
+
+
+def build_fragments_block(chunks: Sequence[RetrievedChunk]) -> str:
+    """Return the `<fragmentos>` block, each fragment delimited (SEC-003)."""
     blocks = []
     for position, chunk in enumerate(chunks):
         if chunk.content is None:
@@ -92,10 +104,7 @@ def build_user_message(question: str, chunks: Sequence[RetrievedChunk]) -> str:
             "</fragmento>"
         )
     fragments = "\n".join(blocks)
-    return (
-        f"<fragmentos>\n{fragments}\n</fragmentos>\n"
-        f"<pregunta>\n{_escape(question)}\n</pregunta>"
-    )
+    return f"<fragmentos>\n{fragments}\n</fragmentos>"
 
 
 def build_answer_messages(

@@ -256,7 +256,9 @@ def test_build_evaluation_retriever_rejects_invalid_rerank_options(
 def test_eval_cli_passes_rerank_settings() -> None:
     received: list[RetrievalSettings] = []
 
-    def factory(manifest: Path, settings: RetrievalSettings) -> RunEvaluationCliUseCase:
+    def factory(
+        manifest: Path, settings: RetrievalSettings, *, answers: bool = False
+    ) -> RunEvaluationCliUseCase:
         received.append(settings)
         raise ValueError("stop")
 

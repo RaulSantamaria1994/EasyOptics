@@ -5,7 +5,7 @@ from typing import Any
 
 import yaml
 
-from easyoptics.domain.evaluation import RegressionConfig
+from easyoptics.domain.evaluation import AnswerThreshold, Bound, RegressionConfig
 
 
 def _mapping(value: Any, name: str) -> dict[str, Any]:
@@ -28,6 +28,29 @@ def _integer(mapping: dict[str, Any], key: str) -> int:
     return value
 
 
+def _answer_thresholds(root: dict[str, Any]) -> tuple[AnswerThreshold, ...]:
+    """Parse the optional `answers` block: one bound and a tolerance each."""
+    if root.get("answers") is None:
+        return ()
+    answers = _mapping(root["answers"], "answers")
+    thresholds = []
+    for metric, raw in answers.items():
+        name = f"answers.{metric}"
+        entry = _mapping(raw, name)
+        bounds = [bound for bound in Bound if bound.value in entry]
+        if len(bounds) != 1 or set(entry) != {bounds[0].value, "tolerance"}:
+            raise ValueError(f"{name} needs either minimum or maximum, and a tolerance")
+        thresholds.append(
+            AnswerThreshold(
+                metric=str(metric),
+                bound=bounds[0],
+                value=_number(entry, bounds[0].value, name),
+                tolerance=_number(entry, "tolerance", name),
+            )
+        )
+    return tuple(thresholds)
+
+
 def parse_regression_config(raw_yaml: str) -> RegressionConfig:
     """Parse the YAML text of `eval/regression.yaml`."""
     root = _mapping(yaml.safe_load(raw_yaml), "regression config")
@@ -47,6 +70,7 @@ def parse_regression_config(raw_yaml: str) -> RegressionConfig:
         retrieval_latency_p95_ms_tolerance=_number(
             latency, "tolerance", "retrieval.latency_p95_ms"
         ),
+        answers=_answer_thresholds(root),
     )
 
 

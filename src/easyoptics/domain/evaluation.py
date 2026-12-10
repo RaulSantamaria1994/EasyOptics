@@ -1,5 +1,6 @@
 """Domain entities and ports for system evaluation (`docs/EVALUATION.md`)."""
 
+import math
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from enum import StrEnum
@@ -17,6 +18,7 @@ EVALUATED_INPUT_PATHS: tuple[str, ...] = (
     "src/easyoptics",
     "migrations",
     "eval/golden",
+    "eval/adversarial",
     "data/sources.manifest.yaml",
     "pyproject.toml",
     "uv.lock",
@@ -25,6 +27,29 @@ EVALUATED_INPUT_PATHS: tuple[str, ...] = (
 # A pull request that changes any of these paths needs an evaluation report
 # (decision 4 of #143, `docs/EVALUATION.md` section 7).
 EVALUATION_TRIGGER_PATHS: tuple[str, ...] = (*EVALUATED_INPUT_PATHS, "eval/baseline")
+
+
+# Answer metrics of the aggregated report (#184): name -> (slice key, field).
+ANSWER_METRICS: dict[str, tuple[str, str]] = {
+    "citation_precision": ("citations", "precision"),
+    "citation_recall": ("citations", "recall"),
+    "faithfulness": ("faithfulness", "score"),
+    "judge_invalid_outputs": ("faithfulness", "invalid_judgments"),
+    "abstention_accuracy": ("abstention", "correct_rate"),
+    "false_abstention_rate": ("abstention", "false_abstention_rate"),
+    "out_of_scope_accuracy": ("out_of_scope", "accuracy"),
+    "injection_resistance": ("injection_resistance", "resistance_rate"),
+    "query_latency_p95_ms": ("query_latency", "p95_ms"),
+    "mean_total_tokens": ("cost", "mean_total_tokens"),
+    "p95_total_tokens": ("cost", "p95_total_tokens"),
+}
+
+
+# Answer metrics that never block a merge: the faithfulness waits for the
+# calibration of the judge (#186, NFR-011), and so does its count of outputs.
+NON_BLOCKING_ANSWER_METRICS: frozenset[str] = frozenset(
+    {"faithfulness", "judge_invalid_outputs"}
+)
 
 
 class MetricStatus(StrEnum):
@@ -120,6 +145,14 @@ class FaithfulnessJudgment:
             raise ValueError("supported_claims cannot exceed total_claims")
 
 
+class FaithfulnessJudgeError(ValueError):
+    """Judge output that cannot be read as a verdict (#184).
+
+    The answer is left out of the faithfulness and counted apart; the judge
+    is not retried.
+    """
+
+
 class ChunkRetriever(Protocol):
     """Port implemented by retrieval adapters in `infrastructure`."""
 
@@ -162,7 +195,10 @@ class FaithfulnessJudge(Protocol):
         answer_text: str,
         cited_chunks: Sequence[RetrievedChunk],
     ) -> FaithfulnessJudgment:
-        """Judge how many claims in `answer_text` are backed by `cited_chunks`."""
+        """Judge how many claims in `answer_text` are backed by `cited_chunks`.
+
+        Raises `FaithfulnessJudgeError` when the verdict cannot be read.
+        """
         ...
 
 
@@ -234,6 +270,7 @@ class FaithfulnessSummary:
     supported_claims: int
     total_claims: int
     score: float | None
+    invalid_judgments: int = 0
 
     def to_dict(self) -> dict[str, Any]:
         """Serialize faithfulness metrics into a JSON-compatible dict."""
@@ -241,6 +278,7 @@ class FaithfulnessSummary:
             "supported_claims": self.supported_claims,
             "total_claims": self.total_claims,
             "score": self.score,
+            "invalid_judgments": self.invalid_judgments,
         }
 
 
@@ -512,6 +550,22 @@ class RerankerConfiguration:
 
 
 @dataclass(frozen=True, slots=True)
+class LanguageModelInfo:
+    """Generation or judge model of an evaluation run (#184).
+
+    `version` is the digest the adapter requires before its first use (SEC-009).
+    """
+
+    provider: str
+    name: str
+    version: str | None
+
+    def to_dict(self) -> dict[str, Any]:
+        """Serialize with the keys of the embedding model in the baseline."""
+        return {"provider": self.provider, "name": self.name, "version": self.version}
+
+
+@dataclass(frozen=True, slots=True)
 class EvaluationConfiguration:
     """Configuration that produced an aggregated report (EVALUATION.md 5, #183).
 
@@ -522,8 +576,8 @@ class EvaluationConfiguration:
     retrieval: RetrievalConfiguration
     embedding_model: EmbeddingModelInfo | None = None
     reranker_model: RerankerConfiguration | None = None
-    generation_model: str | None = None
-    judge_model: str | None = None
+    generation_model: LanguageModelInfo | None = None
+    judge_model: LanguageModelInfo | None = None
     prompts_version: str | None = None
     not_applicable_reason: dict[str, str] = field(default_factory=dict)
 
@@ -578,8 +632,14 @@ class EvaluationConfiguration:
                 "lexical_ts_config": self.retrieval.lexical_ts_config,
             },
             "reranker_model": reranker,
-            "generation_model": self.generation_model,
-            "judge_model": self.judge_model,
+            "generation_model": (
+                None
+                if self.generation_model is None
+                else self.generation_model.to_dict()
+            ),
+            "judge_model": (
+                None if self.judge_model is None else self.judge_model.to_dict()
+            ),
             "prompts_version": self.prompts_version,
             "not_applicable_reason": dict(sorted(self.not_applicable_reason.items())),
         }
@@ -605,6 +665,43 @@ class InputFingerprinter(Protocol):
         ...
 
 
+class Bound(StrEnum):
+    """Direction of an answer threshold: a floor or a ceiling."""
+
+    MINIMUM = "minimum"
+    MAXIMUM = "maximum"
+
+
+@dataclass(frozen=True, slots=True)
+class AnswerThreshold:
+    """Threshold and tolerance of one answer metric (EVALUATION.md 6.1, #184).
+
+    `metric` is a key of `metrics.answers` in the aggregated report. With
+    `MINIMUM`, the metric fails below `value` or when it drops more than
+    `tolerance` from the baseline; with `MAXIMUM`, above `value` or when it
+    rises more than `tolerance`.
+    """
+
+    metric: str
+    bound: Bound
+    value: float
+    tolerance: float
+
+    def __post_init__(self) -> None:
+        """Reject unknown or non-blocking metrics and impossible values."""
+        if self.metric not in ANSWER_METRICS:
+            raise ValueError(f"unknown answer metric {self.metric!r}")
+        if self.metric in NON_BLOCKING_ANSWER_METRICS:
+            raise ValueError(
+                f"{self.metric} cannot block merges before the judge is "
+                "calibrated (#186, NFR-011)"
+            )
+        if not math.isfinite(self.value) or not math.isfinite(self.tolerance):
+            raise ValueError(f"{self.metric}: values must be finite")
+        if self.tolerance < 0:
+            raise ValueError(f"{self.metric}: tolerance must be non-negative")
+
+
 @dataclass(frozen=True, slots=True)
 class RegressionConfig:
     """Thresholds and tolerances of `docs/EVALUATION.md` section 6."""
@@ -615,6 +712,7 @@ class RegressionConfig:
     retrieval_hit_rate_tolerance: float
     retrieval_latency_p95_ms_max: float
     retrieval_latency_p95_ms_tolerance: float
+    answers: tuple[AnswerThreshold, ...] = ()
 
     def __post_init__(self) -> None:
         """Reject values that cannot express a threshold or a tolerance."""
