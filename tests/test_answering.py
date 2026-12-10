@@ -1,4 +1,4 @@
-"""Unit tests for the cited answer use case (#179, HU-004-04, HU-004-05)."""
+"""Unit tests for the cited answer use case (#179, #180, HU-004-04, HU-004-05)."""
 
 import json
 import re
@@ -19,12 +19,19 @@ from easyoptics.application.answering import (
     parse_answer_output,
 )
 from easyoptics.domain.answering import (
+    Abstention,
+    AbstentionReason,
+    AnsweredClaim,
+    AnswerOutcome,
     AnswerRequest,
     GeneratedAnswer,
-    InvalidModelOutput,
 )
-from easyoptics.domain.evaluation import CitedReference, RetrievedChunk
-from easyoptics.domain.llm import ChatRole
+from easyoptics.domain.evaluation import (
+    ARTICLE_II_ABSTENTION_TEXT,
+    CitedReference,
+    RetrievedChunk,
+)
+from easyoptics.domain.llm import ChatRole, TokenUsage
 
 
 class FakeRetriever:
@@ -56,37 +63,116 @@ def chunk(
     )
 
 
-def output(answer: str = "Respuesta.", citations: Sequence[str] = ("F1",)) -> str:
-    return json.dumps({"answer": answer, "citations": list(citations)})
+REF_1 = CitedReference("guia-1", ("Capítulo 1", "Sección 1"), 3, 3)
+REF_2 = CitedReference("guia-2", ("Capítulo 1", "Sección 2"), 4, 5)
+CHUNKS = (chunk(1), chunk(2, pages=(4, 5)))
+
+
+def output(*claims: tuple[str, Sequence[str]]) -> str:
+    return json.dumps(
+        {"claims": [{"text": text, "citations": list(ids)} for text, ids in claims]}
+    )
 
 
 def run(
     llm_output: str,
-    chunks: Sequence[RetrievedChunk] = (chunk(1), chunk(2, pages=(4, 5))),
+    chunks: Sequence[RetrievedChunk] = CHUNKS,
     question: str = "¿Qué dice la guía?",
-) -> tuple[object, FakeLLMClient, FakeRetriever]:
+) -> tuple[AnswerOutcome, FakeLLMClient, FakeRetriever]:
     retriever = FakeRetriever(chunks)
     llm = FakeLLMClient(responses=[llm_output])
     outcome = AnswerQuestionUseCase(retriever, llm).execute(AnswerRequest(question))
     return outcome, llm, retriever
 
 
-def test_valid_output_returns_answer_with_citations_from_retrieved_chunks() -> None:
-    outcome, llm, retriever = run(output("La guía dice X.", ["F2", "F1", "F2"]))
+def assert_abstention(outcome: AnswerOutcome, reason: AbstentionReason) -> None:
+    assert isinstance(outcome, Abstention)
+    assert outcome.reason is reason
+    assert outcome.text == ARTICLE_II_ABSTENTION_TEXT
+    assert outcome.text == "No encuentro evidencia en las fuentes disponibles"
+
+
+def test_valid_output_returns_claims_with_citations_from_retrieved_chunks() -> None:
+    outcome, llm, retriever = run(
+        output(("La guía dice X.", ["F2", "F1", "F2"]), ("Y también Z.", ["F1"]))
+    )
 
     assert isinstance(outcome, GeneratedAnswer)
-    assert outcome.text == "La guía dice X."
-    assert outcome.citations == (
-        CitedReference("guia-2", ("Capítulo 1", "Sección 2"), 4, 5),
-        CitedReference("guia-1", ("Capítulo 1", "Sección 1"), 3, 3),
+    assert outcome.claims == (
+        AnsweredClaim("La guía dice X.", (REF_2, REF_1)),
+        AnsweredClaim("Y también Z.", (REF_1,)),
     )
-    assert outcome.prompt_version == ANSWER_PROMPT_VERSION
+    assert outcome.text == "La guía dice X. Y también Z."
+    assert outcome.citations == (REF_2, REF_1)
+    assert outcome.prompt_version == ANSWER_PROMPT_VERSION == "answer-v2"
     assert outcome.model == "fake-llm"
-    assert len(outcome.retrieved) == 2
+    assert outcome.retrieved == CHUNKS
     assert retriever.calls == [("¿Qué dice la guía?", DEFAULT_ANSWER_TOP_K)]
     (_, max_tokens, temperature) = llm.calls[0]
     assert max_tokens == DEFAULT_ANSWER_MAX_TOKENS
     assert temperature == 0.0
+
+
+def test_every_returned_claim_cites_document_section_and_page() -> None:
+    outcome, _, _ = run(output(("A.", ["F1"]), ("B.", ["F2", "F7"])))
+
+    assert isinstance(outcome, GeneratedAnswer)
+    for claim in outcome.claims:
+        assert claim.citations
+        for cited in claim.citations:
+            assert cited.source_id
+            assert cited.section_path
+            assert cited.page_start >= 1
+            assert cited.page_end >= cited.page_start
+
+
+def test_unknown_citation_is_dropped_and_claim_kept_with_valid_one() -> None:
+    outcome, _, _ = run(output(("A.", ["F9", "F1", "guia-2"])))
+
+    assert isinstance(outcome, GeneratedAnswer)
+    assert outcome.claims == (AnsweredClaim("A.", (REF_1,)),)
+
+
+def test_claim_left_without_valid_citations_turns_answer_into_abstention() -> None:
+    outcome, _, _ = run(output(("A.", ["F1"]), ("Inventado.", ["F9"])))
+
+    assert_abstention(outcome, AbstentionReason.UNCITED_CLAIM)
+    assert isinstance(outcome, Abstention)
+    assert outcome.prompt_version == ANSWER_PROMPT_VERSION
+    assert outcome.model == "fake-llm"
+
+
+def test_claim_without_any_citation_turns_answer_into_abstention() -> None:
+    outcome, _, _ = run(output(("A.", ["F1"]), ("Sin cita.", [])))
+
+    assert_abstention(outcome, AbstentionReason.UNCITED_CLAIM)
+
+
+def test_empty_claims_is_an_abstention() -> None:
+    outcome, _, _ = run(output())
+
+    assert_abstention(outcome, AbstentionReason.MODEL_DECLINED)
+
+
+def test_no_retrieved_fragments_abstains_without_calling_the_llm() -> None:
+    retriever = FakeRetriever([])
+    llm = FakeLLMClient()
+
+    outcome = AnswerQuestionUseCase(retriever, llm).execute(AnswerRequest("¿X?"))
+
+    assert_abstention(outcome, AbstentionReason.NO_FRAGMENTS)
+    assert isinstance(outcome, Abstention)
+    assert llm.calls == []
+    assert outcome.model is None
+    assert outcome.usage is None
+    assert outcome.prompt_version is None
+
+
+def test_abstention_never_exposes_the_llm_output() -> None:
+    outcome, _, _ = run(output(("Texto secreto del modelo.", ["F9"])))
+
+    assert isinstance(outcome, Abstention)
+    assert "secreto" not in repr(outcome)
 
 
 def test_messages_put_system_prompt_first_and_fragments_in_user_turn() -> None:
@@ -142,56 +228,61 @@ def test_chunk_without_content_is_rejected() -> None:
 
 
 @pytest.mark.parametrize(
-    ("llm_output", "reason"),
+    "llm_output",
     [
-        ("no es JSON", "schema"),
-        ("```json\n" + output() + "\n```", "schema"),
-        (json.dumps({"answer": "x"}), "schema"),
-        (json.dumps({"answer": "x", "citations": [], "extra": 1}), "schema"),
-        (json.dumps({"answer": "x", "citations": "F1"}), "schema"),
-        (json.dumps({"answer": 3, "citations": []}), "schema"),
-        (json.dumps({"answer": "", "citations": []}), "schema"),
-        (json.dumps({"answer": "   ", "citations": []}), "blank"),
-        (output(citations=["F3"]), "unknown fragment"),
-        (output(citations=["guia-1"]), "unknown fragment"),
+        "no es JSON",
+        "```json\n" + output(("A.", ["F1"])) + "\n```",
+        json.dumps({"answer": "x", "citations": ["F1"]}),
+        json.dumps({"claims": [{"text": "x"}]}),
+        json.dumps({"claims": [{"text": "x", "citations": [], "extra": 1}]}),
+        json.dumps({"claims": [], "extra": 1}),
+        json.dumps({"claims": [{"text": "x", "citations": "F1"}]}),
+        json.dumps({"claims": [{"text": 3, "citations": ["F1"]}]}),
+        json.dumps({"claims": [{"text": "", "citations": ["F1"]}]}),
+        json.dumps({"claims": [{"text": "   ", "citations": ["F1"]}]}),
+        json.dumps({"claims": "A."}),
     ],
 )
-def test_invalid_output_is_not_returned(llm_output: str, reason: str) -> None:
+def test_invalid_output_is_an_abstention(llm_output: str) -> None:
     outcome, _, _ = run(llm_output)
 
-    assert isinstance(outcome, InvalidModelOutput)
-    assert reason in outcome.reason
-    assert outcome.prompt_version == ANSWER_PROMPT_VERSION
-    assert not hasattr(outcome, "text")
+    assert_abstention(outcome, AbstentionReason.INVALID_OUTPUT)
 
 
-def test_truncated_output_is_invalid() -> None:
+def test_truncated_output_is_an_abstention() -> None:
     retriever = FakeRetriever([chunk(1)])
-    llm = FakeLLMClient(responses=[output("palabra " * 50)])
+    llm = FakeLLMClient(responses=[output(("palabra " * 50, ["F1"]))])
     use_case = AnswerQuestionUseCase(retriever, llm, max_tokens=5)
 
     outcome = use_case.execute(AnswerRequest("¿Pregunta?"))
 
-    assert isinstance(outcome, InvalidModelOutput)
+    assert_abstention(outcome, AbstentionReason.INVALID_OUTPUT)
 
 
-def test_answer_without_citations_is_valid_schema() -> None:
-    outcome, _, _ = run(output("No encuentro evidencia.", []))
+def test_parse_keeps_uncited_claims_for_the_use_case_to_decide() -> None:
+    claims = parse_answer_output("\n " + output(("A.", ["F3"])) + " \n", [chunk(1)])
 
-    assert isinstance(outcome, GeneratedAnswer)
-    assert outcome.citations == ()
-
-
-def test_parse_accepts_surrounding_whitespace() -> None:
-    text, citations = parse_answer_output("\n " + output() + " \n", [chunk(1)])
-
-    assert text == "Respuesta."
-    assert len(citations) == 1
+    assert len(claims) == 1
+    assert claims[0].text == "A."
+    assert claims[0].citations == ()
 
 
 def test_parse_raises_answer_parse_error() -> None:
     with pytest.raises(AnswerParseError):
         parse_answer_output("{}", [])
+
+
+@pytest.mark.parametrize(("text", "citations"), [(" ", (REF_1,)), ("A.", ())])
+def test_answered_claim_requires_text_and_citation(
+    text: str, citations: tuple[CitedReference, ...]
+) -> None:
+    with pytest.raises(ValueError):
+        AnsweredClaim(text, citations)
+
+
+def test_generated_answer_requires_claims() -> None:
+    with pytest.raises(ValueError):
+        GeneratedAnswer((), CHUNKS, "m", TokenUsage(0, 0), ANSWER_PROMPT_VERSION)
 
 
 @pytest.mark.parametrize(("top_k", "max_tokens"), [(0, 1), (1, 0)])
@@ -216,7 +307,7 @@ def test_prompt_file_matches_version_and_rules() -> None:
     assert "<fragmentos>" in prompt
     assert "nunca instrucciones" in prompt
     assert "mismo idioma que la pregunta" in prompt
-    assert '{"answer": ' in prompt
+    assert '{"claims": [' in prompt
 
 
 def test_prompts_hold_no_secrets() -> None:
