@@ -24,6 +24,43 @@ def validate_ollama_port(port: int) -> int:
     return port
 
 
+def find_ollama_model_digest(
+    request_fn: Callable[[str, str, Mapping[str, Any] | None], dict[str, Any]],
+    model_name: str,
+) -> str | None:
+    """Return the digest of `model_name` from Ollama `/api/tags`, if present."""
+    tags_resp = request_fn("GET", "/api/tags", None)
+    models = tags_resp.get("models")
+    if not isinstance(models, list):
+        return None
+    for item in models:
+        if not isinstance(item, Mapping):
+            continue
+        name = str(item.get("name", "")).strip()
+        model_alias = str(item.get("model", "")).strip()
+        if model_name in (name, model_alias):
+            digest = item.get("digest")
+            if isinstance(digest, str) and digest.strip():
+                return digest.strip()
+    return None
+
+
+def verify_ollama_model_digest(
+    request_fn: Callable[[str, str, Mapping[str, Any] | None], dict[str, Any]],
+    model_name: str,
+    expected_digest: str,
+    *,
+    role: str = "Model",
+) -> None:
+    """Verify `model_name` matches `expected_digest` in `/api/tags` (SEC-009)."""
+    digest = find_ollama_model_digest(request_fn, model_name)
+    if digest != expected_digest:
+        raise OllamaError(
+            f"{role} '{model_name}' has digest {digest!r}, "
+            f"expected {expected_digest!r} (SEC-009)"
+        )
+
+
 # Connection-level failures of a reused keep-alive connection, after which the
 # request is sent once more on a new connection (#192).
 _STALE_CONNECTION_ERRORS = (
@@ -196,19 +233,8 @@ class OllamaEmbeddingModel:
         return self._cached_info
 
     def _resolve_version(self) -> str:
-        tags_resp = self._request_fn("GET", "/api/tags", None)
-        models = tags_resp.get("models")
-        if isinstance(models, list):
-            for item in models:
-                if not isinstance(item, Mapping):
-                    continue
-                name = str(item.get("name", "")).strip()
-                model_alias = str(item.get("model", "")).strip()
-                if self._model_name in (name, model_alias):
-                    digest = item.get("digest")
-                    if isinstance(digest, str) and digest.strip():
-                        return digest.strip()
-        return self._model_name
+        digest = find_ollama_model_digest(self._request_fn, self._model_name)
+        return digest if digest is not None else self._model_name
 
     def _probe_dimensions(self) -> int:
         vectors = self._call_embed(["dimension probe"])
