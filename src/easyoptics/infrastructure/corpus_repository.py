@@ -1,10 +1,11 @@
 """PostgreSQL persistence adapter for corpus ingestion (ADR 0009, SEC-004)."""
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 
 from sqlalchemy import Engine, text
 
 from easyoptics.domain.chunking import TextChunk
+from easyoptics.domain.ingestion import StoredChunkPages
 from easyoptics.domain.manifest import ManifestSource
 
 _LANGUAGE_TS_CONFIG: dict[str, str] = {
@@ -75,6 +76,24 @@ _INSERT_CHUNK_SQL = text(
         :section_path, :page_start, :page_end, :content, :content_hash,
         to_tsvector(CAST(:ts_config AS regconfig), :content)
     )
+    """
+)
+
+
+_STORED_PAGES_SQL = text(
+    """
+    SELECT stable_id, content_hash, page_start, page_end
+    FROM chunk
+    WHERE document_version_id = :version_id
+    ORDER BY chunk_index
+    """
+)
+
+_UPDATE_PAGES_SQL = text(
+    """
+    UPDATE chunk
+    SET page_start = :page_start, page_end = :page_end
+    WHERE document_version_id = :version_id AND stable_id = :stable_id
     """
 )
 
@@ -164,3 +183,37 @@ class PostgresCorpusRepository:
                 )
 
         return int(version_id)
+
+    def stored_chunk_pages(self, version_id: int) -> Sequence[StoredChunkPages]:
+        """Return the chunks of one document version (#204)."""
+        with self._engine.connect() as conn:
+            rows = conn.execute(_STORED_PAGES_SQL, {"version_id": version_id}).all()
+        return [
+            StoredChunkPages(
+                stable_id=str(row.stable_id),
+                content_hash=str(row.content_hash),
+                page_start=int(row.page_start),
+                page_end=int(row.page_end),
+            )
+            for row in rows
+        ]
+
+    def update_chunk_pages(
+        self, version_id: int, pages: Mapping[str, tuple[int, int]]
+    ) -> None:
+        """Set `(page_start, page_end)` by `stable_id`, in one transaction (#204)."""
+        if not pages:
+            return
+        with self._engine.begin() as conn:
+            conn.execute(
+                _UPDATE_PAGES_SQL,
+                [
+                    {
+                        "version_id": version_id,
+                        "stable_id": stable_id,
+                        "page_start": start,
+                        "page_end": end,
+                    }
+                    for stable_id, (start, end) in pages.items()
+                ],
+            )

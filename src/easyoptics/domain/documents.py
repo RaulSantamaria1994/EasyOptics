@@ -22,6 +22,10 @@ class ExtractedSection:
     page_end: int
     text: str
     tables: tuple[ExtractedTable, ...] = ()
+    # `(offset, page)` pairs in order: the text from `offset` on is on `page`,
+    # until the next pair. Empty when unknown: then the whole section range
+    # applies to every fragment (#204).
+    page_breaks: tuple[tuple[int, int], ...] = ()
 
 
 @dataclass(frozen=True, slots=True)

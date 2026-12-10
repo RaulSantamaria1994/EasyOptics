@@ -45,6 +45,7 @@ from easyoptics.application.publication import (
     ReviewCorpusUseCase,
 )
 from easyoptics.application.regression import RegressionCheckUseCase
+from easyoptics.application.repaging import RepageCorpusUseCase
 from easyoptics.application.reranking import (
     DEFAULT_RERANK_CANDIDATES,
     RerankingRetriever,
@@ -296,6 +297,17 @@ def build_ingest_use_case(
     )
 
 
+def build_repage_use_case(engine: Engine) -> RepageCorpusUseCase:
+    """Wire the ingestion adapters to `RepageCorpusUseCase` (#204)."""
+    return RepageCorpusUseCase(
+        manifest_loader=load_source_manifest,
+        admission_checker=check_directory_admission,
+        pdf_loader=PdfMinerLoader(),
+        chunker=SectionChunker(),
+        repository=PostgresCorpusRepository(engine),
+    )
+
+
 def build_validate_use_case(engine: Engine) -> ValidateStagingUseCase:
     """Wire validation adapters to `ValidateStagingUseCase`."""
     return ValidateStagingUseCase(
@@ -529,6 +541,7 @@ def run_cli(argv: Sequence[str] | None = None) -> None:
             publish_use_case=make_publish_use_case,
             retire_use_case=make_retire_use_case,
             non_commercial_use_case=make_non_commercial_use_case,
+            repage_use_case=lambda: build_repage_use_case(get_engine()),
         )
     finally:
         if engine is not None:

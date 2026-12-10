@@ -17,6 +17,7 @@ from easyoptics.application.publication import (
     PublishCorpusUseCase,
     ReviewCorpusUseCase,
 )
+from easyoptics.application.repaging import RepageCommandResult, RepageCorpusUseCase
 from easyoptics.application.retirement import (
     NonCommercialReportResult,
     NonCommercialReportUseCase,
@@ -141,6 +142,23 @@ def build_parser() -> argparse.ArgumentParser:
         type=str,
         required=True,
         help="Source ID to mark as retired.",
+    )
+
+    repage_parser = subparsers.add_parser(
+        "repage",
+        help="Recompute the pages of chunks already loaded, without changing text.",
+    )
+    repage_parser.add_argument(
+        "--data-dir",
+        type=Path,
+        default=DEFAULT_DATA_DIR,
+        help="Directory containing local source PDFs (default: data).",
+    )
+    repage_parser.add_argument(
+        "--manifest",
+        type=Path,
+        default=DEFAULT_MANIFEST_PATH,
+        help="Path to sources.manifest.yaml (default: data/sources.manifest.yaml).",
     )
 
     subparsers.add_parser(
@@ -371,6 +389,24 @@ def _write_embed_report(
     )
 
 
+def _write_repage_report(result: RepageCommandResult, *, stdout: TextIO) -> None:
+    for item in result.outcomes:
+        line = f"[{item.status.value}] {item.source_id}"
+        if item.document_version_id is not None:
+            line += (
+                f" (version={item.document_version_id}, chunks={item.chunk_count}, "
+                f"pages_changed={item.changed_count})"
+            )
+        if item.detail:
+            line += f": {item.detail}"
+        stdout.write(line + "\n")
+    stdout.write(
+        f"Summary: versions={len(result.outcomes)}, "
+        f"pages_changed={result.changed_count}, "
+        f"mismatches={result.mismatch_count}\n"
+    )
+
+
 def execute_cli(
     argv: Sequence[str] | None,
     *,
@@ -397,6 +433,9 @@ def execute_cli(
     ) = None,
     non_commercial_use_case: (
         NonCommercialReportUseCase | Callable[[], NonCommercialReportUseCase] | None
+    ) = None,
+    repage_use_case: (
+        RepageCorpusUseCase | Callable[[], RepageCorpusUseCase] | None
     ) = None,
     stdout: TextIO | None = None,
     stderr: TextIO | None = None,
@@ -532,6 +571,19 @@ def execute_cli(
             return 1
         _write_retire_report(ret_result, stdout=out, stderr=err)
         return 0 if ret_result.found else 1
+
+    if args.command == "repage":
+        if repage_use_case is None:
+            err.write("ERROR: repage command is not configured.\n")
+            return 2
+        rp_use_case = (
+            repage_use_case() if callable(repage_use_case) else repage_use_case
+        )
+        rp_result = rp_use_case.execute(
+            data_dir=args.data_dir, manifest_path=args.manifest
+        )
+        _write_repage_report(rp_result, stdout=out)
+        return 1 if rp_result.has_mismatches else 0
 
     if args.command == "non-commercial":
         if non_commercial_use_case is None:
