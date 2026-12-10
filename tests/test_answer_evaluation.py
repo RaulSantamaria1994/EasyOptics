@@ -404,6 +404,18 @@ answers:
     assert parse_regression_config(BASE_YAML).answers == ()
 
 
+def test_config_parses_by_language_and_defaults_to_true() -> None:
+    config = parse_regression_config(
+        BASE_YAML
+        + """
+answers:
+  citation_precision: {minimum: 0.8, tolerance: 0.05}
+  query_latency_p95_ms: {maximum: 60000, tolerance: 5000, by_language: false}
+"""
+    )
+    assert [t.by_language for t in config.answers] == [True, False]
+
+
 @pytest.mark.parametrize(
     ("block", "message"),
     [
@@ -416,6 +428,10 @@ answers:
         ),
         ("citation_recall: {minimum: 0.8}", "either minimum or maximum"),
         ("citation_recall: {minimum: 0.8, tolerance: -1}", "non-negative"),
+        (
+            "query_latency_p95_ms: {maximum: 1, tolerance: 0, by_language: 'no'}",
+            "true or false",
+        ),
     ],
 )
 def test_config_rejects_invalid_answer_thresholds(block: str, message: str) -> None:
@@ -468,6 +484,54 @@ def _pair(
         _with_answers(shaped, *report), _with_answers(shaped, *baseline), config
     )
     return list(result.violations)
+
+
+@pytest.mark.parametrize("by_language", [True, False])
+def test_answer_rule_2_by_language_can_be_limited_to_the_total(
+    by_language: bool,
+) -> None:
+    # #212: with one pass, a single slow pass in one language must not block.
+    base: dict[str, Any] = json.loads(BASELINE_PATH.read_text(encoding="utf-8"))
+    base.pop("per_question", None)
+
+    def shaped(total: float, es: float) -> dict[str, Any]:
+        data = copy.deepcopy(base)
+        data.update(repetitions=1, top_k=5, consistency={"retrieval": True})
+        data["metrics"]["answers"] = {
+            "total": {"query_latency_p95_ms": _metric(total)},
+            "by_language": {"es": {"query_latency_p95_ms": _metric(es)}},
+        }
+        return data
+
+    config = RegressionConfig(
+        repetitions=1,
+        top_k=5,
+        retrieval_hit_rate_min=0.65,
+        retrieval_hit_rate_tolerance=0.0,
+        retrieval_latency_p95_ms_max=1000.0,
+        retrieval_latency_p95_ms_tolerance=50.0,
+        answers=(
+            AnswerThreshold(
+                "query_latency_p95_ms",
+                Bound.MAXIMUM,
+                20000.0,
+                1500.0,
+                by_language=by_language,
+            ),
+        ),
+    )
+    violations = check_regression(
+        shaped(13000, 15000), shaped(13000, 13000), config
+    ).violations
+    expected = (
+        (
+            "rule 2: query_latency_p95_ms for by_language/es went from 13000.0 to "
+            "15000.0 (tolerance 1500.0)",
+        )
+        if by_language
+        else ()
+    )
+    assert violations == expected
 
 
 def test_answer_rules_pass_within_tolerance() -> None:

@@ -679,13 +679,15 @@ class AnswerThreshold:
     `metric` is a key of `metrics.answers` in the aggregated report. With
     `MINIMUM`, the metric fails below `value` or when it drops more than
     `tolerance` from the baseline; with `MAXIMUM`, above `value` or when it
-    rises more than `tolerance`.
+    rises more than `tolerance`. Rule 2 compares the total and, when
+    `by_language` is true, each language too (#212).
     """
 
     metric: str
     bound: Bound
     value: float
     tolerance: float
+    by_language: bool = True
 
     def __post_init__(self) -> None:
         """Reject unknown or non-blocking metrics and impossible values."""
