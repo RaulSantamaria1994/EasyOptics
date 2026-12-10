@@ -207,3 +207,94 @@ def test_empty_document_and_invalid_source_id() -> None:
     assert chunker.chunk("src-empty", make_doc()) == ()
     with pytest.raises(ValueError, match="source_id"):
         chunker.chunk("   ", make_doc())
+
+
+# --- Pages of each fragment (#204) --------------------------------------------
+
+
+def _paged_section() -> ExtractedSection:
+    """A section over pages 3-5 whose text marks the page of each sentence."""
+    pages = {3: 8, 4: 8, 5: 8}
+    lines: list[str] = []
+    breaks: list[tuple[int, int]] = []
+    offset = 0
+    for page, count in pages.items():
+        breaks.append((offset, page))
+        for i in range(count):
+            line = f"Page{page} sentence {i}: tear film guidance text."
+            lines.append(line)
+            offset += len(line) + 1
+    return ExtractedSection(
+        section_path=("1. Therapy",),
+        page_start=3,
+        page_end=5,
+        text="\n".join(lines),
+        page_breaks=tuple(breaks),
+    )
+
+
+def test_fragments_get_the_pages_of_their_own_text() -> None:
+    config = ChunkingConfig(max_chars=180, overlap_chars=40)
+    chunks = SectionChunker(config).chunk("dews", make_doc(_paged_section()))
+
+    assert len(chunks) > 3
+    for chunk in chunks:
+        pages = {int(word[4:]) for word in chunk.content.split() if word[:4] == "Page"}
+        # Pages named in the text, plus a page whose sentence was cut at the start.
+        assert chunk.page_start <= min(pages)
+        assert chunk.page_end == max(pages)
+        assert chunk.page_start >= min(pages) - 1
+    assert any(c.page_start == c.page_end for c in chunks)
+    assert any(c.page_start < c.page_end for c in chunks)
+
+
+def test_pages_do_not_change_text_or_ids() -> None:
+    section = _paged_section()
+    unpaged = ExtractedSection(
+        section_path=section.section_path,
+        page_start=section.page_start,
+        page_end=section.page_end,
+        text=section.text,
+    )
+    config = ChunkingConfig(max_chars=180, overlap_chars=40)
+
+    paged = SectionChunker(config).chunk("dews", make_doc(section))
+    before = SectionChunker(config).chunk("dews", make_doc(unpaged))
+
+    assert [(c.stable_id, c.content, c.content_hash) for c in paged] == [
+        (c.stable_id, c.content, c.content_hash) for c in before
+    ]
+    assert all((c.page_start, c.page_end) == (3, 5) for c in before)
+
+
+def test_leading_spaces_do_not_shift_pages() -> None:
+    section = ExtractedSection(
+        section_path=("1. Therapy",),
+        page_start=1,
+        page_end=2,
+        text="   first page text\nsecond page text",
+        page_breaks=((0, 1), (len("   first page text\n"), 2)),
+    )
+    config = ChunkingConfig(max_chars=20, overlap_chars=0)
+
+    chunks = SectionChunker(config).chunk("doc", make_doc(section))
+
+    assert [(c.content, c.page_start, c.page_end) for c in chunks] == [
+        ("first page text", 1, 1),
+        ("second page text", 2, 2),
+    ]
+
+
+def test_table_widens_the_pages_of_the_fragment_it_joins() -> None:
+    section = ExtractedSection(
+        section_path=("2. Tables",),
+        page_start=1,
+        page_end=3,
+        text="Short text on page one.",
+        tables=(ExtractedTable(page=3, rows=(("a", "b"), ("1", "2"))),),
+        page_breaks=((0, 1),),
+    )
+
+    chunks = SectionChunker().chunk("doc", make_doc(section))
+
+    assert [(c.page_start, c.page_end) for c in chunks] == [(1, 3)]

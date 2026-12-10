@@ -1,6 +1,6 @@
 """Domain types and ports for incremental corpus ingestion (HU-002-05, ADR 0009)."""
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
@@ -95,4 +95,32 @@ class CorpusRepository(Protocol):
         chunks: Sequence[TextChunk],
     ) -> int:
         """Persist `source`, a new `staging` `document_version`, and its chunks."""
+        ...
+
+
+@dataclass(frozen=True, slots=True)
+class StoredChunkPages:
+    """Identity, content hash and pages of a chunk already in the corpus (#204)."""
+
+    stable_id: str
+    content_hash: str
+    page_start: int
+    page_end: int
+
+
+class ChunkPagesRepository(Protocol):
+    """Port to correct the pages of chunks already loaded (`easyoptics_ingest`)."""
+
+    def find_document_version_id(self, source_id: str, sha256: str) -> int | None:
+        """Return existing `document_version.id` for `(source_id, sha256)`, if any."""
+        ...
+
+    def stored_chunk_pages(self, version_id: int) -> Sequence[StoredChunkPages]:
+        """Return the chunks of one document version."""
+        ...
+
+    def update_chunk_pages(
+        self, version_id: int, pages: Mapping[str, tuple[int, int]]
+    ) -> None:
+        """Set `(page_start, page_end)` by `stable_id`, in one transaction."""
         ...

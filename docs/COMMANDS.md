@@ -269,6 +269,14 @@ uv run --env-file .env easyoptics-ingest --help
 
   Activar un modelo distinto del actual exige una migración nueva para su índice ([ADR 0010](adr/0010-embedding-versioning.md), #175).
 
+- **8. Corregir las páginas de los fragmentos ya cargados** (#204): vuelve a extraer y trocear cada versión cuyo PDF está en `data/` y actualiza solo `page_start` y `page_end`. Antes comprueba que cada fragmento conserva su `stable_id` y su `content_hash`; si alguno no coincide, deja esa versión sin tocar y la marca `mismatch`. No cambia el estado, la revisión ni los embeddings. Es idempotente:
+
+  ```bash
+  uv run --env-file .env easyoptics-ingest repage
+  ```
+
+  Escribe una línea por fuente (`updated`, `unchanged`, `mismatch` o `not_ingested`) y un resumen. Devuelve `1` si alguna versión queda en `mismatch`. Mientras la extracción no sea determinista (#206), 7 versiones dan `mismatch`.
+
 ## Modelos locales (Ollama)
 
 Por decisión del [ADR 0012](adr/0012-local-model-runtime-and-models.md), el entorno de ejecución local es **Ollama** (`v0.40.21`) y el modelo inicial de generación y juez es `qwen3:14b-q4_K_M`. Según `SEC-013` y la amenaza `T-17` del [modelo de amenazas](security/THREAT-MODEL.md), el servicio solo debe aceptar conexiones desde la propia máquina (`127.0.0.1`).

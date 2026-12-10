@@ -69,37 +69,64 @@ def _next_overlap_start(text: str, start: int, end: int, overlap_chars: int) -> 
     return candidate if candidate < end else max(start + 1, end - overlap_chars)
 
 
-def _split_text(text: str, max_chars: int, overlap_chars: int) -> list[str]:
-    """Split `text` into pieces of at most `max_chars` with `overlap_chars`."""
+def _stripped_span(text: str, start: int, end: int) -> tuple[int, int, str]:
+    """Return `text[start:end]` without surrounding spaces, with its offsets."""
+    raw = text[start:end]
+    piece = raw.strip()
+    lead = len(raw) - len(raw.lstrip())
+    return start + lead, start + lead + len(piece), piece
+
+
+def _split_spans(
+    text: str, max_chars: int, overlap_chars: int
+) -> list[tuple[int, int, str]]:
+    """Split `text` into pieces of at most `max_chars` with `overlap_chars`.
+
+    Each piece keeps its offsets in `text`, to know its pages (#204).
+    """
+    lead = len(text) - len(text.lstrip())
     normalized = text.strip()
     if not normalized:
         return []
-    pieces: list[str] = []
+    spans: list[tuple[int, int, str]] = []
     start = 0
     length = len(normalized)
     while start < length:
         if length - start <= max_chars:
-            tail = normalized[start:].strip()
+            begin, end, tail = _stripped_span(normalized, start, length)
             if tail:
-                pieces.append(tail)
+                spans.append((lead + begin, lead + end, tail))
             break
         end = _find_split_end(normalized, start, start + max_chars)
-        piece = normalized[start:end].strip()
+        begin, stop, piece = _stripped_span(normalized, start, end)
         if piece:
-            pieces.append(piece)
+            spans.append((lead + begin, lead + stop, piece))
         start = _next_overlap_start(normalized, start, end, overlap_chars)
         while start < length and normalized[start].isspace():
             start += 1
-    return pieces
+    return spans
+
+
+def _pages_of_span(section: ExtractedSection, start: int, end: int) -> tuple[int, int]:
+    """Return the pages on which `section.text[start:end]` lies."""
+    if not section.page_breaks:
+        return section.page_start, section.page_end
+    first = last = section.page_breaks[0][1]
+    for offset, page in section.page_breaks:
+        if offset <= start:
+            first = page
+        if offset < end:
+            last = page
+    return first, last
 
 
 def _section_fragments(
     section: ExtractedSection, config: ChunkingConfig
 ) -> list[tuple[int, int, str]]:
     """Produce `(page_start, page_end, content)` fragments for one section."""
-    text_pieces = _split_text(section.text, config.max_chars, config.overlap_chars)
+    spans = _split_spans(section.text, config.max_chars, config.overlap_chars)
     fragments: list[tuple[int, int, str]] = [
-        (section.page_start, section.page_end, piece) for piece in text_pieces
+        (*_pages_of_span(section, start, end), piece) for start, end, piece in spans
     ]
 
     if config.table_handling is TableHandling.EXCLUDE:

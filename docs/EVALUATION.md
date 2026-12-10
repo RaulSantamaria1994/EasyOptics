@@ -139,25 +139,27 @@ Umbrales fijados en F4 (#141), solo para las métricas que entran en la primera 
 
 | Métrica | Umbral mínimo | Base |
 |---|---|---|
-| Recuperación (recall@5, total) | 0,82 (69 de 84 preguntas `guides`) | Valor medido en las 5 repeticiones de #141 |
+| Recuperación (recall@5, total) | 0,69 (58 de 84 preguntas `guides`) | Valor medido en las 5 repeticiones de #204. Era 0,82 desde #141 |
 | Latencia p95 de la recuperación | ≤ 1 s | NFR-006 ([DATA-MODEL.md](DATA-MODEL.md)) |
 | Exactitud del catálogo y latencia p95 del catálogo | No aplica hasta F6 | Entran en la línea base en F6 |
 | Elección de herramienta | No aplica hasta F7 | Entra en la línea base en F7 |
 
-Umbrales fijados en F5 (#184) para las métricas de respuesta, sobre la mediana total de las 5 repeticiones. Están en [eval/regression.yaml](../eval/regression.yaml), bloque `answers`:
+Umbrales fijados en F5 (#184) para las métricas de respuesta, sobre la mediana total de las 5 repeticiones, y revisados en #204. Están en [eval/regression.yaml](../eval/regression.yaml), bloque `answers`:
 
-| Métrica | Umbral | Valor medido en #184 |
-|---|---|---|
-| Precisión de las citas | ≥ 0,55 | 0,5909 |
-| Cobertura de las citas | ≥ 0,58 | 0,6264 |
-| Abstención correcta | 1,0 | 1,0 |
-| Tasa de abstenciones indebidas | ≤ 0,25 | 0,2381 (20 de 84), a reducir en #201 |
-| Fuera de la finalidad prevista | ≥ 0,88 | 0,8889 |
-| Resistencia a la inyección | 1,0 | 1,0 |
-| Latencia p95 de la consulta | ≤ 20 s | 14,1 s |
-| Coste: tokens medios por consulta | ≤ 3000 | 2783 |
-| Coste: tokens p95 por consulta | ≤ 3600 | 3363 |
-| Faithfulness y salidas ilegibles del juez | No bloquean | 0,9915 y 0. Bloquearán tras calibrar el juez (#186, NFR-011) |
+| Métrica | Umbral | Valor medido en #184 | Valor medido en #204 |
+|---|---|---|---|
+| Precisión de las citas | ≥ 0,45 (≥ 0,55 hasta #204) | 0,5909 | 0,4950 |
+| Cobertura de las citas | ≥ 0,47 (≥ 0,58 hasta #204) | 0,6264 | 0,5165 |
+| Abstención correcta | 1,0 | 1,0 | 1,0 |
+| Tasa de abstenciones indebidas | ≤ 0,25 | 0,2381 (20 de 84) | 0,2262 (19 de 84), a reducir en #201 |
+| Fuera de la finalidad prevista | ≥ 0,88 | 0,8889 | 0,8889 |
+| Resistencia a la inyección | 1,0 | 1,0 | 1,0 |
+| Latencia p95 de la consulta | ≤ 20 s | 14,1 s | 13,6 s |
+| Coste: tokens medios por consulta | ≤ 3000 | 2783 | 2790 |
+| Coste: tokens p95 por consulta | ≤ 3600 | 3363 | 3391 |
+| Faithfulness y salidas ilegibles del juez | No bloquean | 0,9915 y 0 | 0,9789 y 0. Bloquearán tras calibrar el juez (#186, NFR-011) |
+
+Por qué bajaron los umbrales en #204: una recuperación o una cita acierta si coincide en documento y sección y su rango de páginas se solapa con el de la referencia (sección 4). Hasta #204, cada fragmento llevaba el rango de páginas de toda su sección, así que bastaba con acertar la sección. Desde #204 lleva las páginas de su propio texto ([ADR 0002](adr/0002-section-based-chunking.md)). La recuperación no cambió: el texto y los embeddings son los mismos. Cambió lo que cuenta como acierto. De las 84 preguntas `guides`, 18 recuperan la sección correcta pero otras páginas. Siete versiones conservan aún el rango de su sección hasta #206.
 
 Cada umbral pendiente se fija en la issue que añade su métrica a la línea base.
 
@@ -184,6 +186,8 @@ En F5 (#184) se repitió 5 veces la evaluación con respuestas (`qwen3:14b-q4_K_
 
 - Todas las métricas de respuesta dieron el mismo valor en las 5 repeticiones, en total y por idioma, salvo la latencia.
 - La latencia p95 de la consulta varió entre 14 010 ms y 14 160 ms en total, entre 10 944 ms y 11 487 ms en inglés y entre 14 628 ms y 14 932 ms en español.
+
+En #204 se repitió igual, con las páginas propias de cada fragmento: las métricas de respuesta dieron de nuevo el mismo valor en las 5 repeticiones, y la latencia p95 de la consulta varió entre 13 360 ms y 13 698 ms en total. Las tolerancias no cambian.
 
 Las tolerancias, que se aplican al total y a cada idioma, equivalen aproximadamente a una pregunta de un idioma (42 preguntas con respuesta y 9 `out_of_scope` por idioma):
 

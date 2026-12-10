@@ -125,7 +125,7 @@ Además de su criterio propio, ninguna fase se cierra hasta que:
   - Búsqueda híbrida y reranker, medidos frente a la búsqueda vectorial. El ADR 0004 se rechazó y se mantiene la vectorial; las dos quedan como variantes evaluables (#178).
   - Respuesta con citas.
   - Aviso de finalidad.
-  - Medición frente a la línea base: las métricas de respuesta entran en la línea base con sus umbrales y tolerancias (#184). La tasa de abstenciones indebidas (0,24) se reduce en #201.
+  - Medición frente a la línea base: las métricas de respuesta entran en la línea base con sus umbrales y tolerancias (#184). Desde #204 cada fragmento lleva las páginas de su propio texto y la línea base se midió de nuevo con umbrales más bajos (recall@5 0,69). Pendientes: extracción determinista de los PDF (#206), encabezados (#205) y abstenciones indebidas, ahora 0,23 (#201).
 - **Criterio de salida:** el RAG de guías responde con citas y la evaluación no muestra regresión frente a la línea base.
 - **Estado:** En curso.
 

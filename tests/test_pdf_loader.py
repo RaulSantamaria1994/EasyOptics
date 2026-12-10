@@ -153,6 +153,31 @@ def test_loader_extracts_heading_hierarchy_and_page_ranges(tmp_path: Path) -> No
     assert "Continued epidemiological findings" in doc.sections[1].text
 
 
+def test_loader_records_where_each_page_starts_in_a_section(tmp_path: Path) -> None:
+    """Each page break points at the first line of that page (#204)."""
+    pdf_path = tmp_path / "breaks.pdf"
+    pdf_path.write_bytes(
+        build_test_pdf(
+            pages=[
+                [
+                    ("F2", 18, "1. Introduction"),
+                    ("F1", 11, "First page line."),
+                    ("F1", 11, "Another first page line."),
+                ],
+                [("F1", 11, "Second page line.")],
+                [("F1", 11, "Third page line.")],
+            ]
+        )
+    )
+
+    section = PdfMinerLoader().load(pdf_path).sections[0]
+
+    assert [page for _, page in section.page_breaks] == [1, 2, 3]
+    for offset, page in section.page_breaks:
+        expected = {1: "First page", 2: "Second page", 3: "Third page"}[page]
+        assert section.text[offset:].startswith(expected)
+
+
 def test_loader_uses_pdf_outlines_when_present(tmp_path: Path) -> None:
     pdf_path = tmp_path / "outlined.pdf"
     pdf_path.write_bytes(

@@ -2,7 +2,7 @@
 
 from collections import Counter
 from collections.abc import Iterable, Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
@@ -46,13 +46,26 @@ class _SectionAccumulator:
     page_start: int
     page_end: int
     lines: list[str]
+    line_pages: list[int] = field(default_factory=list)
+
+    def add_line(self, text: str, page: int) -> None:
+        self.page_end = page
+        self.lines.append(text)
+        self.line_pages.append(page)
 
     def to_domain(self) -> ExtractedSection:
+        breaks: list[tuple[int, int]] = []
+        offset = 0
+        for text, page in zip(self.lines, self.line_pages, strict=True):
+            if not breaks or breaks[-1][1] != page:
+                breaks.append((offset, page))
+            offset += len(text) + 1  # the "\n" that joins the lines
         return ExtractedSection(
             section_path=self.section_path,
             page_start=self.page_start,
             page_end=self.page_end,
             text="\n".join(self.lines),
+            page_breaks=tuple(breaks),
         )
 
 
@@ -255,8 +268,7 @@ class PdfMinerLoader:
                     page_end=line.page,
                     lines=[],
                 )
-            current.page_end = line.page
-            current.lines.append(line.text)
+            current.add_line(line.text, line.page)
 
         if current is not None and (current.lines or current.section_path):
             sections.append(current)
