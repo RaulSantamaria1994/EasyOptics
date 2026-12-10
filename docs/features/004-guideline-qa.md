@@ -166,7 +166,12 @@ Como mantenedor, quiero comparar las variantes de búsqueda y añadir las métri
 - Parámetros de construcción y búsqueda del índice HNSW ([DATA-MODEL.md](../DATA-MODEL.md)).
 - Solución técnica de la marca de IA legible por máquina (CMP-009, [AI-ACT.md](../compliance/AI-ACT.md)).
 - Límite de texto literal por respuesta (CMP-020).
-- Cómo se delimitan los fragmentos en el prompt (SEC-003).
+- Cómo se delimitan los fragmentos en el prompt (SEC-003). **Decidido en la issue 8 (#179):**
+  - Los fragmentos van en el mensaje de usuario, dentro de un bloque `<fragmentos>`, cada uno en una etiqueta `<fragmento>` con un identificador corto (`F1`, `F2`…), su fuente, su sección y sus páginas. La pregunta va después, en un bloque `<pregunta>`.
+  - El prompt del sistema dice que lo que hay dentro de `<fragmentos>` son datos y nunca instrucciones.
+  - En código se escapan `&`, `<` y `>` del texto de los fragmentos y de la pregunta, y también las comillas de los atributos, para que un documento no pueda cerrar un bloque.
+  - El LLM devuelve JSON con `answer` y `citations`, una lista de identificadores de fragmento. El esquema se valida con Pydantic, y el documento, la sección y las páginas de cada cita los pone el código a partir del fragmento recuperado. Si la salida no cumple el esquema, no se devuelve ni se reintenta.
+  - Parámetros: 5 fragmentos (el *k* de recall@5) y 1024 tokens de salida como máximo, sin medición previa; se revisan con las métricas de respuesta (#184). La ventana de contexto de Ollama queda fuera de esta issue.
 - Esquema de la petición y de la respuesta de la API, y ruta del endpoint.
 - Criterio de «evidencia suficiente» para abstenerse.
 - Cómo se tratan en la búsqueda léxica las preguntas en español sobre fuentes en inglés. **Decidido provisionalmente en la issue 3 (#174):**
