@@ -5,6 +5,7 @@ from dataclasses import dataclass, field
 from enum import StrEnum
 from typing import Any, Protocol
 
+from easyoptics.domain.embeddings import EmbeddingModelInfo
 from easyoptics.domain.golden_dataset import GoldenQuestion
 
 ARTICLE_II_ABSTENTION_TEXT = "No encuentro evidencia en las fuentes disponibles"
@@ -479,6 +480,108 @@ class EvaluationReport:
             "by_language": {k: v.to_dict() for k, v in self.by_language.items()},
             "metrics_status": [m.to_dict() for m in self.metrics_status],
             "per_question": {k: v.value for k, v in self.per_question.items()},
+        }
+
+
+@dataclass(frozen=True, slots=True)
+class RetrievalConfiguration:
+    """Retrieval parameters of an evaluation run (#183).
+
+    Options of another variant are `None`, so the report never shows a value
+    the run did not use.
+    """
+
+    method: str
+    use_active_model: bool
+    candidates: int | None = None
+    lexical_weight: float | None = None
+    lexical_ts_config: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class RerankerConfiguration:
+    """Reranker model and parameters of an evaluation run (#183).
+
+    `version` is the digest the adapter requires before its first use (SEC-009).
+    """
+
+    name: str
+    version: str | None
+    candidates: int
+    instruction: str
+
+
+@dataclass(frozen=True, slots=True)
+class EvaluationConfiguration:
+    """Configuration that produced an aggregated report (EVALUATION.md 5, #183).
+
+    A component the run did not use is `None` and `not_applicable_reason`
+    says why, keyed by the name of the field in the report.
+    """
+
+    retrieval: RetrievalConfiguration
+    embedding_model: EmbeddingModelInfo | None = None
+    reranker_model: RerankerConfiguration | None = None
+    generation_model: str | None = None
+    judge_model: str | None = None
+    prompts_version: str | None = None
+    not_applicable_reason: dict[str, str] = field(default_factory=dict)
+
+    def __post_init__(self) -> None:
+        """Every missing component needs its reason (#183)."""
+        missing = {
+            name
+            for name in (
+                "embedding_model",
+                "reranker_model",
+                "generation_model",
+                "judge_model",
+                "prompts_version",
+            )
+            if getattr(self, name) is None
+        }
+        if missing != set(self.not_applicable_reason):
+            raise ValueError(
+                "not_applicable_reason must explain exactly the missing fields"
+            )
+
+    def to_dict(self, *, top_k: int) -> dict[str, Any]:
+        """Serialize with the `top_k` of the run, in the baseline's keys."""
+        embedding = (
+            None
+            if self.embedding_model is None
+            else {
+                "provider": self.embedding_model.provider,
+                "name": self.embedding_model.name,
+                "version": self.embedding_model.version,
+                "dimensions": self.embedding_model.dimensions,
+            }
+        )
+        reranker = (
+            None
+            if self.reranker_model is None
+            else {
+                "name": self.reranker_model.name,
+                "version": self.reranker_model.version,
+                "candidates": self.reranker_model.candidates,
+                "instruction": self.reranker_model.instruction,
+            }
+        )
+        return {
+            "embedding_model": embedding,
+            "retrieval": {
+                "method": self.retrieval.method,
+                "top_k": top_k,
+                "use_active_model": self.retrieval.use_active_model,
+                "candidates": self.retrieval.candidates,
+                "lexical_weight": self.retrieval.lexical_weight,
+                "lexical_ts_config": self.retrieval.lexical_ts_config,
+            },
+            "reranker_model": reranker,
+            "generation_model": self.generation_model,
+            "judge_model": self.judge_model,
+            "prompts_version": self.prompts_version,
+            "not_applicable_reason": dict(sorted(self.not_applicable_reason.items())),
         }
 
 

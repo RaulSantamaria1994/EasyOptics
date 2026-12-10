@@ -23,6 +23,7 @@ from easyoptics.domain.evaluation import (
     CitedReference,
     CostSummary,
     EvaluatedAnswer,
+    EvaluationConfiguration,
     EvaluationReport,
     EvaluationSlice,
     FaithfulnessJudge,
@@ -868,10 +869,15 @@ class RunEvaluationCliUseCase:
         runner: RunEvaluationUseCase,
         *,
         fingerprinter: InputFingerprinter | None = None,
+        configuration: EvaluationConfiguration | None = None,
     ) -> None:
-        """Initialize the CLI facade with a runner and an optional fingerprinter."""
+        """Initialize the CLI facade with a runner and optional run metadata.
+
+        `configuration` goes into the aggregated report (#183).
+        """
         self._runner = runner
         self._fingerprinter = fingerprinter
+        self._configuration = configuration
 
     def execute(
         self,
@@ -902,15 +908,16 @@ class RunEvaluationCliUseCase:
         after = self._fingerprinter.fingerprint(EVALUATED_INPUT_PATHS)
         if after != before:
             raise RuntimeError("evaluated inputs changed while the evaluation ran")
-        aggregated = {
+        aggregated: dict[str, Any] = {
             "report": "evaluation",
             "input_fingerprint": before.to_dict(),
-            **{
-                k: v
-                for k, v in aggregate_evaluation_reports(reports).items()
-                if k != "report"
-            },
         }
+        for key, value in aggregate_evaluation_reports(reports).items():
+            if key == "report":
+                continue
+            aggregated[key] = value
+            if key == "top_k" and self._configuration is not None:
+                aggregated["configuration"] = self._configuration.to_dict(top_k=top_k)
         return EvaluationRunResult(
             report_json=json.dumps(aggregated, indent=2, ensure_ascii=False)
         )

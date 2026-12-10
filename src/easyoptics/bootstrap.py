@@ -28,6 +28,7 @@ from easyoptics.application.hybrid_retrieval import (
     RerankInstruction,
     RetrievalMode,
     RetrievalSettings,
+    build_evaluation_configuration,
 )
 from easyoptics.application.ingestion import IngestCorpusUseCase
 from easyoptics.application.publication import (
@@ -47,6 +48,7 @@ from easyoptics.application.validation import ValidateStagingUseCase
 from easyoptics.domain.embeddings import EmbeddingModel
 from easyoptics.domain.evaluation import (
     ChunkRetriever,
+    EvaluationConfiguration,
     InputFingerprinter,
     Reranker,
 )
@@ -81,6 +83,8 @@ from easyoptics.infrastructure.ollama_llm import (
     OllamaLLMClient,
 )
 from easyoptics.infrastructure.ollama_reranker import (
+    DEFAULT_RERANKER_DIGEST,
+    DEFAULT_RERANKER_MODEL,
     DOMAIN_INSTRUCTION,
     OFFICIAL_INSTRUCTION,
     OllamaReranker,
@@ -547,13 +551,38 @@ def build_run_evaluation_cli_use_case(
     *,
     retriever: ChunkRetriever | None = None,
     fingerprinter: InputFingerprinter | None = None,
+    configuration: EvaluationConfiguration | None = None,
 ) -> RunEvaluationCliUseCase:
     """Wire `RunEvaluationUseCase` and its CLI facade."""
     runner = RunEvaluationUseCase(
         _make_golden_dataset_loader(manifest_path),
         retriever=retriever,
     )
-    return RunEvaluationCliUseCase(runner, fingerprinter=fingerprinter)
+    return RunEvaluationCliUseCase(
+        runner, fingerprinter=fingerprinter, configuration=configuration
+    )
+
+
+def build_run_configuration(
+    settings: RetrievalSettings, embedding_model: EmbeddingModel | None
+) -> EvaluationConfiguration:
+    """Describe what `easyoptics-eval run` uses, for the aggregated report (#183).
+
+    The embedding model is asked for its info only when the run uses it; the
+    reranker version is the digest its adapter requires (SEC-009).
+    """
+    info = (
+        embedding_model.model_info
+        if embedding_model is not None and settings.mode is not RetrievalMode.LEXICAL
+        else None
+    )
+    return build_evaluation_configuration(
+        settings,
+        embedding_model=info,
+        reranker_name=DEFAULT_RERANKER_MODEL if settings.rerank else None,
+        reranker_version=DEFAULT_RERANKER_DIGEST if settings.rerank else None,
+        default_ts_config=DEFAULT_QUESTION_TS_CONFIG,
+    )
 
 
 def build_regression_check_use_case(repo_root: Path) -> RegressionCheckUseCase:
@@ -588,6 +617,7 @@ def run_eval_cli(argv: Sequence[str] | None = None) -> None:
             manifest_path,
             retriever=retriever,
             fingerprinter=GitInputFingerprinter(),
+            configuration=build_run_configuration(settings, model),
         )
 
     try:
