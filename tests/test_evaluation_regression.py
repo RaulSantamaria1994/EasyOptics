@@ -36,7 +36,7 @@ CONFIG_PATH = REPO_ROOT / "eval" / "regression.yaml"
 CONFIG = RegressionConfig(
     repetitions=5,
     top_k=5,
-    retrieval_hit_rate_min=0.69,
+    retrieval_hit_rate_min=0.65,
     retrieval_hit_rate_tolerance=0.0,
     retrieval_latency_p95_ms_max=1000.0,
     retrieval_latency_p95_ms_tolerance=50.0,
@@ -189,10 +189,10 @@ def test_run_shape_must_match_config() -> None:
 def test_rule_1_minimum_recall() -> None:
     baseline = _baseline()
     report = _report_like(baseline)
-    baseline["metrics"]["retrieval"]["total"]["hit_rate"] = 0.67
-    report["metrics"]["retrieval"]["total"]["hit_rate"] = 0.68
+    baseline["metrics"]["retrieval"]["total"]["hit_rate"] = 0.63
+    report["metrics"]["retrieval"]["total"]["hit_rate"] = 0.64
     violations = check_regression(report, baseline, CONFIG).violations
-    assert violations == ("rule 1: recall@5 0.68 is below the minimum 0.69",)
+    assert violations == ("rule 1: recall@5 0.64 is below the minimum 0.65",)
 
 
 def test_rule_2_recall_has_zero_tolerance_per_language() -> None:

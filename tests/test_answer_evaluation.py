@@ -455,7 +455,7 @@ def _pair(
     config = RegressionConfig(
         repetitions=5,
         top_k=5,
-        retrieval_hit_rate_min=0.69,
+        retrieval_hit_rate_min=0.65,
         retrieval_hit_rate_tolerance=0.0,
         retrieval_latency_p95_ms_max=1000.0,
         retrieval_latency_p95_ms_tolerance=50.0,

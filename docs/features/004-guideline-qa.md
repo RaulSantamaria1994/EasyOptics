@@ -193,6 +193,9 @@ Como mantenedor, quiero comparar las variantes de búsqueda y añadir las métri
   - Todas las afirmaciones necesitan cita, porque el código no distingue las clínicas de las demás.
   - No hay umbral de puntuación de la recuperación, porque no hay medición que lo respalde. Se puede añadir si las métricas de respuesta (#184) lo justifican.
   - Límite: el código comprueba que la cita apunta a un fragmento recuperado, no que el fragmento diga lo que se afirma. Eso lo miden la faithfulness y la exactitud de las citas.
+- Abstención ante un caso concreto (CMP-015). **Decidido en la issue #210:**
+  - El prompt `answer-v3` añade una regla: si la pregunta pide interpretar el caso de una persona concreta, decidir sobre un paciente o calcular valores a partir de sus medidas, el LLM devuelve `claims` vacía aunque los fragmentos traten el tema. El sistema responde entonces con la abstención del artículo II.
+  - Es una medida mínima hasta los guardrails de F8 ([007-guardrails.md](007-guardrails.md)), que traerán el tipo de respuesta «fuera de la finalidad prevista».
 - Cómo se tratan en la búsqueda léxica las preguntas en español sobre fuentes en inglés. **Decidido provisionalmente en la issue 3 (#174):**
   - La pregunta se normaliza con una configuración de una lista cerrada (`english`, `spanish` o `simple`), con `spanish` por defecto.
   - Sus términos se combinan con OR y el orden es por `ts_rank_cd`.
