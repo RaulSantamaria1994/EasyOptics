@@ -492,8 +492,15 @@ def test_answer_rule_2_by_total_and_language() -> None:
 
 def test_answer_metric_missing_in_report() -> None:
     base: dict[str, Any] = json.loads(BASELINE_PATH.read_text(encoding="utf-8"))
+    report = {
+        **base,
+        "repetitions": 5,
+        "top_k": 5,
+        "consistency": {"retrieval": True},
+        "metrics": {k: v for k, v in base["metrics"].items() if k != "answers"},
+    }
     config = parse_regression_config(
         BASE_YAML + "answers:\n  citation_recall: {minimum: 0.5, tolerance: 0}\n"
     )
-    violations = check_regression(base, base, config).violations
+    violations = check_regression(report, base, config).violations
     assert "report has no metrics.answers.total.citation_recall" in violations
