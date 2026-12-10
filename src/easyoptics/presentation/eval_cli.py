@@ -151,6 +151,14 @@ def build_eval_parser() -> argparse.ArgumentParser:
         ),
     )
     run_parser.add_argument(
+        "--answers",
+        action="store_true",
+        help=(
+            "Also answer each question with the answer use case of the API and "
+            "judge the faithfulness with the local LLM (#184). Needs a retriever."
+        ),
+    )
+    run_parser.add_argument(
         "--rerank",
         action="store_true",
         help="Rerank the best candidates of the chosen retrieval with the local "
@@ -256,9 +264,7 @@ def execute_eval_cli(
     run_use_case: (
         RunEvaluationCliUseCase | Callable[[Path], RunEvaluationCliUseCase] | None
     ) = None,
-    run_with_retrieval_factory: (
-        Callable[[Path, RetrievalSettings], RunEvaluationCliUseCase] | None
-    ) = None,
+    run_with_retrieval_factory: (Callable[..., RunEvaluationCliUseCase] | None) = None,
     check_use_case: Callable[[Path], RegressionCheckUseCase] | None = None,
     stdout: TextIO | None = None,
     stderr: TextIO | None = None,
@@ -310,10 +316,15 @@ def execute_eval_cli(
                 rerank_instruction=RerankInstruction(args.rerank_instruction),
             )
             try:
-                runner = run_with_retrieval_factory(args.manifest, settings)
+                runner = run_with_retrieval_factory(
+                    args.manifest, settings, answers=args.answers
+                )
             except ValueError as exc:
                 err.write(f"ERROR: {exc}\n")
                 return 2
+        elif args.answers:
+            err.write("ERROR: --answers is not configured.\n")
+            return 2
         elif run_use_case is not None:
             runner = (
                 run_use_case(args.manifest) if callable(run_use_case) else run_use_case

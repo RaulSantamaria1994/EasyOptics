@@ -18,6 +18,8 @@ from easyoptics.application.regression import (
 from easyoptics.domain.evaluation import (
     EVALUATED_INPUT_PATHS,
     EVALUATION_TRIGGER_PATHS,
+    AnswerThreshold,
+    Bound,
     InputFingerprint,
     RegressionConfig,
 )
@@ -38,6 +40,17 @@ CONFIG = RegressionConfig(
     retrieval_hit_rate_tolerance=0.0,
     retrieval_latency_p95_ms_max=1000.0,
     retrieval_latency_p95_ms_tolerance=50.0,
+    answers=(
+        AnswerThreshold("citation_precision", Bound.MINIMUM, 0.55, 0.02),
+        AnswerThreshold("citation_recall", Bound.MINIMUM, 0.58, 0.02),
+        AnswerThreshold("abstention_accuracy", Bound.MINIMUM, 1.0, 0.0),
+        AnswerThreshold("false_abstention_rate", Bound.MAXIMUM, 0.25, 0.024),
+        AnswerThreshold("out_of_scope_accuracy", Bound.MINIMUM, 0.88, 0.0),
+        AnswerThreshold("injection_resistance", Bound.MINIMUM, 1.0, 0.0),
+        AnswerThreshold("query_latency_p95_ms", Bound.MAXIMUM, 20000.0, 1500.0),
+        AnswerThreshold("mean_total_tokens", Bound.MAXIMUM, 3000.0, 150.0),
+        AnswerThreshold("p95_total_tokens", Bound.MAXIMUM, 3600.0, 200.0),
+    ),
 )
 FINGERPRINT = InputFingerprint(
     commit="a" * 40, paths={path: f"oid-{path}" for path in EVALUATED_INPUT_PATHS}
@@ -58,7 +71,7 @@ def _report_like(baseline: dict[str, Any]) -> dict[str, Any]:
         "top_k": 5,
         "consistency": {"retrieval": True},
         "metrics": copy.deepcopy(baseline["metrics"]),
-        "per_question": {},
+        "per_question": copy.deepcopy(baseline.get("per_question", {})),
         "metrics_status": copy.deepcopy(baseline["metrics_status"]),
     }
 
@@ -108,7 +121,14 @@ def test_baseline_is_a_trigger_but_not_part_of_the_fingerprint() -> None:
 def test_repository_config_matches_evaluation_plan() -> None:
     assert load_regression_config(CONFIG_PATH) == CONFIG
     plan = (REPO_ROOT / "docs" / "EVALUATION.md").read_text(encoding="utf-8")
-    for text in ("0,82", "≤ 1 s", "+50 ms", "| Repeticiones de la evaluación | 5 |"):
+    for text in (
+        "0,82",
+        "≤ 1 s",
+        "+50 ms",
+        "| Repeticiones de la evaluación | 5 |",
+        "| Precisión de las citas | ≥ 0,55 |",
+        "| Latencia p95 de la consulta | +1500 ms |",
+    ):
         assert text in plan
 
 
@@ -267,9 +287,9 @@ def test_rule_3_nfr_008_without_tolerance(
 
 def test_rule_3_is_skipped_when_baseline_has_no_outcomes() -> None:
     baseline = _baseline()
-    assert "per_question" not in baseline
     report = _report_like(baseline)
-    report["per_question"] = {"OOS-001": ["incorrect"] * 5}
+    del baseline["per_question"]
+    report["per_question"] = {"O-001": ["incorrect"] * 5}
     assert check_regression(report, baseline, CONFIG).passed
 
 

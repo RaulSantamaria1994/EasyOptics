@@ -17,6 +17,7 @@ from easyoptics.domain.embeddings import EmbeddingModelInfo
 from easyoptics.domain.evaluation import (
     ChunkRetriever,
     EvaluationConfiguration,
+    LanguageModelInfo,
     RerankerConfiguration,
     RetrievalConfiguration,
     RetrievedChunk,
@@ -156,9 +157,9 @@ class HybridRetriever:
 NO_EMBEDDING_FOR_LEXICAL = "lexical retrieval uses no embedding model"
 NO_EMBEDDING_CONFIGURED = "no embedding model configured: retrieval not measured"
 NO_RERANK = "the run did not use --rerank"
-NO_GENERATION = "easyoptics-eval does not generate answers until #184"
-NO_JUDGE = "easyoptics-eval does not call the judge until #184"
-NO_PROMPTS = "no prompt is used until answers are generated (#184)"
+NO_GENERATION = "the run did not use --answers"
+NO_JUDGE = "the run did not use --answers"
+NO_PROMPTS = "no prompt is used without --answers"
 
 
 def build_evaluation_configuration(
@@ -168,19 +169,25 @@ def build_evaluation_configuration(
     reranker_name: str | None = None,
     reranker_version: str | None = None,
     default_ts_config: str,
+    generation_model: LanguageModelInfo | None = None,
+    judge_model: LanguageModelInfo | None = None,
+    prompts_version: str | None = None,
 ) -> EvaluationConfiguration:
     """Return the configuration an `easyoptics-eval run` used (#183).
 
     `embedding_model` is the model the run was given; it is left out for the
     lexical variant, which does not use it. `default_ts_config` is the text
     search configuration applied when the command line does not choose one.
-    The reranker is recorded only with `--rerank`.
+    The reranker is recorded only with `--rerank`; the generation and judge
+    models and the prompts, only with `--answers` (#184).
     """
-    reasons: dict[str, str] = {
-        "generation_model": NO_GENERATION,
-        "judge_model": NO_JUDGE,
-        "prompts_version": NO_PROMPTS,
-    }
+    reasons: dict[str, str] = {}
+    if generation_model is None:
+        reasons["generation_model"] = NO_GENERATION
+    if judge_model is None:
+        reasons["judge_model"] = NO_JUDGE
+    if prompts_version is None:
+        reasons["prompts_version"] = NO_PROMPTS
     hybrid = settings.mode is RetrievalMode.HYBRID
     uses_lexical = settings.mode is not RetrievalMode.VECTOR
     retrieval = RetrievalConfiguration(
@@ -217,5 +224,8 @@ def build_evaluation_configuration(
         retrieval=retrieval,
         embedding_model=embedding,
         reranker_model=reranker,
+        generation_model=generation_model,
+        judge_model=judge_model,
+        prompts_version=prompts_version,
         not_applicable_reason=reasons,
     )

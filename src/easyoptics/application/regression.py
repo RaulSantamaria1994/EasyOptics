@@ -15,6 +15,7 @@ from typing import Any
 from easyoptics.domain.evaluation import (
     EVALUATED_INPUT_PATHS,
     EVALUATION_TRIGGER_PATHS,
+    Bound,
     InputFingerprint,
     InputFingerprinter,
     QuestionOutcome,
@@ -187,6 +188,59 @@ def _check_latency(
     return violations
 
 
+def _answer_median(data: Mapping[str, Any], metric: str, *keys: str) -> float | None:
+    return _number(_get(data, "metrics", "answers", *keys, metric, "median"))
+
+
+def _check_answers(
+    report: Mapping[str, Any],
+    baseline: Mapping[str, Any],
+    config: RegressionConfig,
+) -> list[str]:
+    """Rules 1 and 2 for the answer metrics of `eval/regression.yaml` (#184).
+
+    Each metric compares the median of its runs, in total and by language.
+    """
+    violations: list[str] = []
+    languages = _get(baseline, "metrics", "answers", "by_language")
+    slices: list[tuple[str, ...]] = [("total",)]
+    if isinstance(languages, Mapping):
+        slices += [("by_language", str(lang)) for lang in sorted(languages)]
+    for threshold in config.answers:
+        metric = threshold.metric
+        ceiling = threshold.bound is Bound.MAXIMUM
+        value = _answer_median(report, metric, "total")
+        if value is None:
+            violations.append(f"report has no metrics.answers.total.{metric}")
+            continue
+        if (ceiling and value > threshold.value + _EPSILON) or (
+            not ceiling and value + _EPSILON < threshold.value
+        ):
+            violations.append(
+                f"rule 1: {metric} {value} is "
+                f"{'above the maximum' if ceiling else 'below the minimum'} "
+                f"{threshold.value}"
+            )
+        for keys in slices:
+            before = _answer_median(baseline, metric, *keys)
+            if before is None:
+                continue
+            after = _answer_median(report, metric, *keys)
+            label = "/".join(keys)
+            if after is None:
+                violations.append(
+                    f"rule 2: {metric} for {label} is missing in the report"
+                )
+            elif (ceiling and after > before + threshold.tolerance + _EPSILON) or (
+                not ceiling and after + threshold.tolerance + _EPSILON < before
+            ):
+                violations.append(
+                    f"rule 2: {metric} for {label} went from {before} to {after} "
+                    f"(tolerance {threshold.tolerance})"
+                )
+    return violations
+
+
 def _outcomes(value: Any) -> list[Any]:
     return value if isinstance(value, list) else [value]
 
@@ -224,6 +278,7 @@ def check_regression(
         *_check_statuses(report, baseline),
         *_check_retrieval(report, baseline, config),
         *_check_latency(report, baseline, config),
+        *_check_answers(report, baseline, config),
         *_check_nfr_008(report, baseline),
     ]
     return RegressionCheckResult(violations=tuple(violations))

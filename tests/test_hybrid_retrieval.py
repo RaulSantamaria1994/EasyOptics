@@ -196,7 +196,9 @@ def test_build_evaluation_retriever_rejects_options_of_other_variants(
 def test_eval_cli_passes_retrieval_settings_and_reports_errors() -> None:
     received: list[RetrievalSettings] = []
 
-    def factory(manifest: Path, settings: RetrievalSettings) -> RunEvaluationCliUseCase:
+    def factory(
+        manifest: Path, settings: RetrievalSettings, *, answers: bool = False
+    ) -> RunEvaluationCliUseCase:
         received.append(settings)
         raise ValueError("--retrieval hybrid needs an embedding model")
 
@@ -232,7 +234,9 @@ def test_eval_cli_passes_retrieval_settings_and_reports_errors() -> None:
 def test_eval_cli_defaults_to_vector_retrieval() -> None:
     received: list[RetrievalSettings] = []
 
-    def factory(manifest: Path, settings: RetrievalSettings) -> RunEvaluationCliUseCase:
+    def factory(
+        manifest: Path, settings: RetrievalSettings, *, answers: bool = False
+    ) -> RunEvaluationCliUseCase:
         received.append(settings)
         raise ValueError("stop")
 

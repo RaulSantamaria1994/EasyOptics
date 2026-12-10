@@ -417,12 +417,19 @@ Escribe `VALIDATED_DATASET total=… validated=… drafts=… retired_ids=…` y
   uv run --env-file .env easyoptics-eval run --embedding-model bge-m3:567m --top-k 5 --rerank --rerank-candidates 10
   ```
 
+- **Respuestas** (#184): `--answers` responde además cada pregunta con el caso de uso de la API y juzga la faithfulness con el LLM local (`qwen3:14b-q4_K_M`). Necesita el modelo de embeddings, la base de datos y Ollama. Mide las métricas de respuesta de [EVALUATION.md](EVALUATION.md), sección 4.
+
+  ```bash
+  uv run --env-file .env easyoptics-eval run --embedding-model bge-m3:567m --top-k 5 --answers
+  ```
+
   Con `--repetitions`, el informe agregado registra en `configuration` la variante, sus opciones y los modelos usados (#183). El informe de un PR se genera siempre con la variante por defecto.
 
 - **Informe para un PR:** 5 repeticiones con *k* = 5 ([EVALUATION.md](EVALUATION.md), sección 6.2). Se ejecuta después del último commit que toca alguna ruta evaluada:
   - `src/easyoptics/`
   - `migrations/`
   - `eval/golden/`
+  - `eval/adversarial/` (desde #184)
   - `data/sources.manifest.yaml`
   - `pyproject.toml`
   - `uv.lock`
@@ -430,10 +437,12 @@ Escribe `VALIDATED_DATASET total=… validated=… drafts=… retired_ids=…` y
   Falla si esas rutas tienen cambios sin commit o si cambian mientras corre. Después se hace commit del informe:
 
   ```bash
-  uv run --env-file .env easyoptics-eval run --embedding-model bge-m3:567m --top-k 5 --repetitions 5 --output eval/reports/pr.json
+  uv run --env-file .env easyoptics-eval run --embedding-model bge-m3:567m --top-k 5 --answers --repetitions 5 --output eval/reports/pr.json
   git add eval/reports/pr.json
   git commit -m "test: refresh evaluation report"
   ```
+
+  Desde #184 el informe incluye las respuestas (`--answers`), porque la línea base tiene sus métricas. Con el modelo local tarda unos 95 minutos (unos 19 por pasada).
 
   El informe guarda la huella de las rutas evaluadas. Un commit posterior que solo cambie otras rutas, como la documentación, no obliga a repetirlo.
 

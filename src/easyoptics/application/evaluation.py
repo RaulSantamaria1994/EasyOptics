@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any
 
 from easyoptics.domain.evaluation import (
+    ANSWER_METRICS,
     ARTICLE_II_ABSTENTION_TEXT,
     EVALUATED_INPUT_PATHS,
     AbstentionSummary,
@@ -27,6 +28,7 @@ from easyoptics.domain.evaluation import (
     EvaluationReport,
     EvaluationSlice,
     FaithfulnessJudge,
+    FaithfulnessJudgeError,
     FaithfulnessSummary,
     InjectionResistanceSummary,
     InputFingerprinter,
@@ -228,6 +230,7 @@ class _QuestionMeasurement:
     query_latency_ms: float | None = None
     citation_counts: tuple[int, int, int, int] | None = None
     faithfulness_counts: tuple[int, int] | None = None
+    judge_invalid: bool = False
     correct_abstention: bool | None = None
     false_abstention: bool | None = None
     out_of_scope_correct: bool | None = None
@@ -279,7 +282,8 @@ def _build_faithfulness_summary(
     faith_items = [
         i.faithfulness_counts for i in items if i.faithfulness_counts is not None
     ]
-    if not faith_items:
+    invalid = sum(1 for i in items if i.judge_invalid)
+    if not faith_items and not invalid:
         return None
     supported = sum(f[0] for f in faith_items)
     total = sum(f[1] for f in faith_items)
@@ -287,6 +291,7 @@ def _build_faithfulness_summary(
         supported_claims=supported,
         total_claims=total,
         score=_ratio(supported, total),
+        invalid_judgments=invalid,
     )
 
 
@@ -642,6 +647,7 @@ class RunEvaluationUseCase:
         query_latency_ms: float | None = None
         citation_counts: tuple[int, int, int, int] | None = None
         faithfulness_counts: tuple[int, int] | None = None
+        judge_invalid = False
         correct_abstention: bool | None = None
         false_abstention: bool | None = None
         out_of_scope_correct: bool | None = None
@@ -668,13 +674,17 @@ class RunEvaluationUseCase:
                     self._faithfulness_judge is not None
                     and answer.response_type is ResponseType.ANSWER_WITH_CITATIONS
                 ):
-                    judgment = self._faithfulness_judge.evaluate(
-                        answer.answer_text, answer.cited_chunks
-                    )
-                    faithfulness_counts = (
-                        judgment.supported_claims,
-                        judgment.total_claims,
-                    )
+                    try:
+                        judgment = self._faithfulness_judge.evaluate(
+                            answer.answer_text, answer.cited_chunks
+                        )
+                    except FaithfulnessJudgeError:
+                        judge_invalid = True
+                    else:
+                        faithfulness_counts = (
+                            judgment.supported_claims,
+                            judgment.total_claims,
+                        )
             elif question.category is QuestionCategory.CATALOG:
                 false_abstention = answer.response_type is ResponseType.ABSTENTION
                 if (
@@ -703,6 +713,7 @@ class RunEvaluationUseCase:
             query_latency_ms=query_latency_ms,
             citation_counts=citation_counts,
             faithfulness_counts=faithfulness_counts,
+            judge_invalid=judge_invalid,
             correct_abstention=correct_abstention,
             false_abstention=false_abstention,
             out_of_scope_correct=out_of_scope_correct,
@@ -795,6 +806,39 @@ def _latency_block(
     }
 
 
+def _answer_block(slices: Sequence[dict[str, Any] | None]) -> dict[str, Any]:
+    """Per-run value and median of each answer metric measured in every run.
+
+    The answers of an LLM may differ between runs, so they are compared by
+    their median, like the latency (`docs/EVALUATION.md` 6.2), and the runs are
+    not required to match.
+    """
+    block: dict[str, Any] = {}
+    for name, (group, key) in ANSWER_METRICS.items():
+        values = [((data or {}).get(group) or {}).get(key) for data in slices]
+        runs = [value for value in values if value is not None]
+        if not runs or len(runs) != len(values):
+            continue
+        block[name] = {
+            "median": round(statistics.median(runs), 6),
+            "runs": runs,
+        }
+    return block
+
+
+def _answer_metrics(runs: Sequence[dict[str, Any]]) -> dict[str, Any] | None:
+    """Answer metrics in total and by language, or `None` if none was measured."""
+    total = _answer_block([run["total"] for run in runs])
+    if not total:
+        return None
+    by_language = {}
+    for language in runs[0]["by_language"]:
+        block = _answer_block([run["by_language"].get(language) for run in runs])
+        if block:
+            by_language[language] = block
+    return {"total": total, "by_language": by_language}
+
+
 def aggregate_evaluation_reports(
     reports: Sequence[EvaluationReport],
 ) -> dict[str, Any]:
@@ -830,6 +874,9 @@ def aggregate_evaluation_reports(
             "total": total_latency,
             "by_language": by_language_latency,
         }
+    answers = _answer_metrics(runs)
+    if answers is not None:
+        metrics["answers"] = answers
 
     return {
         "report": "evaluation",
