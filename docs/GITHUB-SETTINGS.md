@@ -47,7 +47,7 @@ Los nombres exactos comprobados en los PRs de GitHub (por ejemplo, PR #88 y, par
 | `pip-audit` | `.github/workflows/ci.yml` | Vulnerabilidades en dependencias fijadas de `uv.lock` |
 | `bandit` | `.github/workflows/ci.yml` | Análisis estático de seguridad en `src`, `scripts` y `migrations` |
 | `sbom-licenses` | `.github/workflows/ci.yml` | Generación del SBOM CycloneDX y comprobación contra `license-policy.toml` |
-| `evaluation` | `.github/workflows/ci.yml` | Solo en PRs. Si el PR toca una ruta evaluada, exige `eval/reports/pr.json`, comprueba que su huella corresponde al último commit del PR y aplica las tres reglas de regresión de [EVALUATION.md](EVALUATION.md), sección 6.3, frente a la línea base y los umbrales de la rama base (#143) |
+| `evaluation` | `.github/workflows/ci.yml` | Solo en PRs. Si el PR toca una ruta evaluada, exige `eval/reports/pr.json`, comprueba que su huella corresponde al último commit del PR y aplica las tres reglas de regresión de [EVALUATION.md](EVALUATION.md), sección 6.3, frente a la línea base y los umbrales de la rama base (#143). Con la etiqueta `baseline-change`, que solo pone el humano, usa los del propio PR y muestra en su resumen qué cambia (#208) |
 | `codeql (python)` | `.github/workflows/codeql.yml` | Análisis CodeQL de código Python (`security-extended`) |
 | `codeql (actions)` | `.github/workflows/codeql.yml` | Análisis CodeQL de workflows de GitHub Actions (`security-extended`) |
 
