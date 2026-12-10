@@ -1,6 +1,7 @@
 import hashlib
 import io
 from collections.abc import Sequence
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -10,6 +11,8 @@ import yaml
 from easyoptics.application.ingestion import IngestCorpusUseCase
 from easyoptics.bootstrap import load_ingest_database_url
 from easyoptics.domain.chunking import TextChunk
+from easyoptics.domain.chunking import content_sha256 as content_digest
+from easyoptics.domain.documents import ExtractedDocument
 from easyoptics.domain.manifest import ManifestSource
 from easyoptics.infrastructure.admission import check_directory_admission
 from easyoptics.infrastructure.chunker import SectionChunker
@@ -63,9 +66,15 @@ class FakeCorpusRepository:
     def __init__(self) -> None:
         self.versions: list[tuple[int, str, str, tuple[TextChunk, ...]]] = []
 
-    def find_document_version_id(self, source_id: str, sha256: str) -> int | None:
-        for version_id, src_id, version_sha, _chunks in self.versions:
-            if src_id == source_id and version_sha == sha256:
+    def find_document_version_id(
+        self, source_id: str, sha256: str, content_sha256: str
+    ) -> int | None:
+        for version_id, src_id, version_sha, chunks in self.versions:
+            if (
+                src_id == source_id
+                and version_sha == sha256
+                and content_digest(chunks) == content_sha256
+            ):
                 return version_id
         return None
 
@@ -174,6 +183,53 @@ def test_ingestion_is_idempotent_and_creates_new_version_on_change(
     assert third.skipped_count == 1
     assert len(repo.versions) == 3
     assert [v[0] for v in repo.versions if v[1] == "doc-a"] == [1, 3]
+
+
+class _SuffixChunker:
+    """Chunk like `SectionChunker`, appending `suffix` to every chunk's text."""
+
+    def __init__(self, suffix: str) -> None:
+        self.suffix = suffix
+
+    def chunk(
+        self, source_id: str, document: ExtractedDocument
+    ) -> tuple[TextChunk, ...]:
+        return tuple(
+            replace(
+                chunk, content=chunk.content + self.suffix, content_hash=self.suffix
+            )
+            for chunk in SectionChunker().chunk(source_id, document)
+        )
+
+
+def test_same_pdf_with_new_text_creates_a_new_version(tmp_path: Path) -> None:
+    data_dir = tmp_path / "data"
+    data_dir.mkdir()
+    manifest_path = data_dir / "sources.manifest.yaml"
+    pdf = _simple_pdf([("F2", 18, "1. Intro"), ("F1", 11, "Guideline evidence.")])
+    (data_dir / "doc-a.pdf").write_bytes(pdf)
+    _write_manifest(manifest_path, [_manifest_entry("doc-a", pdf)])
+    repo = FakeCorpusRepository()
+    chunker = _SuffixChunker("old")
+    use_case = IngestCorpusUseCase(
+        manifest_loader=load_source_manifest,
+        admission_checker=check_directory_admission,
+        pdf_loader=PdfMinerLoader(),
+        chunker=chunker,
+        repository=repo,
+    )
+
+    use_case.execute(data_dir=data_dir, manifest_path=manifest_path)
+    same_text = use_case.execute(data_dir=data_dir, manifest_path=manifest_path)
+    chunker.suffix = "new"
+    new_text = use_case.execute(data_dir=data_dir, manifest_path=manifest_path)
+
+    assert same_text.skipped_count == 1
+    assert new_text.ingested_count == 1
+    assert [(v[0], v[2]) for v in repo.versions] == [
+        (1, hashlib.sha256(pdf).hexdigest()),
+        (2, hashlib.sha256(pdf).hexdigest()),
+    ]
 
 
 def test_cli_reports_missing_headings_skips_catalog_and_fails_on_rejection(

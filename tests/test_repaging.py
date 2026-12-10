@@ -43,7 +43,7 @@ class FakeRepository:
         self.stored = stored
         self.updates: list[tuple[int, dict[str, tuple[int, int]]]] = []
 
-    def find_document_version_id(self, source_id: str, sha256: str) -> int | None:
+    def find_current_version_id(self, source_id: str, sha256: str) -> int | None:
         return 7 if source_id in self.stored else None
 
     def stored_chunk_pages(self, version_id: int) -> Sequence[StoredChunkPages]:

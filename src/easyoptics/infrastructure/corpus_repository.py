@@ -4,7 +4,7 @@ from collections.abc import Mapping, Sequence
 
 from sqlalchemy import Engine, text
 
-from easyoptics.domain.chunking import TextChunk
+from easyoptics.domain.chunking import TextChunk, content_sha256
 from easyoptics.domain.ingestion import StoredChunkPages
 from easyoptics.domain.manifest import ManifestSource
 
@@ -54,14 +54,28 @@ _FIND_VERSION_SQL = text(
     """
     SELECT id
     FROM document_version
-    WHERE source_id = :source_id AND sha256 = :sha256
+    WHERE source_id = :source_id
+      AND sha256 = :sha256
+      AND content_sha256 = :content_sha256
+    """
+)
+
+_FIND_CURRENT_VERSION_SQL = text(
+    """
+    SELECT id
+    FROM document_version
+    WHERE source_id = :source_id AND sha256 = :sha256 AND status <> 'retired'
+    ORDER BY id DESC
+    LIMIT 1
     """
 )
 
 _INSERT_VERSION_SQL = text(
     """
-    INSERT INTO document_version (source_id, sha256, language, market, status)
-    VALUES (:source_id, :sha256, :language, :market, 'staging')
+    INSERT INTO document_version (
+        source_id, sha256, content_sha256, language, market, status
+    )
+    VALUES (:source_id, :sha256, :content_sha256, :language, :market, 'staging')
     RETURNING id
     """
 )
@@ -110,11 +124,26 @@ class PostgresCorpusRepository:
         """Initialize the repository with a SQLAlchemy engine."""
         self._engine = engine
 
-    def find_document_version_id(self, source_id: str, sha256: str) -> int | None:
-        """Return the existing `document_version.id` for `(source_id, sha256)`."""
+    def find_document_version_id(
+        self, source_id: str, sha256: str, content_sha256: str
+    ) -> int | None:
+        """Return the `document_version.id` with this PDF and this text, if any."""
         with self._engine.connect() as conn:
             found = conn.execute(
                 _FIND_VERSION_SQL,
+                {
+                    "source_id": source_id,
+                    "sha256": sha256,
+                    "content_sha256": content_sha256,
+                },
+            ).scalar_one_or_none()
+        return int(found) if found is not None else None
+
+    def find_current_version_id(self, source_id: str, sha256: str) -> int | None:
+        """Return the newest version of this PDF that is not retired, if any."""
+        with self._engine.connect() as conn:
+            found = conn.execute(
+                _FIND_CURRENT_VERSION_SQL,
                 {"source_id": source_id, "sha256": sha256},
             ).scalar_one_or_none()
         return int(found) if found is not None else None
@@ -156,6 +185,7 @@ class PostgresCorpusRepository:
                 {
                     "source_id": source.id,
                     "sha256": sha256,
+                    "content_sha256": content_sha256(chunks),
                     "language": source.language,
                     "market": source.market,
                 },

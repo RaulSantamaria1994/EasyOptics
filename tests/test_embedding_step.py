@@ -10,6 +10,7 @@ from fakes import FakeEmbeddingModel
 from easyoptics.application.embeddings import EmbedDocumentVersionUseCase
 from easyoptics.application.ingestion import IngestCorpusUseCase
 from easyoptics.domain.chunking import TextChunk
+from easyoptics.domain.chunking import content_sha256 as content_digest
 from easyoptics.domain.embeddings import (
     ChunkForEmbedding,
     EmbeddingModelInfo,
@@ -67,14 +68,20 @@ def _simple_pdf(lines: list[tuple[str, int, str]]) -> bytes:
 
 class FakeCorpusAndEmbeddingStore:
     def __init__(self) -> None:
-        self.versions: dict[int, tuple[str, str]] = {}
+        self.versions: dict[int, tuple[str, str, str]] = {}
         self.chunks: dict[int, tuple[int, str, str, str]] = {}
         self.models: dict[tuple[str, str, str], tuple[int, int]] = {}
         self.embeddings: dict[tuple[int, int], tuple[tuple[float, ...], str]] = {}
 
-    def find_document_version_id(self, source_id: str, sha256: str) -> int | None:
-        for version_id, (src_id, version_sha) in self.versions.items():
-            if src_id == source_id and version_sha == sha256:
+    def find_document_version_id(
+        self, source_id: str, sha256: str, content_sha256: str
+    ) -> int | None:
+        for version_id, (src_id, version_sha, digest) in self.versions.items():
+            if (
+                src_id == source_id
+                and version_sha == sha256
+                and digest == content_sha256
+            ):
                 return version_id
         return None
 
@@ -85,7 +92,7 @@ class FakeCorpusAndEmbeddingStore:
         chunks: Sequence[TextChunk],
     ) -> int:
         version_id = len(self.versions) + 1
-        self.versions[version_id] = (source.id, sha256)
+        self.versions[version_id] = (source.id, sha256, content_digest(chunks))
         for chunk in chunks:
             chunk_id = len(self.chunks) + 1
             self.chunks[chunk_id] = (
