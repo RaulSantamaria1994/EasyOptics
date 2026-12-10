@@ -13,7 +13,14 @@ from dataclasses import dataclass, replace
 from enum import StrEnum
 
 from easyoptics.application.reranking import DEFAULT_RERANK_CANDIDATES
-from easyoptics.domain.evaluation import ChunkRetriever, RetrievedChunk
+from easyoptics.domain.embeddings import EmbeddingModelInfo
+from easyoptics.domain.evaluation import (
+    ChunkRetriever,
+    EvaluationConfiguration,
+    RerankerConfiguration,
+    RetrievalConfiguration,
+    RetrievedChunk,
+)
 
 RRF_K = 60
 DEFAULT_CANDIDATES = 50
@@ -143,3 +150,72 @@ class HybridRetriever:
             k=self._k,
             top_k=top_k,
         )
+
+
+# Reasons for the components the run did not use (#183).
+NO_EMBEDDING_FOR_LEXICAL = "lexical retrieval uses no embedding model"
+NO_EMBEDDING_CONFIGURED = "no embedding model configured: retrieval not measured"
+NO_RERANK = "the run did not use --rerank"
+NO_GENERATION = "easyoptics-eval does not generate answers until #184"
+NO_JUDGE = "easyoptics-eval does not call the judge until #184"
+NO_PROMPTS = "no prompt is used until answers are generated (#184)"
+
+
+def build_evaluation_configuration(
+    settings: RetrievalSettings,
+    *,
+    embedding_model: EmbeddingModelInfo | None,
+    reranker_name: str | None = None,
+    reranker_version: str | None = None,
+    default_ts_config: str,
+) -> EvaluationConfiguration:
+    """Return the configuration an `easyoptics-eval run` used (#183).
+
+    `embedding_model` is the model the run was given; it is left out for the
+    lexical variant, which does not use it. `default_ts_config` is the text
+    search configuration applied when the command line does not choose one.
+    The reranker is recorded only with `--rerank`.
+    """
+    reasons: dict[str, str] = {
+        "generation_model": NO_GENERATION,
+        "judge_model": NO_JUDGE,
+        "prompts_version": NO_PROMPTS,
+    }
+    hybrid = settings.mode is RetrievalMode.HYBRID
+    uses_lexical = settings.mode is not RetrievalMode.VECTOR
+    retrieval = RetrievalConfiguration(
+        method=settings.mode.value,
+        use_active_model=settings.use_active_model,
+        candidates=settings.candidates if hybrid else None,
+        lexical_weight=settings.lexical_weight if hybrid else None,
+        lexical_ts_config=(settings.lexical_ts_config or default_ts_config)
+        if uses_lexical
+        else None,
+    )
+
+    embedding = embedding_model
+    if settings.mode is RetrievalMode.LEXICAL:
+        embedding = None
+        reasons["embedding_model"] = NO_EMBEDDING_FOR_LEXICAL
+    elif embedding is None:
+        reasons["embedding_model"] = NO_EMBEDDING_CONFIGURED
+
+    reranker = None
+    if settings.rerank:
+        if reranker_name is None:
+            raise ValueError("--rerank needs the reranker model name")
+        reranker = RerankerConfiguration(
+            name=reranker_name,
+            version=reranker_version,
+            candidates=settings.rerank_candidates,
+            instruction=settings.rerank_instruction.value,
+        )
+    else:
+        reasons["reranker_model"] = NO_RERANK
+
+    return EvaluationConfiguration(
+        retrieval=retrieval,
+        embedding_model=embedding,
+        reranker_model=reranker,
+        not_applicable_reason=reasons,
+    )

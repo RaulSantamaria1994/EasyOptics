@@ -1,9 +1,9 @@
 {
   "report": "evaluation",
   "input_fingerprint": {
-    "commit": "29d31f7d33b2e2700f2cabe71dbc4037b59defab",
+    "commit": "6ba7a69578d37be59869d3c5edaf861e0c446271",
     "paths": {
-      "src/easyoptics": "34d86402bc77c2c2f617d9096e111b67a1cd7cc1",
+      "src/easyoptics": "5d6589a73325ad3cacd6674f57ea4641ffd07f51",
       "migrations": "133025567931310b49b40f63ffcdfa9652287120",
       "eval/golden": "a126e4d00f23b5bfd958cdc59540cfe82d69de70",
       "data/sources.manifest.yaml": "63924959a785665b4a06555b0a673d280483cec2",
@@ -13,6 +13,32 @@
   },
   "repetitions": 5,
   "top_k": 5,
+  "configuration": {
+    "embedding_model": {
+      "provider": "ollama",
+      "name": "bge-m3:567m",
+      "version": "7907646426070047a77226ac3e684fbbe8410524f7b4a74d02837e43f2146bab",
+      "dimensions": 1024
+    },
+    "retrieval": {
+      "method": "vector",
+      "top_k": 5,
+      "use_active_model": false,
+      "candidates": null,
+      "lexical_weight": null,
+      "lexical_ts_config": null
+    },
+    "reranker_model": null,
+    "generation_model": null,
+    "judge_model": null,
+    "prompts_version": null,
+    "not_applicable_reason": {
+      "generation_model": "easyoptics-eval does not generate answers until #184",
+      "judge_model": "easyoptics-eval does not call the judge until #184",
+      "prompts_version": "no prompt is used until answers are generated (#184)",
+      "reranker_model": "the run did not use --rerank"
+    }
+  },
   "dataset": {
     "total_questions": 126,
     "validated_questions": 126,
@@ -269,36 +295,36 @@
     "retrieval_latency": {
       "total": {
         "sample_count": 84,
-        "p95_ms_median": 24.153,
+        "p95_ms_median": 21.185,
         "p95_ms_runs": [
-          25.911,
-          24.153,
-          22.758,
-          24.256,
-          23.502
+          21.185,
+          20.649,
+          20.905,
+          22.895,
+          23.302
         ]
       },
       "by_language": {
         "en": {
           "sample_count": 42,
-          "p95_ms_median": 23.405,
+          "p95_ms_median": 21.113,
           "p95_ms_runs": [
-            23.405,
-            24.153,
-            22.515,
-            24.086,
-            23.066
+            21.024,
+            20.649,
+            21.113,
+            22.895,
+            22.999
           ]
         },
         "es": {
           "sample_count": 42,
-          "p95_ms_median": 23.502,
+          "p95_ms_median": 21.185,
           "p95_ms_runs": [
-            31.91,
-            22.941,
-            22.834,
-            24.301,
-            23.502
+            21.185,
+            20.605,
+            20.838,
+            22.353,
+            23.471
           ]
         }
       }
