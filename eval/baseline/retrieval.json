@@ -1,11 +1,11 @@
 {
   "baseline": "retrieval",
   "issue": 212,
-  "measured_at": "2026-12-10T22:33:45Z",
-  "measured_commit": "245daef0394555bebc6129028bbb8e36b7a6f9ac",
+  "measured_at": "2026-12-10T23:49:50Z",
+  "measured_commit": "223b5b292b30cd728da6e0a2c9df9fddacbddfd4",
   "input_fingerprint": {
-    "src/easyoptics": "36da65e1c4e3bdd178b38c42e70a5a77224d39ae",
-    "migrations": "133025567931310b49b40f63ffcdfa9652287120",
+    "src/easyoptics": "35b6f42d48b2e863a847347698f399bc6282e0eb",
+    "migrations": "dca9b8d53405ae5add1c947b7740ba8ea1a0d1c8",
     "eval/golden": "a126e4d00f23b5bfd958cdc59540cfe82d69de70",
     "eval/adversarial": "99f051a86dab6611852a2751ae0a69a6f3baf46a",
     "data/sources.manifest.yaml": "63924959a785665b4a06555b0a673d280483cec2",
@@ -338,24 +338,24 @@
     "retrieval_latency": {
       "total": {
         "sample_count": 84,
-        "p95_ms_median": 21.514,
+        "p95_ms_median": 24.953,
         "p95_ms_runs": [
-          21.514
+          24.953
         ]
       },
       "by_language": {
         "en": {
           "sample_count": 42,
-          "p95_ms_median": 21.514,
+          "p95_ms_median": 26.796,
           "p95_ms_runs": [
-            21.514
+            26.796
           ]
         },
         "es": {
           "sample_count": 42,
-          "p95_ms_median": 21.491,
+          "p95_ms_median": 24.9,
           "p95_ms_runs": [
-            21.491
+            24.9
           ]
         }
       }
@@ -411,9 +411,9 @@
           ]
         },
         "query_latency_p95_ms": {
-          "median": 12244.951,
+          "median": 12778.204,
           "runs": [
-            12244.951
+            12778.204
           ]
         },
         "mean_total_tokens": {
@@ -480,9 +480,9 @@
             ]
           },
           "query_latency_p95_ms": {
-            "median": 9107.78,
+            "median": 9269.638,
             "runs": [
-              9107.78
+              9269.638
             ]
           },
           "mean_total_tokens": {
@@ -548,9 +548,9 @@
             ]
           },
           "query_latency_p95_ms": {
-            "median": 13925.042,
+            "median": 14986.154,
             "runs": [
-              13925.042
+              14986.154
             ]
           },
           "mean_total_tokens": {
@@ -638,7 +638,7 @@
   "threshold_check": {
     "retrieval_hit_rate": 0.6548,
     "retrieval_hit_rate_passes": true,
-    "retrieval_latency_p95_ms": 21.514,
+    "retrieval_latency_p95_ms": 24.953,
     "retrieval_latency_passes": true,
     "answers": {
       "citation_precision": {
@@ -666,7 +666,7 @@
         "passes": true
       },
       "query_latency_p95_ms": {
-        "median": 12244.951,
+        "median": 12778.204,
         "passes": true
       },
       "mean_total_tokens": {
