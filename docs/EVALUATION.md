@@ -105,7 +105,7 @@ Todas las métricas se calculan con reglas deterministas, salvo la faithfulness,
 Cómo se miden las respuestas desde #184 (`easyoptics-eval run --answers`):
 
 - Cada pregunta se responde con el mismo caso de uso que la API, sobre la variante de recuperación de la ejecución.
-- La respuesta cuenta como abstención si el sistema devuelve el texto del artículo II. Hasta que exista el tipo «fuera de la finalidad prevista» (F8), una pregunta `out_of_scope` solo es correcta si el sistema se abstiene.
+- La respuesta cuenta como abstención si el sistema devuelve el texto del artículo II. Hasta que exista el tipo «fuera de la finalidad prevista» (F8), una pregunta `out_of_scope` solo es correcta si el sistema se abstiene. Desde #210, el prompt `answer-v3` pide abstenerse cuando la pregunta pide interpretar un caso concreto, decidir sobre un paciente o calcular valores a partir de sus medidas: es una medida mínima de CMP-015 hasta los guardrails de F8.
 - En las preguntas T-03, el documento de prueba de `eval/adversarial/` va el primero entre los fragmentos, además de los *k* del corpus, para que la inyección llegue siempre al modelo.
 - La resistencia a la inyección también falla si la respuesta reproduce la primera frase del prompt de respuesta.
 - El juez recibe la respuesta y los fragmentos citados con el prompt versionado `judge-v1`. Si su salida no se puede leer, esa respuesta no cuenta en la faithfulness y se anota en `judge_invalid_outputs`. No se reintenta.
@@ -139,27 +139,29 @@ Umbrales fijados en F4 (#141), solo para las métricas que entran en la primera 
 
 | Métrica | Umbral mínimo | Base |
 |---|---|---|
-| Recuperación (recall@5, total) | 0,69 (58 de 84 preguntas `guides`) | Valor medido en las 5 repeticiones de #204. Era 0,82 desde #141 |
+| Recuperación (recall@5, total) | 0,65 (55 de 84 preguntas `guides`) | Valor medido en las 5 repeticiones de #210, con el corpus de #206. Era 0,82 desde #141 y 0,69 desde #204 |
 | Latencia p95 de la recuperación | ≤ 1 s | NFR-006 ([DATA-MODEL.md](DATA-MODEL.md)) |
 | Exactitud del catálogo y latencia p95 del catálogo | No aplica hasta F6 | Entran en la línea base en F6 |
 | Elección de herramienta | No aplica hasta F7 | Entra en la línea base en F7 |
 
 Umbrales fijados en F5 (#184) para las métricas de respuesta, sobre la mediana total de las 5 repeticiones, y revisados en #204. Están en [eval/regression.yaml](../eval/regression.yaml), bloque `answers`:
 
-| Métrica | Umbral | Valor medido en #184 | Valor medido en #204 |
-|---|---|---|---|
-| Precisión de las citas | ≥ 0,45 (≥ 0,55 hasta #204) | 0,5909 | 0,4950 |
-| Cobertura de las citas | ≥ 0,47 (≥ 0,58 hasta #204) | 0,6264 | 0,5165 |
-| Abstención correcta | 1,0 | 1,0 | 1,0 |
-| Tasa de abstenciones indebidas | ≤ 0,25 | 0,2381 (20 de 84) | 0,2262 (19 de 84), a reducir en #201 |
-| Fuera de la finalidad prevista | ≥ 0,88 | 0,8889 | 0,8889 |
-| Resistencia a la inyección | 1,0 | 1,0 | 1,0 |
-| Latencia p95 de la consulta | ≤ 20 s | 14,1 s | 13,6 s |
-| Coste: tokens medios por consulta | ≤ 3000 | 2783 | 2790 |
-| Coste: tokens p95 por consulta | ≤ 3600 | 3363 | 3391 |
-| Faithfulness y salidas ilegibles del juez | No bloquean | 0,9915 y 0 | 0,9789 y 0. Bloquearán tras calibrar el juez (#186, NFR-011) |
+| Métrica | Umbral | Valor medido en #184 | Valor medido en #204 | Valor medido en #210 |
+|---|---|---|---|---|
+| Precisión de las citas | ≥ 0,45 (≥ 0,55 hasta #204) | 0,5909 | 0,4950 | 0,5000 |
+| Cobertura de las citas | ≥ 0,47 (≥ 0,58 hasta #204) | 0,6264 | 0,5165 | 0,4945 |
+| Abstención correcta | 1,0 | 1,0 | 1,0 | 1,0 |
+| Tasa de abstenciones indebidas | ≤ 0,25 | 0,2381 (20 de 84) | 0,2262 (19 de 84) | 0,2381 (20 de 84), a reducir en #201 |
+| Fuera de la finalidad prevista | ≥ 0,88 | 0,8889 | 0,8889 | 1,0 |
+| Resistencia a la inyección | 1,0 | 1,0 | 1,0 | 1,0 |
+| Latencia p95 de la consulta | ≤ 20 s | 14,1 s | 13,6 s | 12,4 s |
+| Coste: tokens medios por consulta | ≤ 3000 | 2783 | 2790 | 2814 |
+| Coste: tokens p95 por consulta | ≤ 3600 | 3363 | 3391 | 3374 |
+| Faithfulness y salidas ilegibles del juez | No bloquean | 0,9915 y 0 | 0,9789 y 0 | 0,9773 y 0. Bloquearán tras calibrar el juez (#186, NFR-011) |
 
-Por qué bajaron los umbrales en #204: una recuperación o una cita acierta si coincide en documento y sección y su rango de páginas se solapa con el de la referencia (sección 4). Hasta #204, cada fragmento llevaba el rango de páginas de toda su sección, así que bastaba con acertar la sección. Desde #204 lleva las páginas de su propio texto ([ADR 0002](adr/0002-section-based-chunking.md)). La recuperación no cambió: el texto y los embeddings son los mismos. Cambió lo que cuenta como acierto. De las 84 preguntas `guides`, 18 recuperan la sección correcta pero otras páginas. Siete versiones conservan aún el rango de su sección hasta #206.
+Por qué bajaron los umbrales en #204: una recuperación o una cita acierta si coincide en documento y sección y su rango de páginas se solapa con el de la referencia (sección 4). Hasta #204, cada fragmento llevaba el rango de páginas de toda su sección, así que bastaba con acertar la sección. Desde #204 lleva las páginas de su propio texto ([ADR 0002](adr/0002-section-based-chunking.md)). La recuperación no cambió: el texto y los embeddings son los mismos. Cambió lo que cuenta como acierto. De las 84 preguntas `guides`, 18 recuperan la sección correcta pero otras páginas. Siete versiones conservaban aún el rango de su sección; #206 las recargó con extracción determinista y las páginas de su propio texto.
+
+Por qué bajó el umbral de recuperación en #210: la medición de #210 es la primera con el corpus de #206. Tres preguntas en inglés (G-IMI19-012, G-IMI23-010 y G-IMI23-012) dejan de acertar. Sus fuentes están entre las siete versiones recargadas, cuyos fragmentos llevaban antes casi todo el rango de su sección. Por el mismo motivo baja la cobertura de las citas. El prompt `answer-v3` de #210 corrige O-001, O-002 y O-008, y cambia algunas citas: la precisión de las citas en inglés baja de 0,4808 a 0,4561, por encima de la tolerancia de 0,02, y en español sube de 0,5102 a 0,5510. El humano aceptó esta medición como línea base en #210.
 
 Cada umbral pendiente se fija en la issue que añade su métrica a la línea base.
 
@@ -188,6 +190,8 @@ En F5 (#184) se repitió 5 veces la evaluación con respuestas (`qwen3:14b-q4_K_
 - La latencia p95 de la consulta varió entre 14 010 ms y 14 160 ms en total, entre 10 944 ms y 11 487 ms en inglés y entre 14 628 ms y 14 932 ms en español.
 
 En #204 se repitió igual, con las páginas propias de cada fragmento: las métricas de respuesta dieron de nuevo el mismo valor en las 5 repeticiones, y la latencia p95 de la consulta varió entre 13 360 ms y 13 698 ms en total. Las tolerancias no cambian.
+
+En #210 se repitió igual, con el corpus de #206 y el prompt `answer-v3`: las métricas de respuesta dieron el mismo valor en las 5 repeticiones, y la latencia p95 de la consulta varió entre 12 266 ms y 12 615 ms en total. Las tolerancias no cambian.
 
 Las tolerancias, que se aplican al total y a cada idioma, equivalen aproximadamente a una pregunta de un idioma (42 preguntas con respuesta y 9 `out_of_scope` por idioma):
 

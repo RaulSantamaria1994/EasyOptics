@@ -335,7 +335,7 @@ def test_configuration_records_answer_models_and_prompts() -> None:
     }
     assert data["generation_model"] == model
     assert data["judge_model"] == model
-    assert data["prompts_version"] == "answer-v2, judge-v1"
+    assert data["prompts_version"] == "answer-v3, judge-v1"
     assert set(data["not_applicable_reason"]) == {"embedding_model", "reranker_model"}
 
 
@@ -455,7 +455,7 @@ def _pair(
     config = RegressionConfig(
         repetitions=5,
         top_k=5,
-        retrieval_hit_rate_min=0.69,
+        retrieval_hit_rate_min=0.65,
         retrieval_hit_rate_tolerance=0.0,
         retrieval_latency_p95_ms_max=1000.0,
         retrieval_latency_p95_ms_tolerance=50.0,

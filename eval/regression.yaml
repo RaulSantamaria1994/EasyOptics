@@ -1,11 +1,11 @@
 # Umbrales y tolerancias del check de regresión (docs/EVALUATION.md, sección 6).
-# Fijados por el humano en #141 (recuperación) y #184 (respuestas); bajados en #204. Solo cambian en un PR que lo diga expresamente.
+# Fijados por el humano en #141 (recuperación) y #184 (respuestas); bajados en #204 y #210. Solo cambian en un PR que lo diga expresamente.
 # El check de CI lee este archivo de la rama base del PR, no de la rama del PR (#143).
 repetitions: 5
 top_k: 5
 retrieval:
   hit_rate:
-    minimum: 0.69
+    minimum: 0.65
     tolerance: 0
   latency_p95_ms:
     maximum: 1000

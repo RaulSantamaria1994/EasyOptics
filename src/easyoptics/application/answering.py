@@ -35,7 +35,7 @@ from easyoptics.domain.llm import ChatMessage, ChatRole, LLMClient
 
 # Versioned prompt kept in the repository (HU-004-05): a change to its text
 # needs a new file and a new version, recorded in the baseline (#183).
-ANSWER_PROMPT_VERSION = "answer-v2"
+ANSWER_PROMPT_VERSION = "answer-v3"
 # k of recall@5 (EVALUATION.md, section 4, #141), approved in #179.
 DEFAULT_ANSWER_TOP_K = 5
 # Approved by the human in #179 without a measurement; revisited in #184.

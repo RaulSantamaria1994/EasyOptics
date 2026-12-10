@@ -98,7 +98,7 @@ def test_answer_has_notice_type_claims_and_ai_marking(client: TestClient) -> Non
             "ai_generated": True,
             "system": "EasyOptics",
             "model": "fake-llm",
-            "prompt_version": "answer-v2",
+            "prompt_version": "answer-v3",
         },
     }
     # CMP-020: the text of the retrieved fragments is never returned.
@@ -119,7 +119,7 @@ def test_abstention_has_literal_text_notice_and_no_ai_generation() -> None:
         "ai_generated": False,
         "system": "EasyOptics",
         "model": "fake-llm",
-        "prompt_version": "answer-v2",
+        "prompt_version": "answer-v3",
     }
     assert "Inventado" not in json.dumps(body)
 

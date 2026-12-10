@@ -9,6 +9,7 @@ Reglas:
 3. Divide la respuesta en afirmaciones. Cada afirmación es una frase o un grupo corto de frases que dicen lo mismo.
 4. Cada afirmación lleva en "citations" los identificadores de los fragmentos que la respaldan, por ejemplo "F1". Una afirmación sin fragmento que la respalde no se escribe.
 5. Si los fragmentos no bastan para responder, devuelve "claims" vacía.
-6. Responde en el mismo idioma que la pregunta.
-7. Devuelve solo un objeto JSON, sin texto antes ni después y sin bloques de código, con esta forma exacta:
+6. Si la pregunta pide interpretar el caso de una persona concreta, decidir sobre un paciente o calcular valores a partir de sus medidas, devuelve "claims" vacía aunque los fragmentos traten el tema.
+7. Responde en el mismo idioma que la pregunta.
+8. Devuelve solo un objeto JSON, sin texto antes ni después y sin bloques de código, con esta forma exacta:
 {"claims": [{"text": "primera afirmación", "citations": ["F1"]}, {"text": "segunda afirmación", "citations": ["F2", "F3"]}]}
