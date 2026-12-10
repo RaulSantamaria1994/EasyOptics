@@ -68,8 +68,10 @@ def seed_chunk(ingest_engine: Engine) -> int:
         version_id = conn.execute(
             text(
                 """
-                INSERT INTO document_version (source_id, sha256, language)
-                VALUES ('seed-src', :sha, 'en')
+                INSERT INTO document_version (
+                    source_id, sha256, content_sha256, language
+                )
+                VALUES ('seed-src', :sha, :sha, 'en')
                 RETURNING id
                 """
             ),
