@@ -495,4 +495,90 @@ Arranca la API FastAPI mínima con el script definido en [pyproject.toml](../pyp
 uv run --env-file .env easyoptics-api
 ```
 
-Por defecto escucha en `127.0.0.1:8000` (el puerto se ajusta con `EASYOPTICS_API_PORT` en `.env`; la dirección es siempre local según SEC-001) y expone `GET /health` y `POST /questions` (#181). Necesita `EASYOPTICS_EMBEDDING_MODEL` y la contraseña del rol `easyoptics_query`; si faltan, no arranca. La consulta se documenta en #185.
+Por defecto escucha en `127.0.0.1:8000` (el puerto se ajusta con `EASYOPTICS_API_PORT` en `.env`; la dirección es siempre local según SEC-001) y expone `GET /health` y `POST /questions` (#181). Necesita `EASYOPTICS_EMBEDDING_MODEL` y la contraseña del rol `easyoptics_query`; si faltan, no arranca. Para responder, también necesita Ollama con el modelo de generación (sección «Modelos locales (Ollama)»).
+
+### Consultar la API
+
+Con la API arrancada, en otra terminal (#185):
+
+- **Comprobar que está en marcha.** No consulta la base de datos ni Ollama.
+
+  ```bash
+  curl -s http://127.0.0.1:8000/health
+  ```
+
+  Salida esperada: `{"status":"ok"}`.
+
+- **Hacer una pregunta.** El cuerpo es JSON con un único campo, `question`. Ejemplo con la pregunta G-BCLA-001 del dataset dorado:
+
+  - Bash:
+
+    ```bash
+    curl -s -X POST http://127.0.0.1:8000/questions \
+      -H 'Content-Type: application/json; charset=utf-8' \
+      --data-binary @- <<'EOF'
+    {"question": "¿Qué tendencia muestran los datos globales de 20 años (2003–2022) de BCLA CLEAR Presbyopia sobre la adaptación de lentes de contacto en présbitas?"}
+    EOF
+    ```
+
+  - PowerShell (Windows PowerShell 5.1). El cuerpo se envía en UTF-8 y la respuesta se decodifica en UTF-8 a mano: `Invoke-RestMethod` mostraría mal los acentos, porque la API no declara el `charset` en la respuesta.
+
+    ```powershell
+    $body = @{ question = '¿Qué tendencia muestran los datos globales de 20 años (2003–2022) de BCLA CLEAR Presbyopia sobre la adaptación de lentes de contacto en présbitas?' } | ConvertTo-Json
+    $response = Invoke-WebRequest -UseBasicParsing -Method Post -Uri http://127.0.0.1:8000/questions -ContentType 'application/json; charset=utf-8' -Body ([System.Text.Encoding]::UTF8.GetBytes($body))
+    [System.Text.Encoding]::UTF8.GetString($response.RawContentStream.ToArray()) | ConvertFrom-Json
+    ```
+
+  Salida real (10 de diciembre de 2026, `qwen3:14b-q4_K_M`, prompt `answer-v2`), con los textos largos recortados con «…»:
+
+  ```json
+  {
+    "type": "answer_with_citations",
+    "notice": "EasyOptics ofrece información de referencia para ópticos-optometristas, …",
+    "answer": "Hay un aumento gradual en la adaptación de lentes de contacto para présbitas. …",
+    "claims": [
+      {
+        "text": "Hay un aumento gradual en la adaptación de lentes de contacto para présbitas.",
+        "citations": [
+          {
+            "source_id": "bcla-clear-presbyopia-2024-contact-lenses-spectacles",
+            "section": [
+              "Contact Lens and Anterior Eye",
+              "BCLA CLEAR Presbyopia: Management with contact lenses and spectacles",
+              "Alicia Thompson n, Alexandra Webster n, Maria Markoulli c",
+              "2. Contact lenses for presbyopia correction"
+            ],
+            "page_start": 2,
+            "page_end": 22
+          }
+        ]
+      },
+      { "text": "…", "citations": [ … ] }
+    ],
+    "ai_marking": {
+      "ai_generated": true,
+      "system": "EasyOptics",
+      "model": "qwen3:14b-q4_K_M",
+      "prompt_version": "answer-v2"
+    }
+  }
+  ```
+
+  Campos de la respuesta ([api.py](../src/easyoptics/presentation/api.py)):
+
+  | Campo | Contenido |
+  |---|---|
+  | `type` | Tipo de respuesta de FR-003: `answer_with_citations`, `abstention` u `out_of_scope` |
+  | `notice` | Texto literal del aviso de [INTENDED-PURPOSE.md](INTENDED-PURPOSE.md), sección 6 (CMP-008) |
+  | `answer` | Texto de la respuesta. En una abstención, el texto del artículo II de la constitución |
+  | `claims` | Afirmaciones de la respuesta, cada una con sus citas: documento (`source_id`), ruta de secciones y páginas. Vacía en una abstención |
+  | `ai_marking` | Marca de IA legible por máquina (CMP-009): sistema, modelo y versión del prompt |
+
+  Una consulta tarda unos 11–15 s con el modelo local (p95 de #184). La primera tarda más, porque Ollama carga el modelo.
+
+- **Errores:**
+
+  | Código | Cuándo | Cuerpo |
+  |---|---|---|
+  | `422` | La pregunta falta, está vacía o en blanco, o el cuerpo lleva campos de más | `detail` con el campo que falla, por ejemplo `question must not be blank` o `Extra inputs are not permitted` |
+  | `503` | Falla la recuperación o el modelo, por ejemplo con Ollama o la base de datos parados | `{"detail":"service unavailable"}`, sin detalles internos. La pregunta no se registra (artículo VI) |
