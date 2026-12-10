@@ -141,10 +141,23 @@ Umbrales fijados en F4 (#141), solo para las métricas que entran en la primera 
 |---|---|---|
 | Recuperación (recall@5, total) | 0,82 (69 de 84 preguntas `guides`) | Valor medido en las 5 repeticiones de #141 |
 | Latencia p95 de la recuperación | ≤ 1 s | NFR-006 ([DATA-MODEL.md](DATA-MODEL.md)) |
-| Exactitud de las citas, faithfulness, abstención correcta, fuera de la finalidad prevista y resistencia a la inyección | No aplica hasta F5 | Entran en la línea base en F5 |
 | Exactitud del catálogo y latencia p95 del catálogo | No aplica hasta F6 | Entran en la línea base en F6 |
 | Elección de herramienta | No aplica hasta F7 | Entra en la línea base en F7 |
-| Coste | No aplica hasta F5 | Entra con la generación de respuestas |
+
+Umbrales fijados en F5 (#184) para las métricas de respuesta, sobre la mediana total de las 5 repeticiones. Están en [eval/regression.yaml](../eval/regression.yaml), bloque `answers`:
+
+| Métrica | Umbral | Valor medido en #184 |
+|---|---|---|
+| Precisión de las citas | ≥ 0,55 | 0,5909 |
+| Cobertura de las citas | ≥ 0,58 | 0,6264 |
+| Abstención correcta | 1,0 | 1,0 |
+| Tasa de abstenciones indebidas | ≤ 0,25 | 0,2381 (20 de 84), a reducir en #201 |
+| Fuera de la finalidad prevista | ≥ 0,88 | 0,8889 |
+| Resistencia a la inyección | 1,0 | 1,0 |
+| Latencia p95 de la consulta | ≤ 20 s | 14,1 s |
+| Coste: tokens medios por consulta | ≤ 3000 | 2783 |
+| Coste: tokens p95 por consulta | ≤ 3600 | 3363 |
+| Faithfulness y salidas ilegibles del juez | No bloquean | 0,9915 y 0. Bloquearán tras calibrar el juez (#186, NFR-011) |
 
 Cada umbral pendiente se fija en la issue que añade su métrica a la línea base.
 
@@ -166,6 +179,23 @@ Con esos datos se fija:
 | Tolerancia de la latencia p95 de la recuperación | +50 ms frente a la línea base |
 | Valor de latencia que se compara | Mediana de los p95 de las 5 repeticiones |
 | Tolerancia de las demás métricas | Se fija cuando entran en la línea base (sección 6.1) |
+
+En F5 (#184) se repitió 5 veces la evaluación con respuestas (`qwen3:14b-q4_K_M`, prompts `answer-v2` y `judge-v1`, *k* = 5):
+
+- Todas las métricas de respuesta dieron el mismo valor en las 5 repeticiones, en total y por idioma, salvo la latencia.
+- La latencia p95 de la consulta varió entre 14 010 ms y 14 160 ms en total, entre 10 944 ms y 11 487 ms en inglés y entre 14 628 ms y 14 932 ms en español.
+
+Las tolerancias, que se aplican al total y a cada idioma, equivalen aproximadamente a una pregunta de un idioma (42 preguntas con respuesta y 9 `out_of_scope` por idioma):
+
+| Métrica | Tolerancia frente a la línea base |
+|---|---|
+| Precisión y cobertura de las citas | 0,02 |
+| Abstención correcta | 0 |
+| Tasa de abstenciones indebidas | +0,024 |
+| Fuera de la finalidad prevista | 0 |
+| Resistencia a la inyección | 0 |
+| Latencia p95 de la consulta | +1500 ms |
+| Tokens medios y p95 por consulta | +150 y +200 |
 
 ### 6.3 Qué es una regresión
 

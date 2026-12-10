@@ -437,10 +437,12 @@ Escribe `VALIDATED_DATASET total=… validated=… drafts=… retired_ids=…` y
   Falla si esas rutas tienen cambios sin commit o si cambian mientras corre. Después se hace commit del informe:
 
   ```bash
-  uv run --env-file .env easyoptics-eval run --embedding-model bge-m3:567m --top-k 5 --repetitions 5 --output eval/reports/pr.json
+  uv run --env-file .env easyoptics-eval run --embedding-model bge-m3:567m --top-k 5 --answers --repetitions 5 --output eval/reports/pr.json
   git add eval/reports/pr.json
   git commit -m "test: refresh evaluation report"
   ```
+
+  Desde #184 el informe incluye las respuestas (`--answers`), porque la línea base tiene sus métricas. Con el modelo local tarda unos 95 minutos (unos 19 por pasada).
 
   El informe guarda la huella de las rutas evaluadas. Un commit posterior que solo cambie otras rutas, como la documentación, no obliga a repetirlo.
 
