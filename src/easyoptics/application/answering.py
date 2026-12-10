@@ -1,22 +1,27 @@
-"""Cited answer use case over the guidelines (HU-004-04, HU-004-05, #179).
+"""Cited answer use case over the guidelines (HU-004-04, HU-004-05).
 
 The retrieved fragments go to the LLM delimited and marked as data (SEC-003),
-and its output is validated with a schema before use (SEC-005). Citations are
-rebuilt in code from the retrieved fragments; the prompt holds no secret and
-no control depends on it (SEC-007).
+and its output is validated with a schema before use (SEC-005, #179). Each
+citation is checked in code against the fragments retrieved in the same
+request; unknown ones are dropped, and a claim left without citations turns
+the whole answer into the abstention of article II (SEC-006, #180). The prompt
+holds no secret and no control depends on it (SEC-007).
 """
 
 import html
 from collections.abc import Sequence
+from dataclasses import dataclass
 from importlib import resources
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from easyoptics.domain.answering import (
+    Abstention,
+    AbstentionReason,
+    AnsweredClaim,
     AnswerOutcome,
     AnswerRequest,
     GeneratedAnswer,
-    InvalidModelOutput,
 )
 from easyoptics.domain.evaluation import (
     ChunkRetriever,
@@ -27,7 +32,7 @@ from easyoptics.domain.llm import ChatMessage, ChatRole, LLMClient
 
 # Versioned prompt kept in the repository (HU-004-05): a change to its text
 # needs a new file and a new version, recorded in the baseline (#183).
-ANSWER_PROMPT_VERSION = "answer-v1"
+ANSWER_PROMPT_VERSION = "answer-v2"
 # k of recall@5 (EVALUATION.md, section 4, #141), approved in #179.
 DEFAULT_ANSWER_TOP_K = 5
 # Approved by the human in #179 without a measurement; revisited in #184.
@@ -97,27 +102,53 @@ def build_answer_messages(
     )
 
 
+class _ClaimPayload(BaseModel):
+    """One claim of the LLM output (SEC-005)."""
+
+    model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
+
+    text: str = Field(min_length=1)
+    citations: list[str]
+
+
 class _AnswerPayload(BaseModel):
     """Output schema the LLM must follow (SEC-005)."""
 
     model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
 
-    answer: str = Field(min_length=1)
-    citations: list[str]
+    claims: list[_ClaimPayload]
+
+
+@dataclass(frozen=True, slots=True)
+class ParsedClaim:
+    """Claim of the LLM output after dropping unknown citations (SEC-006)."""
+
+    text: str
+    citations: tuple[CitedReference, ...]
 
 
 class AnswerParseError(ValueError):
     """LLM output that does not satisfy the answer schema."""
 
 
+def _citation(chunk: RetrievedChunk) -> CitedReference:
+    return CitedReference(
+        source_id=chunk.source_id,
+        section_path=chunk.section_path,
+        page_start=chunk.page_start,
+        page_end=chunk.page_end,
+    )
+
+
 def parse_answer_output(
     content: str, chunks: Sequence[RetrievedChunk]
-) -> tuple[str, tuple[CitedReference, ...]]:
-    """Validate `content` and map its fragment identifiers to citations.
+) -> tuple[ParsedClaim, ...]:
+    """Validate `content` and verify each citation against `chunks`.
 
     Raises `AnswerParseError` when the output is not the expected JSON object,
-    has extra or missing fields, has an empty answer, or cites an identifier
-    that was not sent to the LLM.
+    has extra or missing fields, or has a blank claim. A citation to an
+    identifier that was not sent to the LLM is dropped (SEC-006); repeated
+    citations of a claim are kept once. A claim may end with no citations.
     """
     try:
         payload = _AnswerPayload.model_validate_json(content.strip())
@@ -125,29 +156,21 @@ def parse_answer_output(
         raise AnswerParseError(
             f"output does not match the answer schema: {exc.error_count()} errors"
         ) from exc
-    text = payload.answer.strip()
-    if not text:
-        raise AnswerParseError("answer must not be blank")
 
     by_id = {fragment_id(pos): chunk for pos, chunk in enumerate(chunks)}
-    citations: list[CitedReference] = []
-    seen: set[str] = set()
-    for cited in payload.citations:
-        chunk = by_id.get(cited)
-        if chunk is None:
-            raise AnswerParseError("citation refers to an unknown fragment")
-        if cited in seen:
-            continue
-        seen.add(cited)
-        citations.append(
-            CitedReference(
-                source_id=chunk.source_id,
-                section_path=chunk.section_path,
-                page_start=chunk.page_start,
-                page_end=chunk.page_end,
+    claims: list[ParsedClaim] = []
+    for claim in payload.claims:
+        text = claim.text.strip()
+        if not text:
+            raise AnswerParseError("claim text must not be blank")
+        known = dict.fromkeys(cited for cited in claim.citations if cited in by_id)
+        claims.append(
+            ParsedClaim(
+                text=text,
+                citations=tuple(_citation(by_id[cited]) for cited in known),
             )
         )
-    return text, tuple(citations)
+    return tuple(claims)
 
 
 class AnswerQuestionUseCase:
@@ -175,30 +198,45 @@ class AnswerQuestionUseCase:
         self._system_prompt = load_answer_prompt(prompt_version)
 
     def execute(self, request: AnswerRequest) -> AnswerOutcome:
-        """Answer `request`, or report that the LLM output was invalid.
+        """Answer `request` with verified citations, or abstain (article II).
 
-        Invalid output is not retried and its text is never returned (#179).
+        The system abstains when nothing is retrieved (the LLM is not called),
+        when the LLM returns no claims, when a claim is left without valid
+        citations, or when the output does not match the schema (#180). The
+        LLM output is never returned in an abstention, and it is not retried.
         """
         retrieved = tuple(self._retriever.retrieve(request.question, top_k=self._top_k))
+        if not retrieved:
+            return Abstention(AbstentionReason.NO_FRAGMENTS, retrieved)
+
         messages = build_answer_messages(
             request.question, retrieved, system_prompt=self._system_prompt
         )
         response = self._llm.generate(
             messages, max_tokens=self._max_tokens, temperature=0.0
         )
-        try:
-            text, citations = parse_answer_output(response.content, retrieved)
-        except AnswerParseError as exc:
-            return InvalidModelOutput(
-                reason=str(exc),
-                retrieved=retrieved,
+
+        def abstain(reason: AbstentionReason) -> Abstention:
+            return Abstention(
+                reason,
+                retrieved,
                 model=response.model,
                 usage=response.usage,
                 prompt_version=self._prompt_version,
             )
+
+        try:
+            parsed = parse_answer_output(response.content, retrieved)
+        except AnswerParseError:
+            return abstain(AbstentionReason.INVALID_OUTPUT)
+        if not parsed:
+            return abstain(AbstentionReason.MODEL_DECLINED)
+        if any(not claim.citations for claim in parsed):
+            return abstain(AbstentionReason.UNCITED_CLAIM)
         return GeneratedAnswer(
-            text=text,
-            citations=citations,
+            claims=tuple(
+                AnsweredClaim(claim.text, claim.citations) for claim in parsed
+            ),
             retrieved=retrieved,
             model=response.model,
             usage=response.usage,
