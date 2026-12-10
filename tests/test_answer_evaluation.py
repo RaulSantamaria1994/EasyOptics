@@ -335,7 +335,7 @@ def test_configuration_records_answer_models_and_prompts() -> None:
     }
     assert data["generation_model"] == model
     assert data["judge_model"] == model
-    assert data["prompts_version"] == "answer-v2, judge-v1"
+    assert data["prompts_version"] == "answer-v3, judge-v1"
     assert set(data["not_applicable_reason"]) == {"embedding_model", "reranker_model"}
 
 

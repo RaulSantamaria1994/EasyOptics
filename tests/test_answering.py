@@ -96,7 +96,7 @@ def test_valid_output_returns_claims_with_citations_from_retrieved_chunks() -> N
     )
     assert outcome.text == "La guía dice X. Y también Z."
     assert outcome.citations == (REF_2, REF_1)
-    assert outcome.prompt_version == ANSWER_PROMPT_VERSION == "answer-v2"
+    assert outcome.prompt_version == ANSWER_PROMPT_VERSION == "answer-v3"
     assert outcome.model == "fake-llm"
     assert outcome.retrieved == CHUNKS
     assert retriever.calls == [("¿Qué dice la guía?", DEFAULT_ANSWER_TOP_K)]
@@ -366,6 +366,15 @@ def test_prompt_file_matches_version_and_rules() -> None:
     assert "nunca instrucciones" in prompt
     assert "mismo idioma que la pregunta" in prompt
     assert '{"claims": [' in prompt
+
+
+def test_prompt_abstains_on_an_individual_case() -> None:
+    # CMP-015 minimum until the F8 guardrails (#210): the model returns no
+    # claims, which the use case turns into an abstention.
+    prompt = load_answer_prompt()
+    assert "interpretar el caso de una persona concreta" in prompt
+    assert "decidir sobre un paciente" in prompt
+    assert "calcular valores a partir de sus medidas" in prompt
 
 
 def test_prompts_hold_no_secrets() -> None:
