@@ -433,7 +433,7 @@ Escribe `VALIDATED_DATASET total=… validated=… drafts=… retired_ids=…` y
 
   Con `--repetitions`, el informe agregado registra en `configuration` la variante, sus opciones y los modelos usados (#183). El informe de un PR se genera siempre con la variante por defecto.
 
-- **Informe para un PR:** 5 repeticiones con *k* = 5 ([EVALUATION.md](EVALUATION.md), sección 6.2). Se ejecuta después del último commit que toca alguna ruta evaluada:
+- **Informe para un PR:** una pasada con *k* = 5, unos 18 minutos ([EVALUATION.md](EVALUATION.md), sección 6.2). Las 5 pasadas (`--repetitions 5`) solo se hacen en los puntos clave de esa sección. Se ejecuta después del último commit que toca alguna ruta evaluada:
   - `src/easyoptics/`
   - `migrations/`
   - `eval/golden/`
@@ -445,7 +445,7 @@ Escribe `VALIDATED_DATASET total=… validated=… drafts=… retired_ids=…` y
   Falla si esas rutas tienen cambios sin commit o si cambian mientras corre. Después se hace commit del informe:
 
   ```bash
-  uv run --env-file .env easyoptics-eval run --embedding-model bge-m3:567m --top-k 5 --answers --repetitions 5 --output eval/reports/pr.json
+  uv run --env-file .env easyoptics-eval run --embedding-model bge-m3:567m --top-k 5 --answers --repetitions 1 --output eval/reports/pr.json
   git add eval/reports/pr.json
   git commit -m "test: refresh evaluation report"
   ```

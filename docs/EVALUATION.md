@@ -178,10 +178,10 @@ Con esos datos se fija:
 
 | Parámetro | Valor |
 |---|---|
-| Repeticiones de la evaluación | 5 |
+| Repeticiones de la evaluación en cada PR | 1 (5 hasta #212) |
 | Tolerancia de recall@5 (total y por idioma) | 0 |
 | Tolerancia de la latencia p95 de la recuperación | +50 ms frente a la línea base |
-| Valor de latencia que se compara | Mediana de los p95 de las 5 repeticiones |
+| Valor de latencia que se compara | p95 de la pasada (con varias pasadas, la mediana de sus p95) |
 | Tolerancia de las demás métricas | Se fija cuando entran en la línea base (sección 6.1) |
 
 En F5 (#184) se repitió 5 veces la evaluación con respuestas (`qwen3:14b-q4_K_M`, prompts `answer-v2` y `judge-v1`, *k* = 5):
@@ -193,7 +193,16 @@ En #204 se repitió igual, con las páginas propias de cada fragmento: las métr
 
 En #210 se repitió igual, con el corpus de #206 y el prompt `answer-v3`: las métricas de respuesta dieron el mismo valor en las 5 repeticiones, y la latencia p95 de la consulta varió entre 12 266 ms y 12 615 ms en total. Las tolerancias no cambian.
 
-Las tolerancias, que se aplican al total y a cada idioma, equivalen aproximadamente a una pregunta de un idioma (42 preguntas con respuesta y 9 `out_of_scope` por idioma):
+Desde #212, cada PR se evalúa con **una sola pasada** (unos 18 minutos en vez de 90). En #184, #204, #206 y #210, todas las métricas de respuesta y la recuperación dieron el mismo valor en las 5 pasadas, porque el modelo genera con temperatura 0. Solo varió la latencia de la consulta: en total, como mucho unos 350 ms; por idioma, una pasada de la medición de #206 dio 14 881 ms en español frente a unos 13 300 ms en las demás, más que la tolerancia de 1500 ms. Por eso, desde #212 la latencia de la consulta se compara solo en total (`by_language: false` en [eval/regression.yaml](../eval/regression.yaml)).
+
+La evaluación con 5 pasadas (`--repetitions 5`) queda para estos puntos clave, aprobados por el humano en #212:
+
+- al cerrar cada fase, en su issue de cierre y antes de pasar de `staging` a `main`;
+- al cambiar un modelo de generación, de juez o de embeddings, o su versión.
+
+En esos puntos se comprueba que las métricas de respuesta y la recuperación coinciden entre pasadas y se anota aquí el resultado. Si alguna varía, el número de pasadas de cada PR se vuelve a decidir en una issue. El check del PR exige una pasada.
+
+Las tolerancias, que se aplican al total y a cada idioma (salvo la latencia de la consulta, solo en total desde #212), equivalen aproximadamente a una pregunta de un idioma (42 preguntas con respuesta y 9 `out_of_scope` por idioma):
 
 | Métrica | Tolerancia frente a la línea base |
 |---|---|
@@ -202,7 +211,7 @@ Las tolerancias, que se aplican al total y a cada idioma, equivalen aproximadame
 | Tasa de abstenciones indebidas | +0,024 |
 | Fuera de la finalidad prevista | 0 |
 | Resistencia a la inyección | 0 |
-| Latencia p95 de la consulta | +1500 ms |
+| Latencia p95 de la consulta | +1500 ms, solo en total |
 | Tokens medios y p95 por consulta | +150 y +200 |
 
 ### 6.3 Qué es una regresión
@@ -219,7 +228,7 @@ Un cambio tiene una regresión si ocurre cualquiera de estas cosas:
 - **Check de CI:** desde F4 hay un check requerido que compara con la línea base y bloquea la fusión si hay regresión (artículo III).
 - **Dónde corre:** si en F4 se comprueba que el runner de la CI puede ejecutar el modelo local en un tiempo razonable, la evaluación corre allí. Si no, corre en la máquina del autor, el informe de resultados se añade al PR y el check de CI comprueba que corresponde al último commit del PR y que no hay regresión.
 - **Cómo se aplica en F4** ([ADR 0012](adr/0012-local-model-runtime-and-models.md), #143):
-  - La evaluación corre en la máquina del autor con `easyoptics-eval run --repetitions 5`. El informe se guarda en `eval/reports/pr.json`, que se sobrescribe en cada PR que lo necesita.
+  - La evaluación corre en la máquina del autor con `easyoptics-eval run --repetitions 1` (5 hasta #212; ver la sección 6.2). El informe se guarda en `eval/reports/pr.json`, que se sobrescribe en cada PR que lo necesita.
   - Exigen informe los PRs que cambian `src/easyoptics/`, `migrations/`, `eval/golden/`, `eval/adversarial/` (desde #184), `eval/baseline/`, `data/sources.manifest.yaml`, `pyproject.toml` o `uv.lock`.
   - El informe guarda la huella de las entradas evaluadas: el id de objeto git de cada una de esas rutas en el commit medido, salvo `eval/baseline/`. El check `evaluation` la recalcula sobre el último commit del PR, así que un commit posterior que solo cambie otras rutas no obliga a repetir la evaluación.
   - El check lee la línea base y los umbrales ([eval/regression.yaml](../eval/regression.yaml)) de la rama base del PR. Una nueva línea base o unos nuevos umbrales se aplican cuando se fusionan.
