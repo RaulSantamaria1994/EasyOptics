@@ -1,9 +1,9 @@
 {
   "report": "evaluation",
   "input_fingerprint": {
-    "commit": "7723f847ec7c4248e1d816dcde989c41bdd817a4",
+    "commit": "981e2a67d3b34528209d6b2259d4d3e1ecaf6377",
     "paths": {
-      "src/easyoptics": "39c68abdb9b3d7c1e41ac610a61c653def15b1c0",
+      "src/easyoptics": "43942a55aa2eef3b3b68e79695ca7460613d7160",
       "migrations": "133025567931310b49b40f63ffcdfa9652287120",
       "eval/golden": "a126e4d00f23b5bfd958cdc59540cfe82d69de70",
       "data/sources.manifest.yaml": "63924959a785665b4a06555b0a673d280483cec2",
@@ -269,36 +269,36 @@
     "retrieval_latency": {
       "total": {
         "sample_count": 84,
-        "p95_ms_median": 23.285,
+        "p95_ms_median": 21.437,
         "p95_ms_runs": [
-          48.503,
-          20.251,
-          22.372,
-          23.285,
-          24.774
+          21.355,
+          21.029,
+          27.21,
+          21.437,
+          25.726
         ]
       },
       "by_language": {
         "en": {
           "sample_count": 42,
-          "p95_ms_median": 23.108,
+          "p95_ms_median": 21.605,
           "p95_ms_runs": [
-            48.503,
-            20.469,
-            22.824,
-            23.108,
-            24.925
+            21.058,
+            21.605,
+            27.21,
+            21.321,
+            25.888
           ]
         },
         "es": {
           "sample_count": 42,
-          "p95_ms_median": 24.315,
+          "p95_ms_median": 21.537,
           "p95_ms_runs": [
-            44.266,
-            19.897,
-            22.198,
-            24.315,
-            24.442
+            21.355,
+            20.298,
+            26.697,
+            21.537,
+            25.207
           ]
         }
       }
