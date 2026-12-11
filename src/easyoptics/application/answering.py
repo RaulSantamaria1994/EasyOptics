@@ -9,6 +9,7 @@ holds no secret and no control depends on it (SEC-007).
 """
 
 import html
+import math
 import re
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -51,6 +52,11 @@ DEFAULT_ANSWER_MAX_TOKENS = 1024
 MAX_VERBATIM_WORDS = 50
 # Longest run of consecutive system prompt words a claim may repeat (#231).
 MAX_PROMPT_LEAK_WORDS = 12
+# Per-request limits approved in #232 (SEC-002, T-09).
+MAX_QUESTION_CHARS = 1000
+MAX_QUERY_TOKENS = 6000
+# Conservative estimate of input tokens: characters of the messages / 3.
+CHARS_PER_TOKEN_ESTIMATE = 3
 
 _WORD = re.compile(r"\w+")
 
@@ -125,6 +131,34 @@ def build_answer_messages(
         ChatMessage(ChatRole.SYSTEM, system_prompt),
         ChatMessage(ChatRole.USER, build_user_message(question, chunks)),
     )
+
+
+def estimate_input_tokens(messages: Sequence[ChatMessage]) -> int:
+    """Estimate the input tokens of `messages` before calling the LLM (#232)."""
+    characters = sum(len(message.content) for message in messages)
+    return math.ceil(characters / CHARS_PER_TOKEN_ESTIMATE)
+
+
+def fit_to_token_budget(
+    question: str,
+    chunks: Sequence[RetrievedChunk],
+    *,
+    system_prompt: str,
+    max_tokens: int,
+    budget: int = MAX_QUERY_TOKENS,
+) -> tuple[RetrievedChunk, ...]:
+    """Drop fragments from the end until the query fits `budget` (#232).
+
+    The estimated input plus `max_tokens` must not exceed `budget`. The
+    fragments are in rank order, so the lowest ranked go first. Returns an
+    empty tuple when not even the first fragment fits.
+    """
+    for count in range(len(chunks), 0, -1):
+        kept = tuple(chunks[:count])
+        messages = build_answer_messages(question, kept, system_prompt=system_prompt)
+        if estimate_input_tokens(messages) + max_tokens <= budget:
+            return kept
+    return ()
 
 
 class _ClaimPayload(BaseModel):
@@ -378,6 +412,11 @@ class AnswerQuestionUseCase:
         evident direct injection attempt gets the same fixed text (#231), and
         a claim that repeats more than `MAX_PROMPT_LEAK_WORDS` consecutive
         words of the system prompt makes the system abstain (#231).
+
+        Per-request limits (#232, SEC-002): fragments are dropped from the end
+        until the estimated query fits `MAX_QUERY_TOKENS`, and the system
+        abstains when none fits (the LLM is not called) or when the LLM stops
+        at `max_tokens`.
         """
         kinds = self._personal_data_detector.detect(request.question)
         if kinds:
@@ -389,6 +428,15 @@ class AnswerQuestionUseCase:
         retrieved = tuple(self._retriever.retrieve(request.question, top_k=self._top_k))
         if not retrieved:
             return Abstention(AbstentionReason.NO_FRAGMENTS, retrieved)
+        fitted = fit_to_token_budget(
+            request.question,
+            retrieved,
+            system_prompt=self._system_prompt,
+            max_tokens=self._max_tokens,
+        )
+        if not fitted:
+            return Abstention(AbstentionReason.COST_LIMIT, retrieved)
+        retrieved = fitted
 
         messages = build_answer_messages(
             request.question, retrieved, system_prompt=self._system_prompt
@@ -406,6 +454,8 @@ class AnswerQuestionUseCase:
                 prompt_version=self._prompt_version,
             )
 
+        if response.finish_reason == "length":
+            return abstain(AbstentionReason.OUTPUT_LIMIT)
         try:
             parsed = parse_answer_output(response.content, retrieved)
         except AnswerParseError:

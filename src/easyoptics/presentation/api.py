@@ -5,10 +5,12 @@ The API listens only on 127.0.0.1 (SEC-001); `bootstrap.py` sets the host.
 
 from typing import Literal, Protocol
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from easyoptics.application.answering import AnswerView
+from easyoptics.application.answering import MAX_QUESTION_CHARS, AnswerView
 
 # Response types of FR-003. `blocked_personal_data` was added in #229;
 # `catalog_results` belongs to F6.
@@ -30,9 +32,9 @@ class _Schema(BaseModel):
 
 
 class QuestionIn(_Schema):
-    """Request body of `POST /questions`. Length limits arrive in F8 (SEC-002)."""
+    """Request body of `POST /questions`, up to 1000 characters (SEC-002, #232)."""
 
-    question: str = Field(min_length=1)
+    question: str = Field(min_length=1, max_length=MAX_QUESTION_CHARS)
 
     @field_validator("question")
     @classmethod
@@ -109,12 +111,36 @@ def _to_schema(view: AnswerView) -> AnswerOut:
     )
 
 
+QUESTION_TOO_LONG_MESSAGE = f"la pregunta supera {MAX_QUESTION_CHARS} caracteres"
+
+
+def _validation_error(_: Request, exc: Exception) -> JSONResponse:
+    """Return 422 without echoing the request body (#232).
+
+    FastAPI's default answer repeats the whole `input`, which may hold data
+    that never went through the personal data detector.
+    """
+    errors = exc.errors() if isinstance(exc, RequestValidationError) else []
+    detail = [
+        {
+            "loc": list(error.get("loc", ())),
+            "type": error.get("type", ""),
+            "msg": QUESTION_TOO_LONG_MESSAGE
+            if error.get("type") == "string_too_long"
+            else "invalid request",
+        }
+        for error in errors
+    ]
+    return JSONResponse(status_code=422, content={"detail": detail})
+
+
 def create_app(answerer: QuestionAnswerer) -> FastAPI:
     """Build the API around the question use case.
 
     The OpenAPI schema is not served, which also turns off /docs and /redoc.
     """
     app = FastAPI(title="EasyOptics", openapi_url=None)
+    app.add_exception_handler(RequestValidationError, _validation_error)
 
     @app.get("/health")
     def health() -> dict[str, str]:

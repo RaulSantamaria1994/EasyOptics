@@ -118,6 +118,8 @@ class AbstentionReason(StrEnum):
     INVALID_OUTPUT = "invalid_output"
     VERBATIM_LIMIT = "verbatim_limit"
     PROMPT_LEAK = "prompt_leak"
+    OUTPUT_LIMIT = "output_limit"
+    COST_LIMIT = "cost_limit"
 
 
 @dataclass(frozen=True, slots=True)
