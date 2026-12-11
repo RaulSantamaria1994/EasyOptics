@@ -51,15 +51,22 @@ class TextChunk:
     content_hash: str
 
 
-def content_sha256(chunks: Sequence[TextChunk]) -> str:
-    """Fingerprint the text of a document version (#206).
+_PATH_SEPARATOR = "\x1f"  # cannot appear in a heading, unlike " > "
 
-    SHA-256 of the chunks' `content_hash` values in `chunk_index` order, one per
-    line. The migration that adds `document_version.content_sha256` computes the
-    same value in SQL for the versions loaded before it.
+
+def content_sha256(chunks: Sequence[TextChunk]) -> str:
+    """Fingerprint the text and sections of a document version (#206, #205).
+
+    SHA-256 of one line per chunk in `chunk_index` order: its `content_hash`, a
+    tab and its section path. A PDF whose text or section paths change gets a
+    new version for review. Versions loaded before #205 keep the value of the
+    migration of #206, which covered the text only.
     """
     ordered = sorted(chunks, key=lambda chunk: chunk.chunk_index)
-    joined = "\n".join(chunk.content_hash for chunk in ordered)
+    joined = "\n".join(
+        f"{chunk.content_hash}\t{_PATH_SEPARATOR.join(chunk.section_path)}"
+        for chunk in ordered
+    )
     return hashlib.sha256(joined.encode("utf-8")).hexdigest()
 
 

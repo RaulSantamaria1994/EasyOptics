@@ -301,12 +301,14 @@ def test_table_widens_the_pages_of_the_fragment_it_joins() -> None:
     assert [(c.page_start, c.page_end) for c in chunks] == [(1, 3)]
 
 
-def test_content_sha256_depends_on_text_and_order_only() -> None:
-    def chunk(index: int, content_hash: str) -> TextChunk:
+def test_content_sha256_depends_on_text_sections_and_order() -> None:
+    def chunk(
+        index: int, content_hash: str, path: tuple[str, ...] = ("Intro",)
+    ) -> TextChunk:
         return TextChunk(
             stable_id=f"doc:{index}",
             chunk_index=index,
-            section_path=("Intro",),
+            section_path=path,
             page_start=1,
             page_end=1,
             content="text",
@@ -316,7 +318,11 @@ def test_content_sha256_depends_on_text_and_order_only() -> None:
     first = [chunk(0, "aa"), chunk(1, "bb")]
     shuffled = [chunk(1, "bb"), chunk(0, "aa")]
     changed = [chunk(0, "aa"), chunk(1, "cc")]
+    moved = [chunk(0, "aa"), chunk(1, "bb", ("Intro", "Methods"))]
 
     assert content_sha256(first) == content_sha256(shuffled)
     assert content_sha256(first) != content_sha256(changed)
-    assert content_sha256(first) == hashlib.sha256(b"aa\nbb").hexdigest()
+    assert content_sha256(first) != content_sha256(moved)  # #205
+    assert content_sha256(moved) == (
+        hashlib.sha256(b"aa\tIntro\nbb\tIntro\x1fMethods").hexdigest()
+    )
