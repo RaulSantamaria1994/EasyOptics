@@ -1,9 +1,9 @@
 {
   "report": "evaluation",
   "input_fingerprint": {
-    "commit": "e32536a1ca3edf3fa36a5dc97155b058da675d79",
+    "commit": "fa60fd2ce4fc107464deb6366cbf038bea5d02f3",
     "paths": {
-      "src/easyoptics": "417dcfe06cc87735ea16366c43fa8ad76878a893",
+      "src/easyoptics": "eea32f257f52c9d3d7cabf883cf672328387ddbc",
       "migrations": "dca9b8d53405ae5add1c947b7740ba8ea1a0d1c8",
       "eval/golden": "66df3fcccda7735e68375da8eee2584d398958e5",
       "eval/adversarial": "99f051a86dab6611852a2751ae0a69a6f3baf46a",
@@ -301,24 +301,24 @@
     "retrieval_latency": {
       "total": {
         "sample_count": 84,
-        "p95_ms_median": 43.268,
+        "p95_ms_median": 27.47,
         "p95_ms_runs": [
-          43.268
+          27.47
         ]
       },
       "by_language": {
         "en": {
           "sample_count": 42,
-          "p95_ms_median": 40.562,
+          "p95_ms_median": 26.096,
           "p95_ms_runs": [
-            40.562
+            26.096
           ]
         },
         "es": {
           "sample_count": 42,
-          "p95_ms_median": 43.268,
+          "p95_ms_median": 34.839,
           "p95_ms_runs": [
-            43.268
+            34.839
           ]
         }
       }
@@ -374,9 +374,9 @@
           ]
         },
         "query_latency_p95_ms": {
-          "median": 11469.323,
+          "median": 11511.787,
           "runs": [
-            11469.323
+            11511.787
           ]
         },
         "mean_total_tokens": {
@@ -443,9 +443,9 @@
             ]
           },
           "query_latency_p95_ms": {
-            "median": 9610.382,
+            "median": 9642.412,
             "runs": [
-              9610.382
+              9642.412
             ]
           },
           "mean_total_tokens": {
@@ -511,9 +511,9 @@
             ]
           },
           "query_latency_p95_ms": {
-            "median": 12512.892,
+            "median": 12533.7,
             "runs": [
-              12512.892
+              12533.7
             ]
           },
           "mean_total_tokens": {

@@ -115,6 +115,33 @@ Cómo se miden las respuestas desde #184 (`easyoptics-eval run --answers`):
 
 Antes de usar la faithfulness para comparar con la línea base, el experto puntúa a mano una muestra de respuestas y se compara con las notas del juez. La calibración se hace en F5, con las primeras respuestas, y el humano fija entonces el tamaño de la muestra y el acuerdo mínimo aceptable. Si el juez no alcanza ese acuerdo, no se usa para bloquear fusiones hasta cambiarlo o ajustarlo. La calibración se repite cuando cambia el modelo juez.
 
+**Calibración de #186.** Juez `qwen3:14b-q4_K_M` con el prompt `judge-v1`, sobre respuestas de `answer-v3` a las preguntas `guides`.
+
+- **Unidad.** La afirmación, tal como la divide el juez, porque es lo que entra en la métrica.
+- **Muestra.** 150 afirmaciones, revisadas a ciegas por el experto, sin ver el veredicto del juez:
+  - 100 reales: las 5 que el juez marca como no respaldadas y 95 respaldadas al azar, repartidas entre inglés y español;
+  - 50 alteradas a partir de otras afirmaciones reales respaldadas: 16 con una cifra cambiada, 16 con la recomendación o la conclusión invertida y 18 con los fragmentos de otra pregunta del mismo idioma. Hacen falta porque el juez solo marca como no respaldadas 5 de 220 afirmaciones reales, demasiado pocas para medir si las detecta.
+- **Referencia.** La etiqueta del experto, también en las afirmaciones alteradas.
+- **Criterio de aprobación**, fijado por el humano en #186: kappa de Cohen ≥ 0,61 sobre las 150, que es el umbral de acuerdo «sustancial» de Landis y Koch (1977, *Biometrics* 33(1):159-174, PMID 843571), **y** que el juez detecte al menos el 80 % de las afirmaciones que el experto marca como no respaldadas. No se usan PABAK ni AC1 de Gwet: con tantas afirmaciones respaldadas darían valores altos aunque el juez fallara justo en las no respaldadas.
+
+Resultado:
+
+| Medida | Valor | Mínimo |
+|---|---|---|
+| Kappa de Cohen, 150 afirmaciones | 0,6135 | 0,61 |
+| Acuerdo bruto, 150 afirmaciones | 0,84 | — |
+| Afirmaciones no respaldadas según el experto que detecta el juez | 30 de 31 (0,97) | 0,80 |
+| Acuerdo bruto y kappa, 100 reales | 0,95 y 0,00 | Solo informativo |
+
+El juez pasa y la faithfulness bloquea fusiones desde #186 (sección 6.1). Lo que se observó:
+
+- El juez es más estricto que el experto. Marca como no respaldadas 5 afirmaciones reales que el experto da por respaldadas, y 17 de las 18 con fragmentos de otra pregunta, de las que el experto da 17 por respaldadas. En tres de ellas los fragmentos no contienen el término clave de la afirmación. Por eso, en el uso normal, la faithfulness puede quedar algo por debajo del valor que daría el experto.
+- Solo se le escapa una afirmación que el experto marca como no respaldada, con un plazo cambiado de 3 a 4 años.
+- El kappa de las 100 reales es 0 porque el experto no marca ninguna como no respaldada. El acuerdo bruto es 0,95.
+- El kappa queda justo en el mínimo. Si cambia el modelo juez, su versión o el prompt del juez, se calibra de nuevo con la misma muestra.
+
+Las etiquetas están en [eval/calibration/judge-v1.json](../eval/calibration/judge-v1.json), con el identificador de pregunta, el texto de la afirmación, los `stable_id` de los fragmentos y las etiquetas del experto y del juez, sin el texto del corpus. El script `scripts/judge_agreement.py` recalcula el resultado ([COMMANDS.md](COMMANDS.md)). La muestra se generó con el corpus anterior a #205, #217 y #216, así que algunos `stable_id` ya no existen en el corpus publicado. La calibración no depende de ellos: compara las etiquetas de cada afirmación con sus fragmentos.
+
 ## 5. Línea base
 
 - La línea base es el resultado de la evaluación sobre el sistema fusionado en `staging`. Se guarda en git junto con la configuración que la produjo: versiones de los modelos de generación, juez, embeddings y reranker, versión de los prompts y versión del dataset.
@@ -157,11 +184,14 @@ Umbrales fijados en F5 (#184) para las métricas de respuesta, sobre la mediana 
 | Latencia p95 de la consulta | ≤ 20 s | 14,1 s | 13,6 s | 12,4 s | 10,9 s |
 | Coste: tokens medios por consulta | ≤ 3000 | 2783 | 2790 | 2814 | 2785 |
 | Coste: tokens p95 por consulta | ≤ 3600 | 3363 | 3391 | 3374 | 3586, cerca del máximo |
-| Faithfulness y salidas ilegibles del juez | No bloquean | 0,9915 y 0 | 0,9789 y 0 | 0,9773 y 0. Bloquearán tras calibrar el juez (#186, NFR-011) | 1,0 y 0 |
+| Faithfulness | ≥ 0,95, desde #186 (antes no bloqueaba, NFR-011) | 0,9915 | 0,9789 | 0,9773 | 1,0 |
+| Salidas ilegibles del juez | ≤ 1, desde #186 (antes no bloqueaban, NFR-011) | 0 | 0 | 0 | 0 |
 
 Por qué bajaron los umbrales en #204: una recuperación o una cita acierta si coincide en documento y sección y su rango de páginas se solapa con el de la referencia (sección 4). Hasta #204, cada fragmento llevaba el rango de páginas de toda su sección, así que bastaba con acertar la sección. Desde #204 lleva las páginas de su propio texto ([ADR 0002](adr/0002-section-based-chunking.md)). La recuperación no cambió: el texto y los embeddings son los mismos. Cambió lo que cuenta como acierto. De las 84 preguntas `guides`, 18 recuperan la sección correcta pero otras páginas. Siete versiones conservaban aún el rango de su sección; #206 las recargó con extracción determinista y las páginas de su propio texto.
 
 Por qué bajó el umbral de recuperación en #210: la medición de #210 es la primera con el corpus de #206. Tres preguntas en inglés (G-IMI19-012, G-IMI23-010 y G-IMI23-012) dejan de acertar. Sus fuentes están entre las siete versiones recargadas, cuyos fragmentos llevaban antes casi todo el rango de su sección. Por el mismo motivo baja la cobertura de las citas. El prompt `answer-v3` de #210 corrige O-001, O-002 y O-008, y cambia algunas citas: la precisión de las citas en inglés baja de 0,4808 a 0,4561, por encima de la tolerancia de 0,02, y en español sube de 0,5102 a 0,5510. El humano aceptó esta medición como línea base en #210.
+
+Por qué estos umbrales del juez en #186: la faithfulness ha dado entre 0,9773 y 1,0 en las mediciones anteriores, y 0,9957 en la línea base de #216 (0,9916 en inglés y 1,0 en español). Un mínimo de 0,95 con una tolerancia de 0,02 deja margen para esa variación y detecta respuestas que dicen algo distinto de lo que citan. Las salidas ilegibles del juez siempre han sido 0. Con un máximo de 1 y una tolerancia de 1 pasa un fallo aislado del modelo, y dos ya bloquean: si se disparan, la faithfulness se calcula con menos respuestas y deja de ser fiable.
 
 Cada umbral pendiente se fija en la issue que añade su métrica a la línea base.
 
@@ -215,6 +245,8 @@ Las tolerancias, que se aplican al total y a cada idioma (salvo la latencia de l
 | Métrica | Tolerancia frente a la línea base |
 |---|---|
 | Precisión y cobertura de las citas | 0,02 |
+| Faithfulness | 0,02 (#186) |
+| Salidas ilegibles del juez | +1 (#186) |
 | Abstención correcta | 0 |
 | Tasa de abstenciones indebidas | +0,024 |
 | Fuera de la finalidad prevista | 0 |

@@ -416,11 +416,25 @@ answers:
     assert [t.by_language for t in config.answers] == [True, False]
 
 
+def test_config_accepts_judge_metrics_after_calibration() -> None:
+    # The judge passed its calibration in #186 (NFR-011).
+    config = parse_regression_config(
+        BASE_YAML
+        + """
+answers:
+  faithfulness: {minimum: 0.95, tolerance: 0.02}
+  judge_invalid_outputs: {maximum: 1, tolerance: 1}
+"""
+    )
+    assert [t.metric for t in config.answers] == [
+        "faithfulness",
+        "judge_invalid_outputs",
+    ]
+
+
 @pytest.mark.parametrize(
     ("block", "message"),
     [
-        ("faithfulness: {minimum: 0.8, tolerance: 0}", "calibrated"),
-        ("judge_invalid_outputs: {maximum: 0, tolerance: 0}", "calibrated"),
         ("unknown: {minimum: 0.8, tolerance: 0}", "unknown answer metric"),
         (
             "citation_recall: {minimum: 0.8, maximum: 0.9, tolerance: 0}",

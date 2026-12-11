@@ -43,6 +43,8 @@ CONFIG = RegressionConfig(
     answers=(
         AnswerThreshold("citation_precision", Bound.MINIMUM, 0.45, 0.02),
         AnswerThreshold("citation_recall", Bound.MINIMUM, 0.47, 0.02),
+        AnswerThreshold("faithfulness", Bound.MINIMUM, 0.95, 0.02),
+        AnswerThreshold("judge_invalid_outputs", Bound.MAXIMUM, 1.0, 1.0),
         AnswerThreshold("abstention_accuracy", Bound.MINIMUM, 1.0, 0.0),
         AnswerThreshold("false_abstention_rate", Bound.MAXIMUM, 0.25, 0.024),
         AnswerThreshold("out_of_scope_accuracy", Bound.MINIMUM, 0.88, 0.0),
@@ -130,6 +132,8 @@ def test_repository_config_matches_evaluation_plan() -> None:
         "| Repeticiones de la evaluación en cada PR | 1 (5 hasta #212) |",
         "| Latencia p95 de la consulta | +1500 ms, solo en total |",
         "| Precisión de las citas | ≥ 0,45",
+        "| Faithfulness | ≥ 0,95",
+        "| Salidas ilegibles del juez | ≤ 1",
     ):
         assert text in plan
 
