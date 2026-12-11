@@ -14,12 +14,14 @@ El estado del proyecto vive en este archivo y en GitHub (issues, PRs y milestone
 | F3 Ingesta y corpus | [F3 Ingesta](https://github.com/RaulSantamaria1994/EasyOptics/milestone/4) | Completada |
 | F4 Evaluación | [F4 Evaluación](https://github.com/RaulSantamaria1994/EasyOptics/milestone/5) | Completada |
 | F5 RAG de guías | [F5 RAG de guías](https://github.com/RaulSantamaria1994/EasyOptics/milestone/6) | Completada |
-| F6 Catálogos de productos | [F6 Catálogos](https://github.com/RaulSantamaria1994/EasyOptics/milestone/7) | Pendiente |
-| F7 Router | [F7 Router](https://github.com/RaulSantamaria1994/EasyOptics/milestone/8) | Pendiente |
 | F8 Guardrails y seguridad | [F8 Guardrails](https://github.com/RaulSantamaria1994/EasyOptics/milestone/9) | Pendiente |
 | F9 Observabilidad y despliegue | [F9 Observabilidad](https://github.com/RaulSantamaria1994/EasyOptics/milestone/10) | Pendiente |
+| F6 Catálogos de productos | [F6 Catálogos (futuro)](https://github.com/RaulSantamaria1994/EasyOptics/milestone/7) | Futura |
+| F7 Router | [F7 Router (futuro)](https://github.com/RaulSantamaria1994/EasyOptics/milestone/8) | Futura |
 
-Estados posibles: Pendiente, En curso, Completada.
+Estados posibles: Pendiente, En curso, Completada y Futura. Una fase «Futura» forma parte del proyecto, pero queda fuera de la finalidad prevista actual y no se trabaja en ella hasta que una enmienda de [docs/INTENDED-PURPOSE.md](docs/INTENDED-PURPOSE.md) la incorpore.
+
+Las fases se trabajan en el orden de esta tabla. Al cerrar F5, el humano pospuso F6 y F7 (#223): después de F5 van F8 y F9, y F6 y F7 quedan para el futuro con su numeración.
 
 ## Criterio de salida común
 
@@ -161,14 +163,14 @@ Además de su criterio propio, ninguna fase se cierra hasta que:
   - Primeras cargas de las hojas «Catálogo de lentes de contacto» y «Catálogo de lentes oftálmicas». Solo entran las filas en estado «Correcto» o «Corregido», con su fuente y con los rangos convertidos a datos estructurados.
   - Una herramienta de búsqueda que se apoya en el esquema de cada categoría.
 - **Criterio de salida:** las primeras cargas están publicadas con sus rangos estructurados. La búsqueda funciona con una sola herramienta para todas las categorías, de modo que una categoría nueva no exige otra herramienta.
-- **Estado:** Pendiente.
+- **Estado:** Futura (#223).
 
 ### F7 Router
 
 - **Objetivo:** dirigir cada consulta a las guías o a los catálogos.
 - **Entregables:** router con tool calling entre las guías y los catálogos.
 - **Criterio de salida:** la evaluación mide si el router elige la herramienta correcta y no muestra regresión frente a la línea base.
-- **Estado:** Pendiente.
+- **Estado:** Futura (#223).
 
 ### F8 Guardrails y seguridad
 

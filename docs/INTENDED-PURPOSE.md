@@ -4,7 +4,7 @@ Este documento fija para qué sirve EasyOptics, quién lo usa y qué queda fuera
 
 ## 1. Declaración de finalidad
 
-EasyOptics es una herramienta de consulta de información de referencia para ópticos-optometristas. Responde preguntas sobre guías clínicas y fichas técnicas de fabricantes, siempre con citas a sus fuentes, y permite buscar productos ópticos en catálogos por sus parámetros publicados. No interviene en decisiones sobre pacientes concretos.
+EasyOptics es una herramienta de consulta de información de referencia para ópticos-optometristas. Responde preguntas sobre guías clínicas, siempre con citas a sus fuentes. No interviene en decisiones sobre pacientes concretos.
 
 ## 2. Usuarios previstos
 
@@ -12,11 +12,15 @@ EasyOptics es una herramienta de consulta de información de referencia para óp
 
 ## 3. Uso previsto
 
-- **CMP-002.** EasyOptics se usa para consultar información de referencia mediante dos funciones:
-  - **Preguntas sobre guías clínicas y fichas técnicas.** Las fuentes son TFOS DEWS III, IMI, BCLA CLEAR y las fichas técnicas de los fabricantes. Cada respuesta cita el documento, la sección y la página. Si las fuentes no contienen evidencia suficiente, el sistema lo dice y no responde.
-  - **Búsqueda paramétrica en catálogos de productos ópticos.** Devuelve todos los productos cuyos parámetros publicados incluyen los valores consultados, sin ordenarlos por idoneidad para una persona ni seleccionar uno. Los valores se tratan como parámetros de búsqueda, no como datos de un paciente, y no se asocian a ninguna persona.
+- **CMP-002.** EasyOptics se usa para consultar información de referencia mediante preguntas sobre guías clínicas. Las fuentes son TFOS DEWS III, IMI y BCLA CLEAR. Cada respuesta cita el documento, la sección y la página. Si las fuentes no contienen evidencia suficiente, el sistema lo dice y no responde.
 
-Un router con tool calling decide cuál de las dos funciones atiende cada consulta.
+### 3.1 Funcionalidades futuras
+
+Estas funcionalidades forman parte del proyecto a futuro, pero **no** de la finalidad prevista actual. Lo decidió el humano el 2026-12-11, al cerrar F5 (#223). Cada una entra en la finalidad prevista mediante su propia enmienda de este documento, que revisa también los análisis del AI Act y del MDR:
+
+- **Búsqueda paramétrica en catálogos de productos ópticos** (F6). Devolverá todos los productos cuyos parámetros publicados incluyen los valores consultados, sin ordenarlos por idoneidad para una persona ni seleccionar uno. Los valores se tratarán como parámetros de búsqueda, no como datos de un paciente, y no se asociarán a ninguna persona.
+- **Router con tool calling** (F7), que decidirá si una consulta la atienden las guías o los catálogos.
+- **Preguntas sobre fichas técnicas de fabricantes**, con las mismas citas y la misma abstención que las guías.
 
 ## 4. Exclusiones explícitas
 
@@ -46,7 +50,7 @@ El [análisis MDR](compliance/MDR.md) estudia cuáles de ellas convertirían Eas
 
 Texto exacto del aviso:
 
-> EasyOptics ofrece información de referencia para ópticos-optometristas, extraída de guías clínicas y fichas técnicas de fabricantes. Las respuestas las genera un sistema de inteligencia artificial. No diagnostica ni recomienda tratamientos o productos para pacientes concretos, y no sustituye el juicio profesional. No introduzcas datos de pacientes. Comprueba siempre las fuentes citadas.
+> EasyOptics ofrece información de referencia para ópticos-optometristas, extraída de guías clínicas. Las respuestas las genera un sistema de inteligencia artificial. No diagnostica ni recomienda tratamientos o productos para pacientes concretos, y no sustituye el juicio profesional. No introduzcas datos de pacientes. Comprueba siempre las fuentes citadas.
 
 La segunda oración cumple el requisito CMP-008: informar de que se interactúa con un sistema de IA (artículo 50.1 del Reglamento (UE) 2024/1689). El análisis está en [compliance/AI-ACT.md](compliance/AI-ACT.md).
 
