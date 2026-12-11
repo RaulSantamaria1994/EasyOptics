@@ -20,7 +20,7 @@ Headings are found by layout and style, not by font size alone (#205):
 import re
 from collections import Counter
 from collections.abc import Iterable, Iterator, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any, Protocol
 
@@ -62,6 +62,12 @@ _TITLE_MAX_PAGE = 3
 _TITLE_MIN_WORDS = 3
 _NUMBER_MAX_DEPTH = 5
 _NUMBER_MAX_VALUE = 30
+# Boxes on one row (#217), as fractions of the page: pdfminer splits a printed
+# line into boxes up to 0.02 apart; table cells measured 0.03 or more apart.
+_ROW_TOLERANCE = 0.003
+_ROW_MAX_GAP = 0.02
+_GUTTER = 0.5
+_GUTTER_MARGIN = 0.01
 
 _BOLD_STYLE = re.compile(r"bold|black|heavy|semibold|demi|(?:^|[-_,])bd", re.I)
 _NUMBERED = re.compile(r"^(\d+(?:\.\d+)*)\.?\s+\S")
@@ -100,6 +106,8 @@ class _TextLine:
     bottom: float
     lead_text: str  # The opening run of characters in one style.
     lead_style: tuple[str, float]
+    left: float = 0.0  # Left edge as a fraction of the page width.
+    right: float = 1.0
 
     @property
     def style(self) -> tuple[str, float]:
@@ -254,6 +262,7 @@ def _read_lines(path: Path, laparams: LAParams) -> tuple[list[_TextLine], int]:
     for page_num, page in enumerate(extract_pages(path, laparams), start=1):
         page_count = page_num
         height = float(page.height) or 1.0
+        width = float(page.width) or 1.0
         for element in page:
             raw_lines = [
                 line
@@ -280,9 +289,117 @@ def _read_lines(path: Path, laparams: LAParams) -> tuple[list[_TextLine], int]:
                         bottom=float(raw_line.y0) / height,
                         lead_text=lead_text,
                         lead_style=lead_style,
+                        left=float(raw_line.x0) / width,
+                        right=float(raw_line.x1) / width,
                     )
                 )
-    return lines, page_count
+    return _join_row_fragments(lines), page_count
+
+
+def _same_row(a: _TextLine, b: _TextLine) -> bool:
+    return a.page == b.page and abs(a.bottom - b.bottom) < _ROW_TOLERANCE
+
+
+def _merge(left: _TextLine, right: _TextLine, host: _TextLine) -> _TextLine:
+    """Join two pieces of one printed line, keeping the box of `host`."""
+    lead_text, lead_style = left.lead_text, left.lead_style
+    if left.lead_text == left.text and right.lead_style == left.lead_style:
+        lead_text = f"{left.lead_text} {right.lead_text}"
+    if left.style == right.style or left.char_count >= right.char_count:
+        font_name, font_size = left.style
+    else:
+        font_name, font_size = right.style
+    return replace(
+        host,
+        text=f"{left.text} {right.text}",
+        font_name=font_name,
+        font_size=font_size,
+        char_count=left.char_count + right.char_count,
+        lead_text=lead_text,
+        lead_style=lead_style,
+        left=left.left,
+        right=right.right,
+    )
+
+
+def _join_row_fragments(lines: list[_TextLine]) -> list[_TextLine]:
+    """Join the boxes pdfminer split one printed line into (#217).
+
+    A one-line box joins the box beside it on the same row when the gap is at
+    most `_ROW_MAX_GAP`; two boxes of several lines are never joined.
+    """
+    merged = list(lines)
+    alive = [True] * len(lines)
+    changed = True
+    while changed:
+        changed = False
+        rows: dict[tuple[int, int], list[int]] = {}
+        for index, line in enumerate(merged):
+            if alive[index]:
+                key = (line.page, round(line.bottom / _ROW_TOLERANCE))
+                rows.setdefault(key, []).append(index)
+        for row in rows.values():
+            row.sort(key=lambda i: merged[i].left)
+            for a, b in zip(row, row[1:], strict=False):
+                if not (alive[a] and alive[b]):
+                    continue
+                left, right = merged[a], merged[b]
+                gap = right.left - left.right
+                single_left, single_right = left.box_lines == 1, right.box_lines == 1
+                if (
+                    not _same_row(left, right)
+                    or not -_ROW_TOLERANCE <= gap <= _ROW_MAX_GAP
+                ):
+                    continue
+                if not (single_left or single_right):
+                    continue
+                if (_half(left), _half(right)) == (0, 1):
+                    continue  # two columns, not one line
+                keep = a if not single_left or (single_right and a < b) else b
+                drop = b if keep == a else a
+                merged[keep] = _merge(left, right, merged[keep])
+                alive[drop] = False
+                changed = True
+    return [line for index, line in enumerate(merged) if alive[index]]
+
+
+def _directly_below(line: _TextLine, following: _TextLine) -> bool:
+    """The next line of a heading starts within one line height below it."""
+    height = line.top - line.bottom
+    return line.bottom - following.top <= height
+
+
+def _half(line: _TextLine) -> int:
+    """0 for the left column, 1 for the right one, 2 across the gutter."""
+    if line.right <= _GUTTER + _GUTTER_MARGIN:
+        return 0
+    if line.left >= _GUTTER - _GUTTER_MARGIN:
+        return 1
+    return 2
+
+
+def _in_table_row(index: int, lines: Sequence[_TextLine]) -> bool:
+    """A line with another box beside it in its own column is a table cell."""
+    line = lines[index]
+    return any(
+        other is not line
+        and other.box_id != line.box_id
+        and _same_row(other, line)
+        and (2 in (_half(other), _half(line)) or _half(other) == _half(line))
+        for other in _page_lines(index, lines)
+    )
+
+
+def _page_lines(index: int, lines: Sequence[_TextLine]) -> Iterator[_TextLine]:
+    """The lines on the page of `lines[index]`; table cells come in any order."""
+    page = lines[index].page
+    start = index
+    while start > 0 and lines[start - 1].page == page:
+        start -= 1
+    end = index
+    while end + 1 < len(lines) and lines[end + 1].page == page:
+        end += 1
+    yield from lines[start : end + 1]
 
 
 def _running_lines(lines: Sequence[_TextLine]) -> set[int]:
@@ -520,6 +637,42 @@ def _run_in_heading(
     )
 
 
+def _split_run_in_heading(
+    index: int, box: Sequence[_TextLine], heading_style: _StyleCheck
+) -> _Candidate | None:
+    """A run-in heading that wraps onto the next line of its paragraph (#217).
+
+    "The META-PM Classification of Myopic Macu-" then "lopathy. Recently…".
+    """
+    if len(box) < 2:
+        return None
+    line, following = box[0], box[1]
+    lead = following.lead_text
+    if (
+        line.lead_text != line.text
+        or following.lead_style != line.style
+        or not lead.endswith(".")
+        or lead == following.text
+        or _section_number(lead) is not None
+    ):
+        return None
+    text = _join([line.text, lead.rstrip(".").rstrip()])
+    number = _section_number(text)
+    if not heading_style(line.style, numbered=number is not None):
+        return None
+    if not _is_heading_text(text):
+        return None
+    return _Candidate(
+        first=index,
+        last=index + 1,
+        text=text,
+        style=line.style,
+        number=number,
+        kind="numbered" if number else "styled",
+        in_text=True,
+    )
+
+
 def _whole_heading(
     index: int,
     lines: Sequence[_TextLine],
@@ -529,6 +682,9 @@ def _whole_heading(
     """A heading that is its whole text box, possibly over several lines."""
     line = lines[index]
     box = lines[index : index + line.box_lines] if line.index_in_box == 0 else []
+    split = _split_run_in_heading(index, box, heading_style)
+    if split is not None:
+        return split
     alone = line.box_lines == 1 or (
         len(box) > 1
         and (
@@ -542,7 +698,7 @@ def _whole_heading(
     numbered = _section_number(line.text) is not None
     if not alone or not heading_style(line.style, numbered=numbered):
         return None
-    if not _is_heading_text(line.text):
+    if not _is_heading_text(line.text) or _in_table_row(index, lines):
         return None
     end = index
     while end + 1 < len(lines):
@@ -550,6 +706,8 @@ def _whole_heading(
         same_box = following.box_id == lines[end].box_id
         if (
             following.page != line.page
+            or _same_row(following, lines[end])
+            or not _directly_below(lines[end], following)
             or following.style != line.style
             or end + 1 in excluded
             or not (same_box or following.box_lines == 1)
@@ -655,6 +813,7 @@ class PdfMinerLoader:
         inside_heading = {
             index
             for heading in headings
+            if not heading.in_text
             for index in range(heading.first + 1, heading.last + 1)
         }
 

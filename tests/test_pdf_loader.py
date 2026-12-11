@@ -1,4 +1,5 @@
 from pathlib import Path
+from typing import cast
 
 import pytest
 
@@ -13,7 +14,9 @@ def _escape_pdf_text(text: str) -> str:
 Segment = tuple[str, int, str]
 # A line is one segment, several segments in different fonts, or either with
 # the gap to the next line ("tight" keeps the lines in one text box).
-Line = Segment | tuple[str, int, str, str] | list[Segment]
+# A row places segments at given x positions on one line: ("row", [(x, segment)]).
+Row = tuple[str, list[tuple[int, Segment]]]
+Line = Segment | tuple[str, int, str, str] | list[Segment] | Row
 
 
 def build_test_pdf(
@@ -45,7 +48,13 @@ def build_test_pdf(
         y = 750
         previous: tuple[int, bool] | None = None  # size and tightness
         for line in lines:
-            segments = line if isinstance(line, list) else [line[:3]]
+            placed: list[tuple[int, Segment]] | None = None
+            if isinstance(line, tuple) and line[0] == "row":
+                row = cast(Row, line)
+                placed = row[1]
+                segments: list[Segment] = [segment for _, segment in row[1]]
+            else:
+                segments = line if isinstance(line, list) else [line[:3]]  # type: ignore[list-item]
             size = max(segment[1] for segment in segments)
             if previous is not None:
                 previous_size, tight = previous
@@ -56,6 +65,13 @@ def build_test_pdf(
                     if size > previous_size
                     else max(previous_size + 6, 16)
                 )
+            if placed is not None:
+                for x, (font_key, font_size, text) in placed:
+                    escaped = _escape_pdf_text(text)
+                    stream_parts.append(f"1 0 0 1 {x} {y} Tm")
+                    stream_parts.append(f"/{font_key} {font_size} Tf ({escaped}) Tj")
+                previous = (size, False)
+                continue
             stream_parts.append(f"1 0 0 1 72 {y} Tm")
             for font_key, font_size, text in segments:
                 escaped = _escape_pdf_text(text)
@@ -472,3 +488,101 @@ def test_numbered_run_in_heading_keeps_its_number(tmp_path: Path) -> None:
         ("2.2.1. Acuity",),
         ("2.2.1. Acuity", "2.2.1.2. Dynamic visual acuity"),
     ]
+
+
+def test_table_header_row_is_not_a_heading(tmp_path: Path) -> None:
+    pdf_path = tmp_path / "table.pdf"
+    pdf_path.write_bytes(
+        build_test_pdf(
+            [
+                [
+                    ("F2", 13, "Genetics"),
+                    *body(20),
+                    ("row", [(72, ("F2", 9, "Term")), (200, ("F2", 9, "Definition"))]),
+                    (
+                        "row",
+                        [
+                            (72, ("F1", 9, "Myopia")),
+                            (200, ("F1", 9, "A refractive error")),
+                        ],
+                    ),
+                    *body(20),
+                ]
+            ]
+        )
+    )
+
+    doc = PdfMinerLoader().load(pdf_path)
+
+    assert paths(doc) == [("Genetics",)]
+    assert "Term" in doc.sections[0].text
+
+
+def test_headings_side_by_side_in_two_columns_stay_apart(tmp_path: Path) -> None:
+    pdf_path = tmp_path / "columns.pdf"
+    pdf_path.write_bytes(
+        build_test_pdf(
+            [
+                [
+                    *body(20),
+                    ("row", [(72, ("F2", 11, "Sex")), (330, ("F2", 11, "Ethnicity"))]),
+                    *body(20),
+                ]
+            ]
+        )
+    )
+
+    doc = PdfMinerLoader().load(pdf_path)
+
+    # "Sex" has no text of its own in reading order, so only "Ethnicity" makes a
+    # section; the point is that the two headings are not joined.
+    assert paths(doc) == [(), ("Ethnicity",)]
+
+
+def test_heading_split_into_two_boxes_on_one_line_is_joined(tmp_path: Path) -> None:
+    pdf_path = tmp_path / "split_line.pdf"
+    pdf_path.write_bytes(
+        build_test_pdf(
+            [
+                [
+                    *body(20),
+                    ("row", [(72, ("F2", 11, "1.")), (93, ("F2", 11, "Methods"))]),
+                    *body(20),
+                ]
+            ]
+        )
+    )
+
+    doc = PdfMinerLoader().load(pdf_path)
+
+    assert ("1. Methods",) in paths(doc)
+
+
+def test_run_in_heading_that_wraps_is_one_heading(tmp_path: Path) -> None:
+    pdf_path = tmp_path / "wrapped_run_in.pdf"
+    pdf_path.write_bytes(
+        build_test_pdf(
+            [
+                [
+                    ("F2", 13, "Pathologic Myopia"),
+                    *body(30),
+                    ("F2", 11, "The Classification of Myopic Macu-", "tight"),
+                    [
+                        ("F2", 11, "lopathy."),
+                        ("F1", 11, " Recently an international panel proposed"),
+                    ],
+                    ("F1", 11, "a simplified system for its grading.", "tight"),
+                    *body(30),
+                ]
+            ]
+        )
+    )
+
+    doc = PdfMinerLoader().load(pdf_path)
+
+    assert paths(doc)[1] == (
+        "Pathologic Myopia",
+        "The Classification of Myopic Maculopathy",
+    )
+    assert doc.sections[1].text.startswith("The Classification of Myopic Macu-")
+    assert "lopathy. Recently" in doc.sections[1].text
