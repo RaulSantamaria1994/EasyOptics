@@ -40,9 +40,9 @@ Cada requisito de [REQUIREMENTS.md](../REQUIREMENTS.md) está asignado al menos 
 |---|---|
 | FR-001 | 004 |
 | FR-003 | 004, con su uso en la evaluación en 003 |
-| NFR-001, NFR-002 | 005, comprobados con las pruebas de carga de 008 |
+| NFR-001, NFR-002 | 005, comprobados con las pruebas de carga de F6 |
 | NFR-003, NFR-004 | 002, comprobados con las pruebas de carga de 008 |
-| NFR-005 | 005 y 008 |
+| NFR-005 | 005, comprobado con las pruebas de carga de F6 |
 | NFR-006 | 004 y 008 |
 | NFR-007 a NFR-011 | 003 |
 | SEC-001 | 001 (la API escucha solo en local) y 008 (control de acceso al exponerla) |

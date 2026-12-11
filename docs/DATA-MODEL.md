@@ -93,7 +93,7 @@ No se modifican el router ni la herramienta de búsqueda ([ADR 0005](adr/0005-sq
 
 ## Requisitos no funcionales de escala
 
-Objetivos confirmados por el humano el 2026-12-03. Se comprueban con las pruebas de carga de F9.
+Objetivos confirmados por el humano el 2026-12-03. NFR-003, NFR-004 y NFR-006 se comprueban con las pruebas de carga de F9. NFR-001, NFR-002 y NFR-005 se comprueban con las de F6, cuando exista el catálogo.
 
 | ID | Requisito | Objetivo |
 |---|---|---|
@@ -102,7 +102,7 @@ Objetivos confirmados por el humano el 2026-12-03. Se comprueban con las pruebas
 | NFR-003 | Documentos del corpus que el sistema soporta | 1 000 |
 | NFR-004 | Fragmentos con embedding que el sistema soporta | 500 000 |
 | NFR-005 | Latencia p95 de la búsqueda en catálogo con los volúmenes de NFR-001 y NFR-002, sin LLM | ≤ 200 ms |
-| NFR-006 | Latencia p95 de la recuperación, sin generación, con los volúmenes de NFR-003 y NFR-004 ([ADR 0004](adr/0004-hybrid-search-with-reranker.md)) | ≤ 1 s |
+| NFR-006 | Latencia p95 de la recuperación, sin generación, con los volúmenes de NFR-003 y NFR-004 ([ADR 0004](adr/0004-hybrid-search-with-reranker.md), rechazado: la API usa solo búsqueda vectorial) | ≤ 1 s |
 
 El entorno de medida (hardware y configuración) se fija en F9 y se anota junto a los resultados.
 
