@@ -180,6 +180,7 @@ Además de su criterio propio, ninguna fase se cierra hasta que:
   - Defensa ante inyección de prompt.
   - Abstención.
   - Límites de coste.
+- **Avance:** línea base medida con todos los guardrails, sin regresión (#234).
 - **Criterio de salida:** el sistema pasa las preguntas adversariales y las de fuera de la finalidad prevista del dataset dorado, es decir, esas categorías alcanzan sus umbrales mínimos de [docs/EVALUATION.md](docs/EVALUATION.md) (sección 6.1), que se fijan cuando sus métricas entran en la línea base en F5, y se cumple NFR-008 (#53).
 - **Estado:** En curso.
 

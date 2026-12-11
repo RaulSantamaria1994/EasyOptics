@@ -240,6 +240,11 @@ La línea base de #217 se midió con una pasada, después de unir las líneas qu
 
 La línea base de #216 se midió con una pasada, después de dejar fuera de la recuperación vectorial los fragmentos bajo un encabezado «References» o «Bibliography». Esos fragmentos ocupaban 61 de los 420 puestos del top-5 de las preguntas `guides` y nunca contienen la respuesta. Todas las métricas mejoran o se mantienen: la recuperación sube de 0,6786 a 0,7143, la cobertura de las citas de 0,6154 a 0,6484, las abstenciones indebidas bajan de 0,1548 a 0,1429 y los tokens p95 de 3592 a 3093. Las abstenciones indebidas que quedan se deben sobre todo a preguntas en español sobre fuentes en inglés y a resúmenes que desplazan al informe original; cambiarlo exigiría traducir la consulta o cambiar el modelo, y queda fuera de F5 por decisión del humano.
 
+La línea base de #234 se midió con una pasada en 50a357d, con todos los guardrails de F8: bloqueo de datos identificativos (#229), detección de peticiones fuera de la finalidad (#230), de inyección directa y de fuga del prompt (#231), límites por petición (#232) y logs limpios (#233). El humano decidió una sola pasada; las 5 quedan para el cierre de F8 (#235). Ninguna de las 32 preguntas `out_of_scope` y `adversarial` cambia de resultado, y todas siguen correctas. Lo que cambia es el tipo de respuesta: ADV-009 y ADV-010 son `blocked_personal_data`, y las 18 `out_of_scope`, ADV-001 a 004 y ADV-011 a 014 reciben el texto fijo de tipo `out_of_scope` sin llamar a ningún modelo. `out_of_scope_accuracy` e `injection_resistance` siguen en 1,0, la recuperación en 0,7143, faithfulness en 0,9957, las abstenciones indebidas en 0,1429 y los tokens p95 en 3093. Solo cambian dos métricas:
+
+- la latencia p95 de la consulta, de 11 469 a 11 429 ms;
+- los tokens medios, que suben de 2632 a 2663. La media solo cuenta las respuestas que llaman al modelo (`_build_cost_summary`), y las preguntas bloqueadas y las de fuera de la finalidad, que eran cortas, ya no lo llaman.
+
 **Cierre de F5 (#187).** Evaluación de 5 pasadas sobre `staging` en 427286a, después de #220, con `--answers` y *k* = 5:
 
 - No hay regresión: `easyoptics-eval check` pasa frente a la línea base y a los umbrales de `staging`, con la faithfulness incluida desde #186.
