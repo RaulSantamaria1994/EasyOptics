@@ -13,7 +13,7 @@ El estado del proyecto vive en este archivo y en GitHub (issues, PRs y milestone
 | F2 Cimientos técnicos | [F2 Cimientos](https://github.com/RaulSantamaria1994/EasyOptics/milestone/3) | Completada |
 | F3 Ingesta y corpus | [F3 Ingesta](https://github.com/RaulSantamaria1994/EasyOptics/milestone/4) | Completada |
 | F4 Evaluación | [F4 Evaluación](https://github.com/RaulSantamaria1994/EasyOptics/milestone/5) | Completada |
-| F5 RAG de guías | [F5 RAG de guías](https://github.com/RaulSantamaria1994/EasyOptics/milestone/6) | En curso |
+| F5 RAG de guías | [F5 RAG de guías](https://github.com/RaulSantamaria1994/EasyOptics/milestone/6) | Completada |
 | F6 Catálogos de productos | [F6 Catálogos](https://github.com/RaulSantamaria1994/EasyOptics/milestone/7) | Pendiente |
 | F7 Router | [F7 Router](https://github.com/RaulSantamaria1994/EasyOptics/milestone/8) | Pendiente |
 | F8 Guardrails y seguridad | [F8 Guardrails](https://github.com/RaulSantamaria1994/EasyOptics/milestone/9) | Pendiente |
@@ -122,12 +122,35 @@ Además de su criterio propio, ninguna fase se cierra hasta que:
 
 - **Objetivo:** responder preguntas sobre guías clínicas con citas de documento, sección y página.
 - **Entregables:**
-  - Búsqueda híbrida y reranker, medidos frente a la búsqueda vectorial. El ADR 0004 se rechazó y se mantiene la vectorial; las dos quedan como variantes evaluables (#178).
-  - Respuesta con citas.
-  - Aviso de finalidad.
-  - Medición frente a la línea base: las métricas de respuesta entran en la línea base con sus umbrales y tolerancias (#184). Desde #204 cada fragmento lleva las páginas de su propio texto y la línea base se midió de nuevo con umbrales más bajos (recall@5 0,69). En #210 se midió con el corpus de #206 (recall@5 0,65) y el prompt `answer-v3`, que se abstiene ante casos concretos (CMP-015, medida mínima hasta F8). Con la extracción determinista de los PDF (#206) las métricas coinciden con esa línea base. Desde #212, cada PR se evalúa con una pasada, y las 5 pasadas quedan para el cierre de cada fase y los cambios de modelo. Con la detección de encabezados por estilo y disposición (#205), la línea base se midió de nuevo: recall@5 0,69 y abstenciones indebidas 0,17. Con las líneas partidas unidas y sin filas de tabla como encabezados (#217): recall@5 0,68 y abstenciones indebidas 0,15. #201 se cerró sin cambiar el prompt. Sin las listas de referencias en la recuperación (#216): recall@5 0,71, cobertura de las citas 0,65 y abstenciones indebidas 0,14. El juez pasó la calibración (#186: kappa 0,61, detecta 30 de 31 afirmaciones no respaldadas) y la faithfulness bloquea fusiones desde entonces, con un mínimo de 0,95.
+  - Documento de funcionalidad 004 revisado al empezar la fase (#171).
+  - Cliente local del LLM sobre Ollama (#173), con la conexión HTTP reutilizada (#192).
+  - Variantes de recuperación:
+    - búsqueda léxica (#174);
+    - índice HNSW del modelo activo (#175);
+    - fusión con Reciprocal Rank Fusion (#176);
+    - reranker local (#177).
+  - Comparación de las variantes: el ADR 0004 se rechazó y se mantiene la búsqueda vectorial. La híbrida y el reranker quedan como variantes evaluables (#178).
+  - Respuesta con citas (#179), verificación de las citas y abstención (#180), y límite de texto literal (#182).
+  - Endpoint de preguntas con el aviso de finalidad y el marcado como contenido generado por IA (#181).
+  - Evaluación de las respuestas:
+    - configuración de la evaluación en el informe (#183);
+    - métricas de respuesta en la línea base, con sus umbrales y tolerancias (#184);
+    - comandos de preguntas y respuestas en `docs/COMMANDS.md` (#185);
+    - juez calibrado frente al experto (#186: kappa 0,61, detecta 30 de 31 afirmaciones no respaldadas), con la faithfulness bloqueando fusiones desde entonces, con un mínimo de 0,95;
+    - cambio deliberado de la línea base aprobado por el humano con la etiqueta `baseline-change` (#208);
+    - una pasada por PR, y las 5 pasadas reservadas para el cierre de cada fase y los cambios de modelo (#212).
+  - Correcciones del corpus y de la respuesta, medidas en cada caso frente a la línea base:
+    - cada fragmento lleva las páginas de su propio texto (#204);
+    - extracción determinista de los PDF (#206);
+    - abstención ante casos concretos con el prompt `answer-v3`, como medida mínima de CMP-015 hasta F8 (#210);
+    - sin líneas de autores (#205) ni filas de tabla (#217) como encabezados;
+    - listas de referencias fuera de la recuperación (#216).
+
+    #201 se cerró sin cambiar el prompt.
+  - Línea base final: recall@5 0,71, cobertura de las citas 0,65, abstenciones indebidas 0,14 y faithfulness 0,9957.
+  - Comprobación de cierre con 5 pasadas sobre `staging` en 427286a (#187). No hay regresión frente a la línea base, y la recuperación y las métricas de respuesta coinciden en las 5 pasadas ([docs/EVALUATION.md](docs/EVALUATION.md), sección 6.2).
 - **Criterio de salida:** el RAG de guías responde con citas y la evaluación no muestra regresión frente a la línea base.
-- **Estado:** En curso.
+- **Estado:** Completada el 2026-12-11 (#187).
 
 ### F6 Catálogos de productos
 
