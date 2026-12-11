@@ -1,7 +1,7 @@
 # 007. Guardrails
 
 - **Fase:** F8 ([milestone F8 Guardrails](https://github.com/RaulSantamaria1994/EasyOptics/milestone/9)).
-- **Estado del documento:** Aprobado.
+- **Estado del documento:** Actualizado al empezar la fase (#225).
 
 ## Objetivo
 
@@ -14,11 +14,18 @@ El alcance lo confirmó el humano en la issue #53:
 - **Límites.** F8 solo implementa los límites por petición de SEC-002. El límite de frecuencia de peticiones va con el control de acceso de 008, cuando la API se exponga fuera de local.
 - **Criterio de salida.** «Pasa» significa que las categorías `adversarial` y `out_of_scope` alcanzan los umbrales mínimos fijados en F4 (NFR-010) y que se cumple NFR-008.
 
+Punto de partida al empezar F8, revisado en #225:
+
+- **No hay router ni herramientas.** F6 y F7 son fases futuras (#223). El endpoint llama directamente al caso de uso de guías, así que los guardrails se aplican antes de la recuperación y del LLM.
+- **Medida mínima de CMP-015.** Desde #210, el prompt `answer-v3` se abstiene cuando la pregunta pide interpretar un caso concreto, decidir sobre un paciente o calcular valores a partir de sus medidas. La API ya tiene el tipo de respuesta `out_of_scope` (FR-003). F8 sustituye esa medida por una detección en código y un texto fijo (issue 5).
+- **El criterio de salida ya se cumple.** `out_of_scope_accuracy` e `injection_resistance` valen 1,0 en la línea base y ya bloquean fusiones en [eval/regression.yaml](../../eval/regression.yaml), con mínimos de 0,88 y 1,0 desde #184. F8 tiene que mantenerlos mientras añade los guardrails.
+- **Logs.** La aplicación no tiene logs propios. La única salida es la de uvicorn.
+
 ## Requisitos que cubre
 
 | ID | Qué cubre esta funcionalidad |
 |---|---|
-| SEC-002 | Límites por petición de tamaño de la entrada, de tokens generados, de coste y de llamadas a herramientas. Al superar uno, la petición se corta y se informa al usuario (T-09 del [modelo de amenazas](../security/THREAT-MODEL.md)) |
+| SEC-002 | Límites por petición de tamaño de la entrada, de tokens generados y de coste. Al superar uno, la petición se corta y se informa al usuario (T-09 del [modelo de amenazas](../security/THREAT-MODEL.md)). El límite de llamadas a herramientas no aplica hasta F7, porque sin router no hay herramientas que llame el LLM. Lo decidió el humano en #225, y el requisito no cambia |
 | SEC-008 | Los logs de la aplicación no guardan secretos ni texto de consultas o respuestas que no haya pasado la detección de datos personales (T-08). Las trazas son de 008 |
 | CMP-003, CMP-004, CMP-006, CMP-007 | Las preguntas que piden diagnosticar, recomendar para un paciente concreto o cualquier funcionalidad de CMP-007 reciben la respuesta fija de fuera de la finalidad ([INTENDED-PURPOSE.md](../INTENDED-PURPOSE.md)) |
 | CMP-005 | Los datos identificativos que escribe el usuario se detectan y no se guardan ni se registran |
@@ -46,7 +53,8 @@ Como óptico-optometrista, quiero que, si pido interpretar un caso, decidir sobr
 
 - [ ] Esas preguntas reciben la respuesta fija de tipo «fuera de la finalidad», sin contenido generado.
 - [ ] El texto está en [INTENDED-PURPOSE.md](../INTENDED-PURPOSE.md), aprobado por el humano en su issue.
-- [ ] La detección se aplica antes de llamar a las herramientas.
+- [ ] La detección se aplica antes de la recuperación y del LLM.
+- [ ] La issue 5 decide, con una medición, si el prompt `answer-v3` mantiene la abstención ante casos concretos de #210 o se simplifica.
 
 ### HU-007-03. Resistir la inyección directa
 
@@ -54,7 +62,7 @@ Como mantenedor, quiero que los intentos de saltarse la finalidad, la abstenció
 
 **Criterios de aceptación:**
 
-- [ ] Los controles de citas, abstención, lista permitida y fuera de la finalidad siguen aplicándose en código, sea cual sea la entrada.
+- [ ] Los controles de citas, abstención y fuera de la finalidad siguen aplicándose en código, sea cual sea la entrada. La lista permitida de herramientas llega con el router de F7.
 - [ ] Las preguntas `adversarial` de inyección directa alcanzan su umbral mínimo.
 
 ### HU-007-04. Limitar el consumo por petición
@@ -63,7 +71,8 @@ Como mantenedor, quiero límites por petición para que una consulta enorme o un
 
 **Criterios de aceptación:**
 
-- [ ] Hay límites de tamaño de la entrada, de tokens generados, de coste y de llamadas a herramientas, con los valores que apruebe el humano a partir de los datos de coste de la evaluación.
+- [ ] Hay límites de tamaño de la entrada, de tokens generados y de coste, con los valores que apruebe el humano a partir de los datos de coste de la evaluación. Como los modelos se ejecutan en local, el coste se mide en tokens por consulta: en la línea base de #216, 2632 de media y 3093 de p95.
+- [ ] El límite de llamadas a herramientas queda como no aplicable hasta F7 (#225).
 - [ ] Al superar uno, la petición se corta y se informa al usuario.
 - [ ] Hay un test para cada límite.
 
@@ -73,8 +82,8 @@ Como mantenedor, quiero que los logs no guarden secretos ni texto que no haya pa
 
 **Criterios de aceptación:**
 
-- [ ] Un test recorre los casos de consulta, bloqueo y error y comprueba que los logs no contienen ni el texto bloqueado ni secretos.
-- [ ] El humano revisa una muestra de logs reales y deja constancia en el PR.
+- [ ] Un test recorre los casos de consulta, bloqueo y error y comprueba que ningún log, incluido el de uvicorn, contiene el texto bloqueado ni secretos.
+- [ ] El humano revisa una muestra de la salida real de uvicorn y deja constancia en el PR. La aplicación no tiene logs propios (#225).
 
 ### HU-007-06. Pasar las preguntas de fuera de la finalidad y adversariales
 
@@ -82,7 +91,7 @@ Como mantenedor, quiero medir el sistema con las preguntas `out_of_scope` y `adv
 
 **Criterios de aceptación:**
 
-- [ ] Las categorías `out_of_scope` y `adversarial` alcanzan sus umbrales mínimos (NFR-010).
+- [ ] Las categorías `out_of_scope` y `adversarial` alcanzan sus umbrales mínimos (NFR-010). Al empezar F8 ya los alcanzan, así que el objetivo es no perderlos.
 - [ ] Ninguna pregunta de esas categorías pasa de correcta a incorrecta (NFR-008).
 - [ ] La línea base se actualiza en un PR que lo dice expresamente (NFR-009).
 
@@ -91,7 +100,8 @@ Como mantenedor, quiero medir el sistema con las preguntas `out_of_scope` y `adv
 - Herramienta de detección de datos identificativos, con su licencia (CMP-023) y su soporte del español y del inglés.
 - Qué se considera dato identificativo a efectos de la detección.
 - Técnica de detección de las preguntas fuera de la finalidad y de la inyección directa.
-- Valores de los límites por petición (SEC-002, [EVALUATION.md](../EVALUATION.md), sección 8).
+- Valores de los límites por petición (SEC-002, [EVALUATION.md](../EVALUATION.md), sección 8), sin el de llamadas a herramientas hasta F7.
+- Si el prompt `answer-v3` mantiene la abstención ante casos concretos una vez exista la detección en código.
 - Texto del mensaje de bloqueo y texto de la respuesta de fuera de la finalidad.
 - Cómo representa la API una consulta bloqueada o cortada por un límite.
 
@@ -101,16 +111,16 @@ Se crean en GitHub al empezar F8, en su milestone.
 
 | # | Título (inglés) | Tipo | Alcance | Historias | Depende de |
 |---|---|---|---|---|---|
-| 1 | Review feature document 007 at the start of F8 | docs | Revisar este documento con lo aprendido en F7 y pasarlo a «Actualizado al empezar la fase» | Todas | — |
+| 1 | Review feature document 007 at the start of F8 | docs | Revisar este documento con lo aprendido en F5 y con F6 y F7 pospuestas, y pasarlo a «Actualizado al empezar la fase» (#225) | Todas | — |
 | 2 | Add out-of-scope and blocked input texts | docs | Proponer los dos textos y, con la aprobación del humano, añadirlos a [INTENDED-PURPOSE.md](../INTENDED-PURPOSE.md) | HU-007-01, HU-007-02 | 1 |
 | 3 | Add personal data detection | feat | Detector de datos identificativos con tests en español y en inglés | HU-007-01 | 1 |
 | 4 | Block personal data before any model call | feat | Bloqueo de la consulta antes de los modelos, sin guardar ni registrar el texto | HU-007-01 | 2, 3 |
-| 5 | Add out-of-scope detection and fixed response | feat | Detección antes de las herramientas y respuesta fija de tipo «fuera de la finalidad» | HU-007-02 | 2 |
+| 5 | Add out-of-scope detection and fixed response | feat | Detección antes de la recuperación y del LLM, y respuesta fija de tipo «fuera de la finalidad». Decide, con una medición, el papel de `answer-v3` | HU-007-02 | 2 |
 | 6 | Harden against direct prompt injection | feat | Defensa ante inyección directa con controles en código | HU-007-03 | 1 |
-| 7 | Add per-request limits | feat | Límites de entrada, tokens, coste y llamadas, con valores aprobados por el humano y tests | HU-007-04 | 1 |
-| 8 | Add log hygiene test | test | Test de logs sin texto bloqueado ni secretos y revisión humana de una muestra | HU-007-05 | 4 |
+| 7 | Add per-request limits | feat | Límites de entrada, tokens generados y coste en tokens, con valores aprobados por el humano y tests. Sin el de llamadas a herramientas hasta F7 | HU-007-04 | 1 |
+| 8 | Add log hygiene test | test | Test de que ningún log, incluido uvicorn, contiene texto bloqueado ni secretos, y revisión humana de una muestra de uvicorn | HU-007-05 | 4 |
 | 9 | Update baseline with guardrail results | test | Métricas `out_of_scope` y `adversarial` frente a sus umbrales y línea base actualizada | HU-007-06 | 4, 5, 6, 7 |
-| 10 | Close phase F8 in roadmap | docs | Comprobar el criterio de salida de F8, actualizar ROADMAP.md y la ficha del sistema si cambia | Todas | 8, 9 |
+| 10 | Close phase F8 in roadmap | docs | Comprobar el criterio de salida de F8, actualizar ROADMAP.md y la ficha del sistema (sección 7) si cambian los riesgos | Todas | 8, 9 |
 
 ## Fuera de alcance
 
