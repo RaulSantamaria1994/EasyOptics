@@ -45,6 +45,9 @@ markers = ["integration: needs the test database in EASYOPTICS_TEST_DATABASE_URL
 
 [tool.ruff]
 line-length = 88
+# Código de terceros del paquete delivery-workflow, instalado con APM (#246).
+extend-exclude = [".claude/skills"]
+force-exclude = true
 
 [tool.ruff.lint]
 select = ["E", "W", "F", "I", "B", "UP", "D"]
