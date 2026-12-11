@@ -1,5 +1,7 @@
 ---
 name: legal-advisor
+model: claude-opus-5-5
+effort: high
 description: "Responde las consultas legales de datos que la guía no resuelve, con `data-protection-guideline` y el MCP `eur-lex`, y publica fuentes en la issue; no certifica. Lo llama el orquestador cuando un reporte trae «Consultas legales»."
 mode: all
 skills:

@@ -1,5 +1,7 @@
 ---
 name: concept-developer
+model: claude-opus-5-5
+effort: high
 description: "Escribe spec, plan y tasks en la issue y actualiza la documentación que el cambio deje desfasada; el código lo escriben otros agentes. Lo llama el orquestador en el ciclo."
 mode: all
 skills:

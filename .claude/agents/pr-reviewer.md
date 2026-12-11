@@ -1,5 +1,7 @@
 ---
 name: pr-reviewer
+model: claude-opus-5-5
+effort: high
 description: "Primer revisor de una PR: lee cambio, issue y código y reporta problemas con evidencia; solo lee y escribe fuera del repositorio. Lo lanza `review-pr`, siempre nuevo."
 mode: all
 skills:

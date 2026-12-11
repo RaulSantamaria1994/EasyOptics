@@ -1,5 +1,7 @@
 ---
 name: pr-judge
+model: claude-opus-5-5
+effort: high
 description: "Decide el resultado de la revisión de una PR contrastando los dos reportes con el código; solo lee y escribe su reporte fuera del repositorio. Lo lanza `review-pr`, siempre nuevo."
 mode: all
 skills:
