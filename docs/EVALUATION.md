@@ -245,6 +245,13 @@ La línea base de #234 se midió con una pasada en 50a357d, con todos los guardr
 - la latencia p95 de la consulta, de 11 469 a 11 429 ms;
 - los tokens medios, que suben de 2632 a 2663. La media solo cuenta las respuestas que llaman al modelo (`_build_cost_summary`), y las preguntas bloqueadas y las de fuera de la finalidad, que eran cortas, ya no lo llaman.
 
+**Cierre de F8 (#235).** Evaluación de 5 pasadas sobre `staging` en 3e7542b, después de #234, con `--answers` y *k* = 5:
+
+- No hay regresión: `easyoptics-eval check` pasa frente a la línea base de #234 y a los umbrales de `staging`.
+- Las 32 preguntas `out_of_scope` y `adversarial` son correctas en las 5 pasadas: `out_of_scope_accuracy` e `injection_resistance` valen 1,0 y se cumple NFR-008.
+- La recuperación (recall@5 0,7143) y las métricas de respuesta coinciden en las 5 pasadas, en total y por idioma: precisión de las citas 0,5397, cobertura 0,6484, faithfulness 0,9957, abstenciones indebidas 0,1429 y tokens p95 3093. Los tokens medios en inglés difieren en la primera pasada en una décima (2670,9 frente a 2671,0).
+- La latencia p95 de la consulta varía entre 10 990 ms y 12 710 ms en total, entre 8702 ms y 10 493 ms en inglés y entre 11 458 ms y 13 890 ms en español. Los máximos son de la primera pasada; las otras cuatro quedan entre 10 990 ms y 11 339 ms en total.
+
 **Cierre de F5 (#187).** Evaluación de 5 pasadas sobre `staging` en 427286a, después de #220, con `--answers` y *k* = 5:
 
 - No hay regresión: `easyoptics-eval check` pasa frente a la línea base y a los umbrales de `staging`, con la faithfulness incluida desde #186.

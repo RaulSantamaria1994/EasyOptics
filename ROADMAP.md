@@ -14,7 +14,7 @@ El estado del proyecto vive en este archivo y en GitHub (issues, PRs y milestone
 | F3 Ingesta y corpus | [F3 Ingesta](https://github.com/RaulSantamaria1994/EasyOptics/milestone/4) | Completada |
 | F4 Evaluación | [F4 Evaluación](https://github.com/RaulSantamaria1994/EasyOptics/milestone/5) | Completada |
 | F5 RAG de guías | [F5 RAG de guías](https://github.com/RaulSantamaria1994/EasyOptics/milestone/6) | Completada |
-| F8 Guardrails y seguridad | [F8 Guardrails](https://github.com/RaulSantamaria1994/EasyOptics/milestone/9) | En curso |
+| F8 Guardrails y seguridad | [F8 Guardrails](https://github.com/RaulSantamaria1994/EasyOptics/milestone/9) | Completada |
 | F9 Observabilidad y despliegue | [F9 Observabilidad](https://github.com/RaulSantamaria1994/EasyOptics/milestone/10) | Pendiente |
 | F6 Catálogos de productos | [F6 Catálogos (futuro)](https://github.com/RaulSantamaria1994/EasyOptics/milestone/7) | Futura |
 | F7 Router | [F7 Router (futuro)](https://github.com/RaulSantamaria1994/EasyOptics/milestone/8) | Futura |
@@ -176,13 +176,17 @@ Además de su criterio propio, ninguna fase se cierra hasta que:
 
 - **Objetivo:** proteger el sistema y a sus usuarios frente a usos indebidos y entradas maliciosas.
 - **Entregables:**
-  - Detección de PII.
-  - Defensa ante inyección de prompt.
-  - Abstención.
-  - Límites de coste.
-- **Avance:** línea base medida con todos los guardrails, sin regresión (#234).
+  - Documento de funcionalidad 007 revisado al empezar la fase (#225).
+  - Textos fijos para las peticiones fuera de la finalidad y las entradas bloqueadas (#227).
+  - Detección de datos identificativos (#228) y bloqueo de la pregunta antes de llamar a ningún modelo, sin guardarla (#229).
+  - Detección de peticiones fuera de la finalidad, con respuesta fija (#230).
+  - Rechazo de la inyección directa y abstención ante la fuga del prompt del sistema (#231).
+  - Límites por petición: longitud de la pregunta, tokens de entrada y salida truncada (#232).
+  - Prueba de que los logs no guardan el texto bloqueado ni secretos (#233).
+  - Línea base medida con todos los guardrails, sin regresión (#234).
+  - Comprobación de cierre con 5 pasadas sobre `staging` en 3e7542b (#235). No hay regresión frente a la línea base; la recuperación, el resultado de las 32 preguntas `out_of_scope` y `adversarial` y las métricas de respuesta coinciden en las 5 pasadas ([docs/EVALUATION.md](docs/EVALUATION.md), sección 6.2).
 - **Criterio de salida:** el sistema pasa las preguntas adversariales y las de fuera de la finalidad prevista del dataset dorado, es decir, esas categorías alcanzan sus umbrales mínimos de [docs/EVALUATION.md](docs/EVALUATION.md) (sección 6.1), que se fijan cuando sus métricas entran en la línea base en F5, y se cumple NFR-008 (#53).
-- **Estado:** En curso.
+- **Estado:** Completada el 2026-12-11 (#235).
 
 ### F9 Observabilidad y despliegue
 
