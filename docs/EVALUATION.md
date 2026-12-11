@@ -240,6 +240,14 @@ La línea base de #217 se midió con una pasada, después de unir las líneas qu
 
 La línea base de #216 se midió con una pasada, después de dejar fuera de la recuperación vectorial los fragmentos bajo un encabezado «References» o «Bibliography». Esos fragmentos ocupaban 61 de los 420 puestos del top-5 de las preguntas `guides` y nunca contienen la respuesta. Todas las métricas mejoran o se mantienen: la recuperación sube de 0,6786 a 0,7143, la cobertura de las citas de 0,6154 a 0,6484, las abstenciones indebidas bajan de 0,1548 a 0,1429 y los tokens p95 de 3592 a 3093. Las abstenciones indebidas que quedan se deben sobre todo a preguntas en español sobre fuentes en inglés y a resúmenes que desplazan al informe original; cambiarlo exigiría traducir la consulta o cambiar el modelo, y queda fuera de F5 por decisión del humano.
 
+**Cierre de F5 (#187).** Evaluación de 5 pasadas sobre `staging` en 427286a, después de #220, con `--answers` y *k* = 5:
+
+- No hay regresión: `easyoptics-eval check` pasa frente a la línea base y a los umbrales de `staging`, con la faithfulness incluida desde #186.
+- La recuperación (recall@5 0,7143), el resultado de las 32 preguntas `out_of_scope` y `adversarial` y las métricas de respuesta coinciden en las 5 pasadas, en total y por idioma. Las métricas de respuesta son: precisión de las citas 0,5397, cobertura 0,6484, faithfulness 0,9957, abstenciones indebidas 0,1429 y tokens p95 3093.
+- Solo varía la latencia p95 de la consulta: entre 11 333 ms y 11 589 ms en total, entre 9483 ms y 9622 ms en inglés y entre 12 351 ms y 12 529 ms en español.
+
+Una pasada por PR sigue siendo suficiente (#212).
+
 Las tolerancias, que se aplican al total y a cada idioma (salvo la latencia de la consulta, solo en total desde #212), equivalen aproximadamente a una pregunta de un idioma (42 preguntas con respuesta y 9 `out_of_scope` por idioma):
 
 | Métrica | Tolerancia frente a la línea base |
