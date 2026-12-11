@@ -28,6 +28,11 @@ _FIND_ACTIVE_MODEL_SQL = text(
 HNSW_EF_SEARCH = 40
 HNSW_ITERATIVE_SCAN = "strict_order"
 
+# Reference lists never answer a question and took 61 of the 420 top-5 slots of
+# the golden `guides` questions (#216). PostgreSQL regular expression, matched
+# case-insensitively against each heading of a chunk's section path.
+REFERENCE_HEADING_PATTERN = r"^(\d+\.?\s+)?(references|bibliography)$"
+
 _SET_HNSW_OPTIONS_SQL = text(
     """
     SELECT set_config('hnsw.ef_search', :ef_search, true),
@@ -53,6 +58,10 @@ _VECTOR_SEARCH_TEMPLATE = """
           AND dv.status = 'published'
           AND c.retired_at IS NULL
           AND dv.retired_at IS NULL
+          AND NOT EXISTS (
+              SELECT 1 FROM unnest(c.section_path) AS heading
+              WHERE heading ~* :reference_heading
+          )
         ORDER BY ce.embedding::{vector_type} <=> CAST(:query_embedding AS {vector_type})
         LIMIT :top_k
         """
@@ -150,6 +159,7 @@ class PostgresVectorRetriever:
                     "model_id": model_id,
                     "query_embedding": query_literal,
                     "top_k": top_k,
+                    "reference_heading": REFERENCE_HEADING_PATTERN,
                 },
             ).all()
 
