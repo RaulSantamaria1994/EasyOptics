@@ -24,7 +24,10 @@ from easyoptics.bootstrap import (
     build_vector_retriever,
 )
 from easyoptics.domain.embeddings import EmbeddingModelInfo
-from easyoptics.infrastructure.vector_retriever import vector_search_sql
+from easyoptics.infrastructure.vector_retriever import (
+    REFERENCE_HEADING_PATTERN,
+    vector_search_sql,
+)
 
 pytestmark = pytest.mark.integration
 
@@ -312,7 +315,12 @@ def test_hnsw_index_of_active_model_is_created_used_and_scoped(
         plan = "\n".join(
             conn.execute(
                 text(f"EXPLAIN {vector_search_sql(3).text}"),
-                {"query_embedding": "[1,0,0]", "model_id": v2_id, "top_k": 5},
+                {
+                    "query_embedding": "[1,0,0]",
+                    "model_id": v2_id,
+                    "top_k": 5,
+                    "reference_heading": REFERENCE_HEADING_PATTERN,
+                },
             ).scalars()
         )
     assert index_name in plan
@@ -342,3 +350,51 @@ def test_hnsw_index_of_active_model_is_created_used_and_scoped(
             )
         ).scalar_one()
     assert remaining == 0
+
+
+def test_vector_retrieval_skips_reference_lists(
+    tmp_path: Path, ingest_engine: Engine, query_engine: Engine
+) -> None:
+    data_dir = tmp_path / "data"
+    data_dir.mkdir()
+    pdf_text = _simple_pdf(
+        [("F2", 18, "1. Tear Film"), ("F1", 12, "Dry eye and tear film guidance.")]
+    )
+    pdf_refs = _simple_pdf(
+        [
+            ("F2", 18, "1. References"),
+            ("F1", 12, "Smith J. Dry eye and the tear film. 2020."),
+        ]
+    )
+    (data_dir / "src-text.pdf").write_bytes(pdf_text)
+    (data_dir / "src-refs.pdf").write_bytes(pdf_refs)
+    manifest_path = data_dir / "sources.manifest.yaml"
+    _write_manifest(manifest_path, [("src-text", pdf_text), ("src-refs", pdf_refs)])
+    build_ingest_use_case(ingest_engine, embedding_model=None).execute(
+        data_dir=data_dir, manifest_path=manifest_path
+    )
+    build_validate_use_case(ingest_engine).execute(manifest_path=manifest_path)
+    for source_id in ("src-text", "src-refs"):
+        build_review_use_case(ingest_engine).approve(source_id=source_id)
+        build_publish_use_case(ingest_engine).publish(source_id=source_id)
+    build_embed_corpus_use_case(
+        ingest_engine, embedding_model=_DeterministicKeywordEmbedder()
+    ).execute(activate=True)
+    with query_engine.connect() as conn:
+        paths = [
+            list(path)
+            for path in conn.execute(
+                text("SELECT section_path FROM chunk WHERE status = 'published'")
+            ).scalars()
+        ]
+    assert ["1. References"] in paths
+
+    retriever = build_vector_retriever(
+        query_engine,
+        embedding_model=_DeterministicKeywordEmbedder(),
+        use_active_model=True,
+    )
+    results = retriever.retrieve("dry eye tear film", top_k=5)
+
+    # Both chunks have the same vector; only the reference list is left out.
+    assert [chunk.source_id for chunk in results] == ["src-text"]
