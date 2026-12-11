@@ -45,13 +45,6 @@ ANSWER_METRICS: dict[str, tuple[str, str]] = {
 }
 
 
-# Answer metrics that never block a merge: the faithfulness waits for the
-# calibration of the judge (#186, NFR-011), and so does its count of outputs.
-NON_BLOCKING_ANSWER_METRICS: frozenset[str] = frozenset(
-    {"faithfulness", "judge_invalid_outputs"}
-)
-
-
 class MetricStatus(StrEnum):
     """Availability status of an evaluation metric in a report."""
 
@@ -690,14 +683,9 @@ class AnswerThreshold:
     by_language: bool = True
 
     def __post_init__(self) -> None:
-        """Reject unknown or non-blocking metrics and impossible values."""
+        """Reject unknown metrics and impossible values."""
         if self.metric not in ANSWER_METRICS:
             raise ValueError(f"unknown answer metric {self.metric!r}")
-        if self.metric in NON_BLOCKING_ANSWER_METRICS:
-            raise ValueError(
-                f"{self.metric} cannot block merges before the judge is "
-                "calibrated (#186, NFR-011)"
-            )
         if not math.isfinite(self.value) or not math.isfinite(self.tolerance):
             raise ValueError(f"{self.metric}: values must be finite")
         if self.tolerance < 0:
