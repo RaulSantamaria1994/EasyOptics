@@ -200,10 +200,12 @@ def test_rule_1_minimum_recall() -> None:
 def test_rule_2_recall_has_zero_tolerance_per_language() -> None:
     baseline = _baseline()
     report = _report_like(baseline)
-    report["metrics"]["retrieval"]["by_language"]["es"]["hit_rate"] = 0.7142
+    es = baseline["metrics"]["retrieval"]["by_language"]["es"]["hit_rate"]
+    lower = round(es - 0.0001, 4)
+    report["metrics"]["retrieval"]["by_language"]["es"]["hit_rate"] = lower
     violations = check_regression(report, baseline, CONFIG).violations
     assert violations == (
-        "rule 2: recall for by_language/es dropped from 0.7143 to 0.7142 "
+        f"rule 2: recall for by_language/es dropped from {es} to {lower} "
         "(tolerance 0.0)",
     )
 
