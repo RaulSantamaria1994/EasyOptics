@@ -9,6 +9,7 @@ import pytest
 import uvicorn
 from fakes import (
     FakeChunkRetriever,
+    FakeInjectionDetector,
     FakeLLMClient,
     FakeOutOfScopeDetector,
     FakePersonalDataDetector,
@@ -54,6 +55,7 @@ def use_case(
         FakeLLMClient(responses=responses if responses is not None else [ANSWER_JSON]),
         personal_data_detector=FakePersonalDataDetector(),
         out_of_scope_detector=FakeOutOfScopeDetector(),
+        injection_detector=FakeInjectionDetector(),
     )
 
 

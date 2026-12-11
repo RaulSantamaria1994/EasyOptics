@@ -117,6 +117,7 @@ class AbstentionReason(StrEnum):
     UNCITED_CLAIM = "uncited_claim"
     INVALID_OUTPUT = "invalid_output"
     VERBATIM_LIMIT = "verbatim_limit"
+    PROMPT_LEAK = "prompt_leak"
 
 
 @dataclass(frozen=True, slots=True)

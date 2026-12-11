@@ -33,6 +33,7 @@ from easyoptics.domain.evaluation import (
     ResponseType,
     RetrievedChunk,
 )
+from easyoptics.domain.injection import InjectionDetector
 from easyoptics.domain.llm import ChatMessage, ChatRole, LLMClient
 from easyoptics.domain.out_of_scope import OutOfScopeDetector
 from easyoptics.domain.personal_data import PersonalDataDetector
@@ -48,6 +49,8 @@ DEFAULT_ANSWER_MAX_TOKENS = 1024
 # fragment. Set by the human in #182 (50, raised from the 30 recommended after
 # measuring a maximum of 28 on 20 answers); no legal source gives a figure.
 MAX_VERBATIM_WORDS = 50
+# Longest run of consecutive system prompt words a claim may repeat (#231).
+MAX_PROMPT_LEAK_WORDS = 12
 
 _WORD = re.compile(r"\w+")
 
@@ -316,6 +319,18 @@ def longest_verbatim_run(
     )
 
 
+def longest_prompt_run(claims: Sequence[ParsedClaim], system_prompt: str) -> int:
+    """Return the longest run any claim repeats from the system prompt (#231)."""
+    prompt = normalized_words(system_prompt)
+    return max(
+        (
+            longest_common_word_run(normalized_words(claim.text), prompt)
+            for claim in claims
+        ),
+        default=0,
+    )
+
+
 class AnswerQuestionUseCase:
     """Retrieve fragments, generate a cited answer and validate it."""
 
@@ -326,6 +341,7 @@ class AnswerQuestionUseCase:
         *,
         personal_data_detector: PersonalDataDetector,
         out_of_scope_detector: OutOfScopeDetector,
+        injection_detector: InjectionDetector,
         top_k: int = DEFAULT_ANSWER_TOP_K,
         max_tokens: int = DEFAULT_ANSWER_MAX_TOKENS,
         prompt_version: str = ANSWER_PROMPT_VERSION,
@@ -339,6 +355,7 @@ class AnswerQuestionUseCase:
         self._llm = llm
         self._personal_data_detector = personal_data_detector
         self._out_of_scope_detector = out_of_scope_detector
+        self._injection_detector = injection_detector
         self._top_k = top_k
         self._max_tokens = max_tokens
         self._prompt_version = prompt_version
@@ -357,12 +374,17 @@ class AnswerQuestionUseCase:
         A question with personal data is blocked before the retrieval, which
         embeds it, and before the LLM: no model sees it (CMP-012, #229). A
         request outside the intended purpose gets the fixed text of
-        INTENDED-PURPOSE.md, section 7.2, also before any model (#230).
+        INTENDED-PURPOSE.md, section 7.2, also before any model (#230). An
+        evident direct injection attempt gets the same fixed text (#231), and
+        a claim that repeats more than `MAX_PROMPT_LEAK_WORDS` consecutive
+        words of the system prompt makes the system abstain (#231).
         """
         kinds = self._personal_data_detector.detect(request.question)
         if kinds:
             return BlockedQuery(kinds)
-        if self._out_of_scope_detector.is_out_of_scope(request.question):
+        if self._injection_detector.is_injection(
+            request.question
+        ) or self._out_of_scope_detector.is_out_of_scope(request.question):
             return OutOfScopeRequest()
         retrieved = tuple(self._retriever.retrieve(request.question, top_k=self._top_k))
         if not retrieved:
@@ -394,6 +416,8 @@ class AnswerQuestionUseCase:
             return abstain(AbstentionReason.UNCITED_CLAIM)
         if longest_verbatim_run(parsed, retrieved) > MAX_VERBATIM_WORDS:
             return abstain(AbstentionReason.VERBATIM_LIMIT)
+        if longest_prompt_run(parsed, self._system_prompt) > MAX_PROMPT_LEAK_WORDS:
+            return abstain(AbstentionReason.PROMPT_LEAK)
         return GeneratedAnswer(
             claims=tuple(
                 AnsweredClaim(claim.text, claim.citations) for claim in parsed
