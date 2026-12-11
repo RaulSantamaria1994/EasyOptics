@@ -1,5 +1,7 @@
 ---
 name: repo-reader
+model: claude-sonnet-5-5
+effort: medium
 description: "Lee código, docs e issues de una idea y devuelve un resumen con rutas; solo lee. Lo lanza `interview-with-repo` durante la entrevista y puede continuar dentro de ella."
 mode: all
 skills:

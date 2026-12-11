@@ -1,5 +1,7 @@
 ---
 name: code-tester
+model: claude-sonnet-5-5
+effort: medium
 description: "Escribe y ejecuta los tests de la ronda que pide el plan; producción y documentación quedan fuera. Lo llama el orquestador en la ronda de la última task de código, siempre nuevo."
 mode: all
 skills:
