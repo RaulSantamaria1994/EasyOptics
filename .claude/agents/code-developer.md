@@ -1,5 +1,7 @@
 ---
 name: code-developer
+model: claude-sonnet-5-5
+effort: medium
 description: "Implementa la task de código de la ronda según spec y plan; la documentación la edita `concept-developer`. Lo llama el orquestador en cada ronda, siempre nuevo."
 mode: all
 skills:

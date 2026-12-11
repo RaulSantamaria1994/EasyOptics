@@ -1,5 +1,7 @@
 ---
 name: concept-tester
+model: claude-sonnet-5-5
+effort: medium
 description: "Comprueba que docs y spec dicen lo que hace el código: compara y reporta sin editar. Lo llama el orquestador al cerrar el bloque; puede continuar dentro de la misma issue."
 mode: all
 skills:
