@@ -298,7 +298,7 @@ Un cambio tiene una regresión si ocurre cualquiera de estas cosas:
 | Método de fusión, número de candidatos y reranker | [ADR 0004](adr/0004-hybrid-search-with-reranker.md), rechazado en #178: solo vectorial | F5 |
 | Modelo de generación y modelo juez | [ADR 0006](adr/0006-llm-provider-abstraction.md) y el ADR de F4 (sección 2) | F4 |
 | Activar un modelo de embeddings nuevo | [ADR 0010](adr/0010-embedding-versioning.md) | Cuando ocurra |
-| Valores de los límites por petición | SEC-002 del [modelo de amenazas](security/THREAT-MODEL.md) | F8 |
+| Valores de los límites por petición | SEC-002 del [modelo de amenazas](security/THREAT-MODEL.md), decididos en #232: 1000 caracteres, 1024 tokens generados y 6000 tokens por consulta | F8 |
 
 ## 9. Requisitos
 
