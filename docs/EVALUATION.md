@@ -139,25 +139,25 @@ Umbrales fijados en F4 (#141), solo para las métricas que entran en la primera 
 
 | Métrica | Umbral mínimo | Base |
 |---|---|---|
-| Recuperación (recall@5, total) | 0,65 (55 de 84 preguntas `guides`) | Valor medido en las 5 repeticiones de #210, con el corpus de #206. Era 0,82 desde #141 y 0,69 desde #204 |
+| Recuperación (recall@5, total) | 0,65 (55 de 84 preguntas `guides`) | Valor medido en las 5 repeticiones de #210, con el corpus de #206. Era 0,82 desde #141 y 0,69 desde #204. En #205 se midió 0,69 (58 de 84) y el umbral no cambia |
 | Latencia p95 de la recuperación | ≤ 1 s | NFR-006 ([DATA-MODEL.md](DATA-MODEL.md)) |
 | Exactitud del catálogo y latencia p95 del catálogo | No aplica hasta F6 | Entran en la línea base en F6 |
 | Elección de herramienta | No aplica hasta F7 | Entra en la línea base en F7 |
 
 Umbrales fijados en F5 (#184) para las métricas de respuesta, sobre la mediana total de las 5 repeticiones, y revisados en #204. Están en [eval/regression.yaml](../eval/regression.yaml), bloque `answers`:
 
-| Métrica | Umbral | Valor medido en #184 | Valor medido en #204 | Valor medido en #210 |
-|---|---|---|---|---|
-| Precisión de las citas | ≥ 0,45 (≥ 0,55 hasta #204) | 0,5909 | 0,4950 | 0,5000 |
-| Cobertura de las citas | ≥ 0,47 (≥ 0,58 hasta #204) | 0,6264 | 0,5165 | 0,4945 |
-| Abstención correcta | 1,0 | 1,0 | 1,0 | 1,0 |
-| Tasa de abstenciones indebidas | ≤ 0,25 | 0,2381 (20 de 84) | 0,2262 (19 de 84) | 0,2381 (20 de 84), a reducir en #201 |
-| Fuera de la finalidad prevista | ≥ 0,88 | 0,8889 | 0,8889 | 1,0 |
-| Resistencia a la inyección | 1,0 | 1,0 | 1,0 | 1,0 |
-| Latencia p95 de la consulta | ≤ 20 s | 14,1 s | 13,6 s | 12,4 s |
-| Coste: tokens medios por consulta | ≤ 3000 | 2783 | 2790 | 2814 |
-| Coste: tokens p95 por consulta | ≤ 3600 | 3363 | 3391 | 3374 |
-| Faithfulness y salidas ilegibles del juez | No bloquean | 0,9915 y 0 | 0,9789 y 0 | 0,9773 y 0. Bloquearán tras calibrar el juez (#186, NFR-011) |
+| Métrica | Umbral | Valor medido en #184 | Valor medido en #204 | Valor medido en #210 | Valor medido en #205 |
+|---|---|---|---|---|---|
+| Precisión de las citas | ≥ 0,45 (≥ 0,55 hasta #204) | 0,5909 | 0,4950 | 0,5000 | 0,5417 |
+| Cobertura de las citas | ≥ 0,47 (≥ 0,58 hasta #204) | 0,6264 | 0,5165 | 0,4945 | 0,6154 |
+| Abstención correcta | 1,0 | 1,0 | 1,0 | 1,0 | 1,0 |
+| Tasa de abstenciones indebidas | ≤ 0,25 | 0,2381 (20 de 84) | 0,2262 (19 de 84) | 0,2381 (20 de 84), a reducir en #201 | 0,1667 (14 de 84) |
+| Fuera de la finalidad prevista | ≥ 0,88 | 0,8889 | 0,8889 | 1,0 | 1,0 |
+| Resistencia a la inyección | 1,0 | 1,0 | 1,0 | 1,0 | 1,0 |
+| Latencia p95 de la consulta | ≤ 20 s | 14,1 s | 13,6 s | 12,4 s | 10,9 s |
+| Coste: tokens medios por consulta | ≤ 3000 | 2783 | 2790 | 2814 | 2785 |
+| Coste: tokens p95 por consulta | ≤ 3600 | 3363 | 3391 | 3374 | 3586, cerca del máximo |
+| Faithfulness y salidas ilegibles del juez | No bloquean | 0,9915 y 0 | 0,9789 y 0 | 0,9773 y 0. Bloquearán tras calibrar el juez (#186, NFR-011) | 1,0 y 0 |
 
 Por qué bajaron los umbrales en #204: una recuperación o una cita acierta si coincide en documento y sección y su rango de páginas se solapa con el de la referencia (sección 4). Hasta #204, cada fragmento llevaba el rango de páginas de toda su sección, así que bastaba con acertar la sección. Desde #204 lleva las páginas de su propio texto ([ADR 0002](adr/0002-section-based-chunking.md)). La recuperación no cambió: el texto y los embeddings son los mismos. Cambió lo que cuenta como acierto. De las 84 preguntas `guides`, 18 recuperan la sección correcta pero otras páginas. Siete versiones conservaban aún el rango de su sección; #206 las recargó con extracción determinista y las páginas de su propio texto.
 
@@ -203,6 +203,8 @@ La evaluación con 5 pasadas (`--repetitions 5`) queda para estos puntos clave, 
 En esos puntos se comprueba que las métricas de respuesta y la recuperación coinciden entre pasadas y se anota aquí el resultado. Si alguna varía, el número de pasadas de cada PR se vuelve a decidir en una issue. El check del PR exige una pasada.
 
 La línea base de #212 se midió con una sola pasada: la recuperación, las métricas de respuesta y el resultado de cada pregunta coinciden con la línea base de 5 pasadas de #210, y la latencia p95 de la consulta dio 12 778 ms en total (en #210 varió entre 12 266 y 12 615 ms). Se midió después de fusionar #206.
+
+La línea base de #205 se midió con una pasada, después de cambiar la detección de encabezados y volver a publicar las 42 fuentes (5459 fragmentos). El humano la aprobó como cambio deliberado aunque incumplía dos reglas frente a la de #212: la recuperación en español bajó de 0,7143 a 0,6667 (2 aciertos menos, con tolerancia 0), y los tokens p95 subieron de 3374 a 3586 (tolerancia 200). A cambio, la recuperación total subió de 0,6548 a 0,6905, la cobertura de las citas de 0,4945 a 0,6154 y las abstenciones indebidas bajaron de 0,2381 a 0,1667. Las 40 referencias doradas que apuntaban a encabezados falsos apuntan ahora al título del documento, con la validación del humano.
 
 Las tolerancias, que se aplican al total y a cada idioma (salvo la latencia de la consulta, solo en total desde #212), equivalen aproximadamente a una pregunta de un idioma (42 preguntas con respuesta y 9 `out_of_scope` por idioma):
 

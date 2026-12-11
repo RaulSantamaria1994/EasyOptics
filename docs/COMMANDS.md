@@ -200,7 +200,7 @@ Todos los comandos se ejecutan cargando `.env` con `uv`:
 uv run --env-file .env easyoptics-ingest --help
 ```
 
-- **1. Ingesta incremental en `staging`** (admite solo archivos con entrada válida en el manifiesto, `sha256` coincidente y licencia/TDM permitidos; omite las versiones ya cargadas con el mismo `sha256` y el mismo texto extraído). Si el PDF es el mismo pero su texto extraído cambia, por ejemplo tras cambiar el extractor, carga una versión nueva en `staging` que pasa por validación, revisión y publicación; al publicarla se retira la anterior (#206). Para comparar el texto, extrae todos los PDF en cada ejecución:
+- **1. Ingesta incremental en `staging`** (admite solo archivos con entrada válida en el manifiesto, `sha256` coincidente y licencia/TDM permitidos; omite las versiones ya cargadas con el mismo `sha256`, el mismo texto extraído y las mismas rutas de sección). Si el PDF es el mismo pero cambian su texto extraído o sus rutas de sección, por ejemplo tras cambiar el extractor, carga una versión nueva en `staging` que pasa por validación, revisión y publicación; al publicarla se retira la anterior (#206, #205). Para comparar el texto, extrae todos los PDF en cada ejecución:
 
   ```bash
   uv run --env-file .env easyoptics-ingest ingest
