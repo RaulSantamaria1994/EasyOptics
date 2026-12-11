@@ -15,7 +15,7 @@ El estado del proyecto vive en este archivo y en GitHub (issues, PRs y milestone
 | F4 Evaluación | [F4 Evaluación](https://github.com/RaulSantamaria1994/EasyOptics/milestone/5) | Completada |
 | F5 RAG de guías | [F5 RAG de guías](https://github.com/RaulSantamaria1994/EasyOptics/milestone/6) | Completada |
 | F8 Guardrails y seguridad | [F8 Guardrails](https://github.com/RaulSantamaria1994/EasyOptics/milestone/9) | Completada |
-| F9 Observabilidad y despliegue | [F9 Observabilidad](https://github.com/RaulSantamaria1994/EasyOptics/milestone/10) | Pendiente |
+| F9 Observabilidad y despliegue | [F9 Observabilidad](https://github.com/RaulSantamaria1994/EasyOptics/milestone/10) | En curso |
 | F6 Catálogos de productos | [F6 Catálogos (futuro)](https://github.com/RaulSantamaria1994/EasyOptics/milestone/7) | Futura |
 | F7 Router | [F7 Router (futuro)](https://github.com/RaulSantamaria1994/EasyOptics/milestone/8) | Futura |
 
@@ -162,7 +162,7 @@ Además de su criterio propio, ninguna fase se cierra hasta que:
   - Importador genérico que valida cada categoría con su esquema.
   - Primeras cargas de las hojas «Catálogo de lentes de contacto» y «Catálogo de lentes oftálmicas». Solo entran las filas en estado «Correcto» o «Corregido», con su fuente y con los rangos convertidos a datos estructurados.
   - Una herramienta de búsqueda que se apoya en el esquema de cada categoría.
-- **Criterio de salida:** las primeras cargas están publicadas con sus rangos estructurados. La búsqueda funciona con una sola herramienta para todas las categorías, de modo que una categoría nueva no exige otra herramienta.
+- **Criterio de salida:** las primeras cargas están publicadas con sus rangos estructurados. La búsqueda funciona con una sola herramienta para todas las categorías, de modo que una categoría nueva no exige otra herramienta. Las pruebas de carga cumplen NFR-001, NFR-002 y NFR-005 de `docs/DATA-MODEL.md`.
 - **Estado:** Futura (#223).
 
 ### F7 Router
@@ -194,10 +194,10 @@ Además de su criterio propio, ninguna fase se cierra hasta que:
 - **Entregables:**
   - Trazas.
   - Métricas.
-  - Pruebas de carga contra los objetivos de `docs/DATA-MODEL.md`.
+  - Pruebas de carga contra los objetivos del corpus y de la recuperación de `docs/DATA-MODEL.md` (NFR-003, NFR-004 y NFR-006).
   - Despliegue.
-- **Criterio de salida:** hay trazas y métricas, las pruebas de carga cumplen los objetivos NFR de `docs/DATA-MODEL.md` y el sistema está desplegado.
-- **Estado:** Pendiente.
+- **Criterio de salida:** hay trazas y métricas, las pruebas de carga cumplen NFR-003, NFR-004 y NFR-006 de `docs/DATA-MODEL.md` y el sistema está desplegado.
+- **Estado:** En curso.
 
 ## Preguntas pendientes
 

@@ -93,7 +93,7 @@ No se modifican el router ni la herramienta de búsqueda ([ADR 0005](adr/0005-sq
 
 ## Requisitos no funcionales de escala
 
-Objetivos confirmados por el humano el 2026-12-03. Se comprueban con las pruebas de carga de F9.
+Objetivos confirmados por el humano el 2026-12-03. NFR-003, NFR-004 y NFR-006 se comprueban con las pruebas de carga de F9. NFR-001, NFR-002 y NFR-005 se comprueban con las de F6, cuando exista el catálogo.
 
 | ID | Requisito | Objetivo |
 |---|---|---|
