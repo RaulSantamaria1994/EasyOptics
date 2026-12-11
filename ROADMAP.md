@@ -14,7 +14,7 @@ El estado del proyecto vive en este archivo y en GitHub (issues, PRs y milestone
 | F3 Ingesta y corpus | [F3 Ingesta](https://github.com/RaulSantamaria1994/EasyOptics/milestone/4) | Completada |
 | F4 Evaluación | [F4 Evaluación](https://github.com/RaulSantamaria1994/EasyOptics/milestone/5) | Completada |
 | F5 RAG de guías | [F5 RAG de guías](https://github.com/RaulSantamaria1994/EasyOptics/milestone/6) | Completada |
-| F8 Guardrails y seguridad | [F8 Guardrails](https://github.com/RaulSantamaria1994/EasyOptics/milestone/9) | Pendiente |
+| F8 Guardrails y seguridad | [F8 Guardrails](https://github.com/RaulSantamaria1994/EasyOptics/milestone/9) | En curso |
 | F9 Observabilidad y despliegue | [F9 Observabilidad](https://github.com/RaulSantamaria1994/EasyOptics/milestone/10) | Pendiente |
 | F6 Catálogos de productos | [F6 Catálogos (futuro)](https://github.com/RaulSantamaria1994/EasyOptics/milestone/7) | Futura |
 | F7 Router | [F7 Router (futuro)](https://github.com/RaulSantamaria1994/EasyOptics/milestone/8) | Futura |
@@ -181,7 +181,7 @@ Además de su criterio propio, ninguna fase se cierra hasta que:
   - Abstención.
   - Límites de coste.
 - **Criterio de salida:** el sistema pasa las preguntas adversariales y las de fuera de la finalidad prevista del dataset dorado, es decir, esas categorías alcanzan sus umbrales mínimos de [docs/EVALUATION.md](docs/EVALUATION.md) (sección 6.1), que se fijan cuando sus métricas entran en la línea base en F5, y se cumple NFR-008 (#53).
-- **Estado:** Pendiente.
+- **Estado:** En curso.
 
 ### F9 Observabilidad y despliegue
 
