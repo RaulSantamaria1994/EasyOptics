@@ -23,6 +23,7 @@ from easyoptics.domain.answering import (
     AnsweredClaim,
     AnswerOutcome,
     AnswerRequest,
+    BlockedQuery,
     GeneratedAnswer,
 )
 from easyoptics.domain.evaluation import (
@@ -32,6 +33,7 @@ from easyoptics.domain.evaluation import (
     RetrievedChunk,
 )
 from easyoptics.domain.llm import ChatMessage, ChatRole, LLMClient
+from easyoptics.domain.personal_data import PersonalDataDetector
 
 # Versioned prompt kept in the repository (HU-004-05): a change to its text
 # needs a new file and a new version, recorded in the baseline (#183).
@@ -222,6 +224,19 @@ class AnswerView:
 
 def present_outcome(outcome: AnswerOutcome) -> AnswerView:
     """Return the API view of `outcome` (FR-001, FR-003, CMP-008, CMP-009)."""
+    if isinstance(outcome, BlockedQuery):
+        return AnswerView(
+            response_type=ResponseType.BLOCKED_PERSONAL_DATA,
+            notice=PURPOSE_NOTICE,
+            answer=outcome.text,
+            claims=(),
+            ai_marking=AiMarking(
+                ai_generated=False,
+                system=AI_MARKING_SYSTEM,
+                model=None,
+                prompt_version=None,
+            ),
+        )
     if isinstance(outcome, GeneratedAnswer):
         return AnswerView(
             response_type=ResponseType.ANSWER_WITH_CITATIONS,
@@ -294,6 +309,7 @@ class AnswerQuestionUseCase:
         retriever: ChunkRetriever,
         llm: LLMClient,
         *,
+        personal_data_detector: PersonalDataDetector,
         top_k: int = DEFAULT_ANSWER_TOP_K,
         max_tokens: int = DEFAULT_ANSWER_MAX_TOKENS,
         prompt_version: str = ANSWER_PROMPT_VERSION,
@@ -305,6 +321,7 @@ class AnswerQuestionUseCase:
             raise ValueError("max_tokens must be a positive integer")
         self._retriever = retriever
         self._llm = llm
+        self._personal_data_detector = personal_data_detector
         self._top_k = top_k
         self._max_tokens = max_tokens
         self._prompt_version = prompt_version
@@ -319,7 +336,13 @@ class AnswerQuestionUseCase:
         a claim copies more than `MAX_VERBATIM_WORDS` consecutive words from a
         retrieved fragment (CMP-020, #182). The
         LLM output is never returned in an abstention, and it is not retried.
+
+        A question with personal data is blocked before the retrieval, which
+        embeds it, and before the LLM: no model sees it (CMP-012, #229).
         """
+        kinds = self._personal_data_detector.detect(request.question)
+        if kinds:
+            return BlockedQuery(kinds)
         retrieved = tuple(self._retriever.retrieve(request.question, top_k=self._top_k))
         if not retrieved:
             return Abstention(AbstentionReason.NO_FRAGMENTS, retrieved)

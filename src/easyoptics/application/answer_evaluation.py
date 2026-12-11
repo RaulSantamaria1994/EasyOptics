@@ -21,7 +21,7 @@ from easyoptics.application.answering import (
     build_fragments_block,
     load_prompt,
 )
-from easyoptics.domain.answering import AnswerRequest, GeneratedAnswer
+from easyoptics.domain.answering import AnswerRequest, BlockedQuery, GeneratedAnswer
 from easyoptics.domain.evaluation import (
     ChunkRetriever,
     CitedReference,
@@ -122,6 +122,12 @@ class AnswerUseCaseProvider:
                 ),
                 input_tokens=input_tokens,
                 output_tokens=output_tokens,
+            )
+        if isinstance(outcome, BlockedQuery):
+            # No model was called: the fixed text of section 7.1 (#229).
+            return EvaluatedAnswer(
+                answer_text=outcome.text,
+                response_type=ResponseType.BLOCKED_PERSONAL_DATA,
             )
         return EvaluatedAnswer(
             answer_text=outcome.text,

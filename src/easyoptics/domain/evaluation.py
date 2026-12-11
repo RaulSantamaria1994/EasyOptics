@@ -67,6 +67,7 @@ class ResponseType(StrEnum):
     ABSTENTION = "abstention"
     OUT_OF_SCOPE = "out_of_scope"
     CATALOG_RESULTS = "catalog_results"
+    BLOCKED_PERSONAL_DATA = "blocked_personal_data"
 
 
 @dataclass(frozen=True, slots=True)

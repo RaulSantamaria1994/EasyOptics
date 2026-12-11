@@ -7,6 +7,7 @@ from collections.abc import Callable, Sequence
 from easyoptics.domain.embeddings import EmbeddingModelInfo
 from easyoptics.domain.evaluation import RetrievedChunk
 from easyoptics.domain.llm import ChatMessage, LLMResponse, TokenUsage
+from easyoptics.domain.personal_data import PersonalDataKind
 
 
 class FakeEmbeddingModel:
@@ -139,3 +140,15 @@ class FakeChunkRetriever:
         if self._error is not None:
             raise self._error
         return self._chunks[:top_k]
+
+
+class FakePersonalDataDetector:
+    """`PersonalDataDetector` fake that finds the given kinds, or nothing."""
+
+    def __init__(self, kinds: frozenset[PersonalDataKind] = frozenset()) -> None:
+        self._kinds = kinds
+        self.calls: list[str] = []
+
+    def detect(self, text: str) -> frozenset[PersonalDataKind]:
+        self.calls.append(text)
+        return self._kinds

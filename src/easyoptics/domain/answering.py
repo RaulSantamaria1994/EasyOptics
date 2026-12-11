@@ -12,6 +12,7 @@ from easyoptics.domain.evaluation import (
     RetrievedChunk,
 )
 from easyoptics.domain.llm import TokenUsage
+from easyoptics.domain.personal_data import PersonalDataKind
 
 # Exact notice of INTENDED-PURPOSE.md, section 6 (FR-001, CMP-008). It changes
 # only through an issue that changes that document; a test keeps them equal.
@@ -22,6 +23,17 @@ PURPOSE_NOTICE = (
     "recomienda tratamientos o productos para pacientes concretos, y no "
     "sustituye el juicio profesional. No introduzcas datos de pacientes. "
     "Comprueba siempre las fuentes citadas."
+)
+
+# Exact text of INTENDED-PURPOSE.md, section 7.1 (CMP-005, CMP-012), approved
+# in #227. It changes only through an issue that changes that document; a
+# test keeps them equal.
+BLOCKED_PERSONAL_DATA_TEXT = (
+    "Tu consulta parece contener datos que identifican a una persona. "
+    "EasyOptics no admite datos de pacientes, así que la consulta no se ha "
+    "enviado a ningún modelo ni se ha guardado. Vuelve a escribirla sin "
+    "nombres, fechas de nacimiento, números de documento, direcciones, "
+    "teléfonos ni otros datos que identifiquen a alguien."
 )
 
 
@@ -114,4 +126,24 @@ class Abstention:
         return ARTICLE_II_ABSTENTION_TEXT
 
 
-AnswerOutcome = GeneratedAnswer | Abstention
+@dataclass(frozen=True, slots=True)
+class BlockedQuery:
+    """Query blocked because it contains personal data (CMP-005, #229).
+
+    No model was called. It keeps only the kinds detected, never the text of
+    the query.
+    """
+
+    kinds: frozenset[PersonalDataKind]
+    retrieved: tuple[RetrievedChunk, ...] = ()
+    model: None = None
+    usage: None = None
+    prompt_version: None = None
+
+    @property
+    def text(self) -> str:
+        """Return the fixed text of INTENDED-PURPOSE.md, section 7.1."""
+        return BLOCKED_PERSONAL_DATA_TEXT
+
+
+AnswerOutcome = GeneratedAnswer | Abstention | BlockedQuery

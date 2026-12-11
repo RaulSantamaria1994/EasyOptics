@@ -7,7 +7,7 @@ from importlib import resources
 
 import pytest
 from fakes import FakeChunkRetriever as FakeRetriever
-from fakes import FakeLLMClient
+from fakes import FakeLLMClient, FakePersonalDataDetector
 
 from easyoptics.application.answering import (
     ANSWER_PROMPT_VERSION,
@@ -73,7 +73,9 @@ def run(
 ) -> tuple[AnswerOutcome, FakeLLMClient, FakeRetriever]:
     retriever = FakeRetriever(chunks)
     llm = FakeLLMClient(responses=[llm_output])
-    outcome = AnswerQuestionUseCase(retriever, llm).execute(AnswerRequest(question))
+    outcome = AnswerQuestionUseCase(
+        retriever, llm, personal_data_detector=FakePersonalDataDetector()
+    ).execute(AnswerRequest(question))
     return outcome, llm, retriever
 
 
@@ -150,7 +152,9 @@ def test_no_retrieved_fragments_abstains_without_calling_the_llm() -> None:
     retriever = FakeRetriever([])
     llm = FakeLLMClient()
 
-    outcome = AnswerQuestionUseCase(retriever, llm).execute(AnswerRequest("¿X?"))
+    outcome = AnswerQuestionUseCase(
+        retriever, llm, personal_data_detector=FakePersonalDataDetector()
+    ).execute(AnswerRequest("¿X?"))
 
     assert_abstention(outcome, AbstentionReason.NO_FRAGMENTS)
     assert isinstance(outcome, Abstention)
@@ -310,7 +314,12 @@ def test_invalid_output_is_an_abstention(llm_output: str) -> None:
 def test_truncated_output_is_an_abstention() -> None:
     retriever = FakeRetriever([chunk(1)])
     llm = FakeLLMClient(responses=[output(("palabra " * 50, ["F1"]))])
-    use_case = AnswerQuestionUseCase(retriever, llm, max_tokens=5)
+    use_case = AnswerQuestionUseCase(
+        retriever,
+        llm,
+        personal_data_detector=FakePersonalDataDetector(),
+        max_tokens=5,
+    )
 
     outcome = use_case.execute(AnswerRequest("¿Pregunta?"))
 
@@ -347,7 +356,11 @@ def test_generated_answer_requires_claims() -> None:
 def test_invalid_parameters_are_rejected(top_k: int, max_tokens: int) -> None:
     with pytest.raises(ValueError):
         AnswerQuestionUseCase(
-            FakeRetriever([]), FakeLLMClient(), top_k=top_k, max_tokens=max_tokens
+            FakeRetriever([]),
+            FakeLLMClient(),
+            personal_data_detector=FakePersonalDataDetector(),
+            top_k=top_k,
+            max_tokens=max_tokens,
         )
 
 

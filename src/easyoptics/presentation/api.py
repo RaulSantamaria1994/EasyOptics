@@ -10,8 +10,11 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from easyoptics.application.answering import AnswerView
 
-# The three response types of FR-003. `catalog_results` belongs to F6.
-ResponseTypeValue = Literal["answer_with_citations", "abstention", "out_of_scope"]
+# Response types of FR-003. `blocked_personal_data` was added in #229;
+# `catalog_results` belongs to F6.
+ResponseTypeValue = Literal[
+    "answer_with_citations", "abstention", "out_of_scope", "blocked_personal_data"
+]
 
 
 class QuestionAnswerer(Protocol):
