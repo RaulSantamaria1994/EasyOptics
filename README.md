@@ -1,12 +1,14 @@
 # EasyOptics
 
-> ⚠️ EasyOptics ofrece información de referencia para ópticos-optometristas, extraída de guías clínicas y fichas técnicas de fabricantes. Las respuestas las genera un sistema de inteligencia artificial. No diagnostica ni recomienda tratamientos o productos para pacientes concretos, y no sustituye el juicio profesional. No introduzcas datos de pacientes. Comprueba siempre las fuentes citadas.
+> ⚠️ EasyOptics ofrece información de referencia para ópticos-optometristas, extraída de guías clínicas. Las respuestas las genera un sistema de inteligencia artificial. No diagnostica ni recomienda tratamientos o productos para pacientes concretos, y no sustituye el juicio profesional. No introduzcas datos de pacientes. Comprueba siempre las fuentes citadas.
 
-EasyOptics es un asistente RAG (generación aumentada por recuperación) para ópticos-optometristas, nunca para pacientes. Tiene tres funciones:
+EasyOptics es un asistente RAG (generación aumentada por recuperación) para ópticos-optometristas, nunca para pacientes. Responde **preguntas sobre guías clínicas** (TFOS DEWS III, IMI y BCLA CLEAR). Cada respuesta cita el documento, la sección y la página.
 
-- **Preguntas sobre guías clínicas:** TFOS DEWS III, IMI, BCLA CLEAR y fichas técnicas de fabricantes. Cada respuesta cita el documento, la sección y la página.
-- **Búsqueda paramétrica en catálogos de productos ópticos** almacenados en SQL. Arranca con dos catálogos de prueba, uno de lentes de contacto y otro de lentes oftálmicas. El modelo de datos admite más categorías, fabricantes, mercados y versiones sin cambios de arquitectura.
-- **Un router con tool calling** que dirige cada consulta a las guías o a los catálogos.
+Funcionalidades futuras, fuera de la finalidad prevista actual ([INTENDED-PURPOSE.md](docs/INTENDED-PURPOSE.md), sección 3.1):
+
+- **Búsqueda paramétrica en catálogos de productos ópticos** almacenados en SQL (F6). El modelo de datos admite categorías, fabricantes, mercados y versiones sin cambios de arquitectura.
+- **Un router con tool calling** que dirigirá cada consulta a las guías o a los catálogos (F7).
+- **Preguntas sobre fichas técnicas de fabricantes.**
 
 Es un proyecto personal, no comercial, de aprendizaje y portfolio para AI Engineering. Se construye íntegramente con agentes de IA bajo supervisión humana.
 
@@ -16,7 +18,7 @@ Python 3.12, uv, FastAPI, PostgreSQL 16 con pgvector, SQLAlchemy 2 con Alembic, 
 
 ## Estado
 
-El proyecto avanza por fases secuenciales, de F0 Documentación a F9 Observabilidad y despliegue. El estado de cada fase, sus entregables y los riesgos están en [ROADMAP.md](ROADMAP.md).
+El proyecto avanza por fases secuenciales, de F0 Documentación a F9 Observabilidad y despliegue. F6 Catálogos y F7 Router son fases futuras, que van después de F9. El estado de cada fase, sus entregables y los riesgos están en [ROADMAP.md](ROADMAP.md).
 
 ## Documentación
 

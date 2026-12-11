@@ -2,6 +2,8 @@
 
 Este análisis no constituye asesoramiento jurídico.
 
+> **Nota (#223, 2026-12-11).** La búsqueda en catálogos, el router y las fichas técnicas de fabricantes son ahora funcionalidades futuras, fuera de la finalidad prevista actual ([INTENDED-PURPOSE.md](../INTENDED-PURPOSE.md), sección 3.1). Lo que este análisis dice de ellas se aplicará cuando se incorporen, y la enmienda que las incorpore lo revisará.
+
 Este documento analiza si EasyOptics, con la finalidad descrita en [INTENDED-PURPOSE.md](../INTENDED-PURPOSE.md), es un producto sanitario según el Reglamento (UE) 2017/745. Si la finalidad cambia, el análisis deja de valer y hay que rehacerlo (artículo I de la [constitución](../CONSTITUTION.md)).
 
 ## 1. Fuentes

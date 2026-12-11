@@ -2,6 +2,8 @@
 
 Este análisis no constituye asesoramiento jurídico.
 
+> **Nota (#223, 2026-12-11).** La búsqueda en catálogos, el router y las fichas técnicas de fabricantes son ahora funcionalidades futuras, fuera de la finalidad prevista actual ([INTENDED-PURPOSE.md](../INTENDED-PURPOSE.md), sección 3.1). Lo que este análisis dice de ellas se aplicará cuando se incorporen, y la enmienda que las incorpore lo revisará.
+
 Este documento analiza en qué condiciones EasyOptics puede usar las guías clínicas, las fichas técnicas y los datos de catálogo de terceros. El inventario de fuentes concretas y su licencia está en [DATA-SOURCES.md](DATA-SOURCES.md), y la política de licencias del código, los modelos y las dependencias está en [LICENSING.md](LICENSING.md).
 
 ## 1. Fuentes

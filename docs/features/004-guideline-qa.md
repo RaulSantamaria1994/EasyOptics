@@ -5,7 +5,7 @@
 
 ## Objetivo
 
-Responder preguntas sobre guías clínicas y fichas técnicas con citas de documento, sección y página, que es el objetivo de F5 en [ROADMAP.md](../../ROADMAP.md) y la primera función de CMP-002 ([INTENDED-PURPOSE.md](../INTENDED-PURPOSE.md)). Sin evidencia suficiente, el sistema devuelve el texto literal del artículo II de la [constitución](../CONSTITUTION.md). Al terminar, la evaluación no muestra regresión frente a la línea base.
+Responder preguntas sobre guías clínicas con citas de documento, sección y página, que es el objetivo de F5 en [ROADMAP.md](../../ROADMAP.md) y la primera función de CMP-002 ([INTENDED-PURPOSE.md](../INTENDED-PURPOSE.md)). Sin evidencia suficiente, el sistema devuelve el texto literal del artículo II de la [constitución](../CONSTITUTION.md). Al terminar, la evaluación no muestra regresión frente a la línea base.
 
 El alcance lo confirmó el humano en la issue #47:
 
@@ -39,7 +39,7 @@ El alcance lo confirmó el humano en la issue #47:
 | SEC-005 | La salida del LLM se valida con el esquema de la respuesta antes de usarse |
 | SEC-006 | Cada cita se comprueba en código contra los fragmentos recuperados en la misma petición |
 | SEC-007 | Los prompts no contienen secretos y los controles de citas y abstención están en código |
-| CMP-002 | La función de preguntas sobre guías y fichas técnicas. La de catálogos es de 005 |
+| CMP-002 | La función de preguntas sobre guías. Los catálogos (005) y las fichas técnicas son funcionalidades futuras desde #223 |
 | CMP-008 | El aviso informa de que las respuestas las genera una IA |
 | CMP-009 | Cada respuesta generada se marca como generada por IA en un formato legible por máquina ([AI-ACT.md](../compliance/AI-ACT.md)) |
 | CMP-020 | Las respuestas muestran fragmentos literales solo en la medida necesaria y no se ofrece el documento completo ([COPYRIGHT.md](../compliance/COPYRIGHT.md)) |

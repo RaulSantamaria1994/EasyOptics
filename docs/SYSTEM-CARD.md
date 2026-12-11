@@ -17,11 +17,11 @@ También es la medida de alfabetización en IA del requisito CMP-010 ([AI-ACT.md
 
 ## 2. Finalidad prevista y exclusiones
 
-EasyOptics es una herramienta de consulta de información de referencia para ópticos-optometristas. Responde preguntas sobre guías clínicas y fichas técnicas con citas a sus fuentes, y busca productos ópticos en catálogos por sus parámetros publicados. No interviene en decisiones sobre pacientes concretos.
+EasyOptics es una herramienta de consulta de información de referencia para ópticos-optometristas. Responde preguntas sobre guías clínicas con citas a sus fuentes. No interviene en decisiones sobre pacientes concretos.
 
 No diagnostica, no recomienda tratamientos ni productos para un paciente, no procesa datos de pacientes y no está destinado a pacientes ni al público.
 
-El texto completo y los requisitos CMP-001 a CMP-007 están en [INTENDED-PURPOSE.md](INTENDED-PURPOSE.md).
+La búsqueda en catálogos, el router y las fichas técnicas de fabricantes son funcionalidades futuras, fuera de la finalidad prevista actual (#223). El texto completo y los requisitos CMP-001 a CMP-007 están en [INTENDED-PURPOSE.md](INTENDED-PURPOSE.md).
 
 ## 3. Usuarios
 
@@ -30,11 +30,10 @@ El texto completo y los requisitos CMP-001 a CMP-007 están en [INTENDED-PURPOSE
 
 ## 4. Componentes y flujo
 
-- **Router con tool calling:** el LLM elige entre dos herramientas permitidas.
 - **Herramienta de guías:** búsqueda vectorial sobre fragmentos del corpus, en PostgreSQL 16 con pgvector e índice HNSW. La búsqueda híbrida con reranker se midió y se rechazó en F5 ([ADR 0004](adr/0004-hybrid-search-with-reranker.md)). Devuelve fragmentos con fuente, sección y página.
-- **Herramienta de catálogo:** consultas SQL parametrizadas, sin text-to-SQL libre. Devuelve productos publicados y vigentes cuyos parámetros incluyen los valores consultados.
 - **Generación:** el LLM redacta la respuesta con las citas o se abstiene si no hay evidencia.
 - **Aviso:** la API y la interfaz muestran el aviso de finalidad (FR-001 y FR-002).
+- **Futuro (F6 y F7):** un router con tool calling elegirá entre la herramienta de guías y una de catálogo con consultas SQL parametrizadas, sin text-to-SQL libre.
 
 El detalle de las capas y los flujos está en [ARCHITECTURE.md](ARCHITECTURE.md), y las decisiones en los [ADRs](adr/).
 
@@ -42,10 +41,10 @@ El detalle de las capas y los flujos está en [ARCHITECTURE.md](ARCHITECTURE.md)
 
 - **Corpus:**
   - guías clínicas: TFOS DEWS III, IMI y BCLA CLEAR Presbyopia;
-  - fichas técnicas de fabricantes.
+  - en el futuro, fichas técnicas de fabricantes.
 
   Cada documento entra solo con su entrada en el manifiesto de fuentes (artículo VII de la [constitución](CONSTITUTION.md)). El inventario con la licencia de cada documento está en [DATA-SOURCES.md](compliance/DATA-SOURCES.md). BCLA CLEAR 2021 queda excluido porque no tiene licencia abierta y su editor reserva la minería de textos.
-- **Catálogos:** dos catálogos de prueba al arrancar, uno de lentes de contacto y otro de lentes oftálmicas. Cada fila guarda fuente, versión, mercado y estado de revisión ([DATA-MODEL.md](DATA-MODEL.md)).
+- **Catálogos (futuro, F6):** dos catálogos de prueba al arrancar, uno de lentes de contacto y otro de lentes oftálmicas. Cada fila guarda fuente, versión, mercado y estado de revisión ([DATA-MODEL.md](DATA-MODEL.md)).
 - **Datos personales:** no se guardan. Se prohíbe introducir datos de pacientes. La detección de datos personales actúa antes de cualquier llamada a un servicio externo (CMP-005 y CMP-012). De momento, los modelos se ejecutan en local y las consultas no salen del equipo.
 
 ## 6. Modelos

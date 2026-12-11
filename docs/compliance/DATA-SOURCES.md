@@ -2,6 +2,8 @@
 
 Este análisis no constituye asesoramiento jurídico.
 
+> **Nota (#223, 2026-12-11).** La búsqueda en catálogos, el router y las fichas técnicas de fabricantes son ahora funcionalidades futuras, fuera de la finalidad prevista actual ([INTENDED-PURPOSE.md](../INTENDED-PURPOSE.md), sección 3.1). Lo que este análisis dice de ellas se aplicará cuando se incorporen, y la enmienda que las incorpore lo revisará.
+
 Este documento recoge el procedimiento para incorporar una fuente, los campos del manifiesto de fuentes y el inventario inicial con la licencia de cada documento. El análisis jurídico que lo sustenta está en [COPYRIGHT.md](COPYRIGHT.md).
 
 ## 1. Procedimiento para incorporar una fuente

@@ -2,6 +2,8 @@
 
 Este análisis no constituye asesoramiento jurídico.
 
+> **Nota (#223, 2026-12-11).** La búsqueda en catálogos, el router y las fichas técnicas de fabricantes son ahora funcionalidades futuras, fuera de la finalidad prevista actual ([INTENDED-PURPOSE.md](../INTENDED-PURPOSE.md), sección 3.1). Lo que este análisis dice de ellas se aplicará cuando se incorporen, y la enmienda que las incorpore lo revisará.
+
 Este documento decide si EasyOptics necesita una evaluación de impacto relativa a la protección de datos (DPIA, o EIPD en la terminología de la AEPD). No es una DPIA completa: es el análisis previo que justifica por qué no hace falta en las situaciones descritas, y qué cambios obligarían a hacerla.
 
 ## 1. Fuentes

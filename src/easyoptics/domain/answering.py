@@ -17,8 +17,8 @@ from easyoptics.domain.llm import TokenUsage
 # only through an issue that changes that document; a test keeps them equal.
 PURPOSE_NOTICE = (
     "EasyOptics ofrece información de referencia para ópticos-optometristas, "
-    "extraída de guías clínicas y fichas técnicas de fabricantes. Las respuestas "
-    "las genera un sistema de inteligencia artificial. No diagnostica ni "
+    "extraída de guías clínicas. Las respuestas las genera un sistema de "
+    "inteligencia artificial. No diagnostica ni "
     "recomienda tratamientos o productos para pacientes concretos, y no "
     "sustituye el juicio profesional. No introduzcas datos de pacientes. "
     "Comprueba siempre las fuentes citadas."
