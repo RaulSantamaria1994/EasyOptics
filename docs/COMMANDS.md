@@ -584,11 +584,13 @@ Con la API arrancada, en otra terminal (#185):
 
   | Campo | Contenido |
   |---|---|
-  | `type` | Tipo de respuesta de FR-003: `answer_with_citations`, `abstention` u `out_of_scope` |
+  | `type` | Tipo de respuesta de FR-003: `answer_with_citations`, `abstention`, `out_of_scope` o `blocked_personal_data` (#229) |
   | `notice` | Texto literal del aviso de [INTENDED-PURPOSE.md](INTENDED-PURPOSE.md), sección 6 (CMP-008) |
-  | `answer` | Texto de la respuesta. En una abstención, el texto del artículo II de la constitución |
-  | `claims` | Afirmaciones de la respuesta, cada una con sus citas: documento (`source_id`), ruta de secciones y páginas. Vacía en una abstención |
+  | `answer` | Texto de la respuesta. En una abstención, el texto del artículo II de la constitución. En `blocked_personal_data`, el texto de [INTENDED-PURPOSE.md](INTENDED-PURPOSE.md), sección 7.1 |
+  | `claims` | Afirmaciones de la respuesta, cada una con sus citas: documento (`source_id`), ruta de secciones y páginas. Vacía en una abstención y en una consulta bloqueada |
   | `ai_marking` | Marca de IA legible por máquina (CMP-009): sistema, modelo y versión del prompt |
+
+  Si la pregunta contiene datos identificativos (#228), se bloquea antes de calcular el embedding y antes del LLM: ningún modelo la recibe, no se guarda y la respuesta es de tipo `blocked_personal_data` con `ai_generated` a `false` (CMP-005 y CMP-012, #229).
 
   Una consulta tarda unos 11–15 s con el modelo local (p95 de #184). La primera tarda más, porque Ollama carga el modelo.
 

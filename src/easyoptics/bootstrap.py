@@ -101,6 +101,7 @@ from easyoptics.infrastructure.ollama_reranker import (
     OFFICIAL_INSTRUCTION,
     OllamaReranker,
 )
+from easyoptics.infrastructure.pattern_personal_data import PatternPersonalDataDetector
 from easyoptics.infrastructure.pdf_loader import PdfMinerLoader
 from easyoptics.infrastructure.regression_config import load_regression_config
 from easyoptics.infrastructure.vector_retriever import PostgresVectorRetriever
@@ -177,7 +178,11 @@ def build_answer_use_case(
     retriever = build_vector_retriever(
         engine, embedding_model=embedding_model, use_active_model=True
     )
-    return AnswerQuestionUseCase(retriever, build_llm_client(environ))
+    return AnswerQuestionUseCase(
+        retriever,
+        build_llm_client(environ),
+        personal_data_detector=PatternPersonalDataDetector(),
+    )
 
 
 def serve_api() -> None:
@@ -592,7 +597,9 @@ def build_run_evaluation_cli_use_case(
             raise ValueError("--answers needs a retriever: pass an embedding model")
 
         def make_answer_use_case(base: ChunkRetriever) -> AnswerQuestionUseCase:
-            return AnswerQuestionUseCase(base, llm)
+            return AnswerQuestionUseCase(
+                base, llm, personal_data_detector=PatternPersonalDataDetector()
+            )
 
         answer_provider = AnswerUseCaseProvider(
             retriever,
