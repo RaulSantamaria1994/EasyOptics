@@ -1,6 +1,6 @@
 # EasyOptics
 
-> ⚠️ EasyOptics ofrece información de referencia para ópticos-optometristas, extraída de guías clínicas y fichas técnicas de fabricantes. No diagnostica ni recomienda tratamientos o productos para pacientes concretos, y no sustituye el juicio profesional. No introduzcas datos de pacientes. Comprueba siempre las fuentes citadas.
+> ⚠️ EasyOptics ofrece información de referencia para ópticos-optometristas, extraída de guías clínicas y fichas técnicas de fabricantes. Las respuestas las genera un sistema de inteligencia artificial. No diagnostica ni recomienda tratamientos o productos para pacientes concretos, y no sustituye el juicio profesional. No introduzcas datos de pacientes. Comprueba siempre las fuentes citadas.
 
 EasyOptics es un asistente RAG (generación aumentada por recuperación) para ópticos-optometristas, nunca para pacientes. Tiene tres funciones:
 
@@ -27,12 +27,13 @@ Cada documento se enlaza cuando se crea. Los que aún no existen se indican con 
 - [Constitución del proyecto](docs/CONSTITUTION.md)
 - Guía para agentes y para contribuir: [AGENTS.md](AGENTS.md) y [CONTRIBUTING.md](CONTRIBUTING.md)
 - Comandos, estilo y configuración de GitHub: [docs/COMMANDS.md](docs/COMMANDS.md), [docs/STYLE.md](docs/STYLE.md) y [docs/GITHUB-SETTINGS.md](docs/GITHUB-SETTINGS.md)
-- Arquitectura, decisiones (ADR) y modelo de datos: `docs/ARCHITECTURE.md`, `docs/adr/` y `docs/DATA-MODEL.md` (F0-06)
-- Cumplimiento normativo (AI Act, protección de datos, MDR, derechos de autor, licencias y fuentes): `docs/compliance/` (F0-07 a F0-09)
-- Ficha del sistema: `docs/SYSTEM-CARD.md` (F0-07)
-- Seguridad: `docs/security/THREAT-MODEL.md` y `SECURITY.md` (F0-10)
-- Plan de evaluación: `docs/EVALUATION.md` (F0-11)
+- [Arquitectura](docs/ARCHITECTURE.md), [decisiones (ADR)](docs/adr/) y [modelo de datos](docs/DATA-MODEL.md)
+- [Cumplimiento normativo](docs/compliance/README.md): [AI Act](docs/compliance/AI-ACT.md), [protección de datos](docs/compliance/DPIA.md) [producto sanitario (MDR)](docs/compliance/MDR.md), [derechos de autor](docs/compliance/COPYRIGHT.md), [licencias](docs/compliance/LICENSING.md) y [fuentes de datos](docs/compliance/DATA-SOURCES.md)
+- [Índice de requisitos](docs/REQUIREMENTS.md) y [funcionalidades](docs/features/README.md)
+- [Ficha del sistema](docs/SYSTEM-CARD.md)
+- Seguridad: [modelo de amenazas](docs/security/THREAT-MODEL.md) y [política de seguridad](SECURITY.md)
+- [Plan de evaluación](docs/EVALUATION.md)
 
 ## Licencia
 
-El código se publica bajo licencia MIT. Consulta [LICENSE](LICENSE).
+El código se publica bajo licencia MIT. Consulta [LICENSE](LICENSE). Los documentos de terceros que consulta EasyOptics no se incluyen en el repositorio y tienen sus propias licencias: consulta [NOTICE](NOTICE).

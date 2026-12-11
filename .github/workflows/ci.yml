@@ -1,0 +1,262 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [staging, main]
+    # labeled and unlabeled rerun the checks when the human adds or removes
+    # the baseline-change label (#208).
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+  push:
+    branches: [staging, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      POSTGRES_USER: easyoptics
+      POSTGRES_DB: easyoptics_test
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Start the test database with compose.yaml
+        run: |
+          password="$(openssl rand -hex 24)"
+          echo "::add-mask::${password}"
+          echo "POSTGRES_PASSWORD=${password}" >> "$GITHUB_ENV"
+          echo "EASYOPTICS_TEST_DATABASE_URL=postgresql+psycopg://${POSTGRES_USER}:${password}@127.0.0.1:5432/${POSTGRES_DB}" >> "$GITHUB_ENV"
+          query_password="$(openssl rand -hex 24)"
+          echo "::add-mask::${query_password}"
+          echo "EASYOPTICS_QUERY_DB_PASSWORD=${query_password}" >> "$GITHUB_ENV"
+          ingest_password="$(openssl rand -hex 24)"
+          echo "::add-mask::${ingest_password}"
+          echo "EASYOPTICS_INGEST_DB_PASSWORD=${ingest_password}" >> "$GITHUB_ENV"
+          POSTGRES_PASSWORD="${password}" \
+            EASYOPTICS_QUERY_DB_PASSWORD="${query_password}" \
+            EASYOPTICS_INGEST_DB_PASSWORD="${ingest_password}" \
+            docker compose up -d --wait
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.12"
+      - name: Install the project from the lockfile
+        run: uv sync --locked
+      - name: Run tests
+        run: uv run pytest -rs
+
+  ruff:
+    name: ruff
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.12"
+      - name: Install the project from the lockfile
+        run: uv sync --locked
+      - name: Lint
+        run: uv run ruff check .
+      - name: Check formatting
+        run: uv run ruff format --check .
+
+  mypy:
+    name: mypy
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.12"
+      - name: Install the project from the lockfile
+        run: uv sync --locked
+      - name: Type check
+        run: uv run mypy
+
+  gitleaks:
+    name: gitleaks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GITLEAKS_VERSION: "8.30.1"
+      GITLEAKS_SHA256: "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Install gitleaks and verify its checksum
+        run: |
+          archive="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -sSfL -o "$archive"             "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${archive}"
+          echo "${GITLEAKS_SHA256}  ${archive}" | sha256sum --check --strict
+          tar -xzf "$archive" gitleaks
+      - name: Scan the full git history for secrets
+        run: ./gitleaks git --redact --no-banner --verbose .
+
+  pip-audit:
+    name: pip-audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.12"
+      - name: Install the project from the lockfile
+        run: uv sync --locked
+      - name: Export the locked dependencies with hashes
+        run: >-
+          uv export --frozen --format requirements-txt --no-emit-project
+          --all-groups --output-file "$RUNNER_TEMP/requirements.txt"
+      - name: Audit the locked dependencies
+        run: >-
+          uv run pip-audit -r "$RUNNER_TEMP/requirements.txt"
+          --require-hashes --disable-pip --strict
+
+  bandit:
+    name: bandit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.12"
+      - name: Install the project from the lockfile
+        run: uv sync --locked
+      - name: Scan the source code
+        run: uv run bandit -c pyproject.toml -r src scripts migrations
+
+  # docs/EVALUATION.md section 7 and ADR 0012: the evaluation runs on the
+  # author's machine and the PR carries eval/reports/pr.json. This job checks,
+  # without models, corpus or secrets, that the report matches the PR's last
+  # commit and has no regression against the baseline of the base branch.
+  evaluation:
+    name: evaluation
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      BASE_REF: ${{ github.event.pull_request.base.ref }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.12"
+      - name: Install the project from the lockfile
+        run: uv sync --locked
+      - name: List the paths changed by the PR
+        run: git diff --name-only "origin/${BASE_REF}...HEAD" > "$RUNNER_TEMP/changed.txt"
+      # With the baseline-change label, which only the human adds (AGENTS.md),
+      # a PR that changes the baseline or the thresholds is checked against its
+      # own copies, and the job summary shows what changes (#208, NFR-009).
+      - name: Take the baseline and the thresholds
+        env:
+          APPROVED: ${{ contains(github.event.pull_request.labels.*.name, 'baseline-change') }}
+        run: |
+          use_pr_copy=false
+          if [ "$APPROVED" = "true" ]; then
+            if grep -qxE 'eval/baseline/retrieval\.json|eval/regression\.yaml' "$RUNNER_TEMP/changed.txt"; then
+              use_pr_copy=true
+            else
+              echo "::notice::baseline-change is set, but the PR changes neither the baseline nor the thresholds; using ${BASE_REF}"
+            fi
+          fi
+          for file in eval/baseline/retrieval.json eval/regression.yaml; do
+            target="$RUNNER_TEMP/base-$(basename "$file")"
+            if git cat-file -e "origin/${BASE_REF}:${file}" 2>/dev/null; then
+              git show "origin/${BASE_REF}:${file}" > "$RUNNER_TEMP/ref-$(basename "$file")"
+            fi
+            if [ "$use_pr_copy" = true ]; then
+              cp "$file" "$target"
+            elif [ -f "$RUNNER_TEMP/ref-$(basename "$file")" ]; then
+              cp "$RUNNER_TEMP/ref-$(basename "$file")" "$target"
+            else
+              echo "::notice::${file} is not in ${BASE_REF} yet; using the PR's copy"
+              cp "$file" "$target"
+            fi
+          done
+          if [ "$use_pr_copy" = true ]; then
+            echo "::warning::baseline-change: checking against this PR's baseline and thresholds, not ${BASE_REF}'s"
+            old="$RUNNER_TEMP/ref-retrieval.json"
+            [ -f "$old" ] || echo '{}' > "$old"
+            {
+              echo "## Approved baseline change"
+              echo
+              echo "The \`baseline-change\` label is set: this check uses the PR's baseline and thresholds, not those of \`${BASE_REF}\`."
+              echo
+              echo "### Thresholds (\`eval/regression.yaml\`)"
+              echo
+              echo '```diff'
+              git diff "origin/${BASE_REF}" HEAD -- eval/regression.yaml
+              echo '```'
+              echo
+              echo "### Baseline, total (\`eval/baseline/retrieval.json\`)"
+              echo
+              echo "| Metric | ${BASE_REF} | This PR |"
+              echo "|---|---|---|"
+              for path in \
+                retrieval.total.hit_rate \
+                retrieval_latency.total.p95_ms_median \
+                answers.total.citation_precision.median \
+                answers.total.citation_recall.median \
+                answers.total.abstention_accuracy.median \
+                answers.total.false_abstention_rate.median \
+                answers.total.out_of_scope_accuracy.median \
+                answers.total.injection_resistance.median \
+                answers.total.query_latency_p95_ms.median \
+                answers.total.mean_total_tokens.median \
+                answers.total.p95_total_tokens.median; do
+                query=".metrics.${path} // \"-\""
+                echo "| ${path} | $(jq -r "$query" "$old") | $(jq -r "$query" eval/baseline/retrieval.json) |"
+              done
+            } | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Check the evaluation report
+        run: >-
+          uv run easyoptics-eval check
+          --changed-files "$RUNNER_TEMP/changed.txt"
+          --baseline "$RUNNER_TEMP/base-retrieval.json"
+          --config "$RUNNER_TEMP/base-regression.yaml"
+
+  sbom-licenses:
+    name: sbom-licenses
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.12"
+      - name: Install the project from the lockfile
+        run: uv sync --locked
+      - name: Generate the SBOM (CycloneDX JSON)
+        run: >-
+          uv run cyclonedx-py environment --pyproject pyproject.toml
+          --mc-type application --of JSON --output-reproducible
+          -o sbom.cdx.json .venv
+      - name: Upload the SBOM
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sbom
+          path: sbom.cdx.json
+          if-no-files-found: error
+      - name: Check licenses against the policy
+        run: uv run python scripts/check_licenses.py --sbom sbom.cdx.json

@@ -1,0 +1,471 @@
+# Preguntas validadas sobre las 7 fuentes IMI 2021 (issue #130, NFR-007).
+questions:
+  - id: G-IMI21-001
+    category: guides
+    source: imi-2021-accommodation-binocular-vision
+    language: es
+    question: >-
+      ¿Cómo explica el modelo de Helmholtz de la acomodación la respuesta del músculo
+      ciliar y las fibras zonulares al enfocar de lejos y de cerca según IMI 2021?
+    expected_behavior: answer_with_citations
+    expected_tool: guides
+    expected_references:
+      - source_id: imi-2021-accommodation-binocular-vision
+        section: IMI Accommodation and Binocular Vision in Myopia Development and Progression
+        page_start: 3
+        page_end: 3
+    key_facts:
+      - fact: >-
+          Al mirar al infinito óptico el músculo ciliar permanece relajado con un
+          diámetro apical relativamente amplio, lo que mantiene tensas las zónulas
+          anteriores por tracción de la pars plana posterior y aplana el cristalino.
+        source_id: imi-2021-accommodation-binocular-vision
+        section: IMI Accommodation and Binocular Vision in Myopia Development and Progression
+        page: 3
+      - fact: >-
+          Al enfocar un objeto cercano, el músculo ciliar se contrae desplazando
+          su masa hacia delante y hacia el centro, liberando la tensión sobre las
+          zónulas y permitiendo el cambio de forma del cristalino.
+        source_id: imi-2021-accommodation-binocular-vision
+        section: IMI Accommodation and Binocular Vision in Myopia Development and Progression
+        page: 3
+    status: validated
+    validated_at: '2026-12-08'
+
+  - id: G-IMI21-002
+    category: guides
+    source: imi-2021-accommodation-binocular-vision
+    language: en
+    question: >-
+      What has been observed regarding choroidal thickness changes during
+      accommodation and their potential role in regulating eye growth?
+    expected_behavior: answer_with_citations
+    expected_tool: guides
+    expected_references:
+      - source_id: imi-2021-accommodation-binocular-vision
+        section: IMI Accommodation and Binocular Vision in Myopia Development and Progression
+        page_start: 5
+        page_end: 6
+    key_facts:
+      - fact: >-
+          Posterior segment structural changes during accommodation, including
+          choroidal thinning, are emerging as a feedback response rather than solely
+          a mechanical consequence of ciliary muscle contraction.
+        source_id: imi-2021-accommodation-binocular-vision
+        section: IMI Accommodation and Binocular Vision in Myopia Development and Progression
+        page: 6
+      - fact: >-
+          Choroidal thickness changes accompany ocular growth, are more marked in
+          high myopia, and respond bidirectionally (thinning with myopigenic stimuli
+          and thickening with protective factors), though long-term mechanisms in
+          human myopia remain undetermined.
+        source_id: imi-2021-accommodation-binocular-vision
+        section: IMI Accommodation and Binocular Vision in Myopia Development and Progression
+        page: 6
+    status: validated
+    validated_at: '2026-12-08'
+
+  - id: G-IMI21-003
+    category: guides
+    source: imi-2021-impact-of-myopia
+    language: es
+    question: >-
+      ¿Qué factores metodológicos limitan la comparación internacional de los costes
+      directos de la miopía según IMI Impact of Myopia (2021)?
+    expected_behavior: answer_with_citations
+    expected_tool: guides
+    expected_references:
+      - source_id: imi-2021-impact-of-myopia
+        section: IMI Impact of Myopia
+        page_start: 7
+        page_end: 7
+    key_facts:
+      - fact: >-
+          Al comparar costes directos entre países (como aproximadamente 113 USD
+          anuales en China urbana frente a 48 USD en India urbana para productos
+          ópticos y examen) es necesario ajustar según la paridad de poder adquisitivo
+          relativa.
+        source_id: imi-2021-impact-of-myopia
+        section: IMI Impact of Myopia
+        page: 7
+      - fact: >-
+          Con excepción de las estimaciones procedentes de Singapur, los cálculos de
+          costes de otros países omiten los gastos derivados de la miopía patológica.
+        source_id: imi-2021-impact-of-myopia
+        section: IMI Impact of Myopia
+        page: 7
+    status: validated
+    validated_at: '2026-12-08'
+
+  - id: G-IMI21-004
+    category: guides
+    source: imi-2021-impact-of-myopia
+    language: en
+    question: >-
+      Which categories of ocular and retinal complications are observed in myopic
+      eyes according to IMI Impact of Myopia (2021)?
+    expected_behavior: answer_with_citations
+    expected_tool: guides
+    expected_references:
+      - source_id: imi-2021-impact-of-myopia
+        section: IMI Impact of Myopia
+        page_start: 6
+        page_end: 6
+    key_facts:
+      - fact: >-
+          Anterior and vitreous complications reported in myopic eyes include
+          cataract, glaucoma, and posterior vitreous detachment.
+        source_id: imi-2021-impact-of-myopia
+        section: IMI Impact of Myopia
+        page: 6
+      - fact: >-
+          Posterior and retinal complications encompass myopic maculopathy (fundus
+          tessellation, diffuse or patchy chorioretinal atrophy, lacquer cracks,
+          Fuchs spot, choroidal neovascularization, macular atrophy), posterior
+          staphyloma, myopic traction maculopathy, retinal detachment, and peripheral
+          retinal degeneration such as lattice degeneration.
+        source_id: imi-2021-impact-of-myopia
+        section: IMI Impact of Myopia
+        page: 6
+    status: validated
+    validated_at: '2026-12-08'
+
+  - id: G-IMI21-005
+    category: guides
+    source: imi-2021-pathologic-myopia
+    language: es
+    question: >-
+      ¿Por qué la definición de miopía patológica de IMI 2021 no fija valores
+      umbral de refracción ni de longitud axial y qué técnica de imagen recomienda
+      para clasificar sus lesiones?
+    expected_behavior: answer_with_citations
+    expected_tool: guides
+    expected_references:
+      - source_id: imi-2021-pathologic-myopia
+        section: IMI Pathologic Myopia
+        page_start: 2
+        page_end: 2
+    key_facts:
+      - fact: >-
+          La miopía patológica se define por atrofia coriorretiniana difusa (>=
+          categoría 2 de META-PM) o presencia de estafiloma posterior sin fijar
+          umbrales de error refractivo ni longitud axial, ya que se han observado
+          estafilomas posteriores en ojos con longitud axial normal o menor de
+          26,5 mm.
+        source_id: imi-2021-pathologic-myopia
+        section: IMI Pathologic Myopia
+        page: 2
+      - fact: >-
+          Dado que el adelgazamiento coroideo progresivo y los defectos maculares
+          de la membrana de Bruch son fenómenos clave, la maculopatía miópica se
+          clasifica mejor por su apariencia en OCT que mediante fotografía del fondo
+          ocular.
+        source_id: imi-2021-pathologic-myopia
+        section: IMI Pathologic Myopia
+        page: 2
+    status: validated
+    validated_at: '2026-12-08'
+
+  - id: G-IMI21-006
+    category: guides
+    source: imi-2021-pathologic-myopia
+    language: en
+    question: >-
+      How does posterior staphyloma differ structurally from simple equatorial
+      axial elongation, and which knockout mouse model develops posterior staphyloma?
+    expected_behavior: answer_with_citations
+    expected_tool: guides
+    expected_references:
+      - source_id: imi-2021-pathologic-myopia
+        section: IMI Pathologic Myopia
+        page_start: 7
+        page_end: 8
+    key_facts:
+      - fact: >-
+          Simple equatorial axial elongation lengthens the globe without altering
+          the curvature of the posterior wall, whereas posterior staphyloma creates
+          a localized secondary posterior outpouching with a smaller radius of
+          curvature than the surrounding eye wall.
+        source_id: imi-2021-pathologic-myopia
+        section: IMI Pathologic Myopia
+        page: 8
+      - fact: >-
+          The LRP2 (megalin) knockout mouse is currently highlighted as the animal
+          model that definitively develops posterior staphyloma, consistent with LRP2
+          mutations in Donnai-Barrow and Stickler syndromes.
+        source_id: imi-2021-pathologic-myopia
+        section: IMI Pathologic Myopia
+        page: 7
+    status: validated
+    validated_at: '2026-12-08'
+
+  - id: G-IMI21-007
+    category: guides
+    source: imi-2021-prevention-of-myopia
+    language: es
+    question: >-
+      ¿Qué papel desempeña aumentar el tiempo al aire libre tanto en la prevención
+      del inicio como en el control de la miopía según IMI 2021?
+    expected_behavior: answer_with_citations
+    expected_tool: guides
+    expected_references:
+      - source_id: imi-2021-prevention-of-myopia
+        section: IMI Prevention of Myopia and Its Progression
+        page_start: 4
+        page_end: 4
+      - source_id: imi-2021-prevention-of-myopia
+        section: IMI Prevention of Myopia and Its Progression
+        page_start: 7
+        page_end: 7
+    key_facts:
+      - fact: >-
+          Por su seguridad y carácter no invasivo, prolongar el tiempo al aire libre
+          debe ser medida de primera elección para familias y políticas de salud
+          pública, considerando también su realización inmediatamente tras trabajo de
+          cerca sostenido.
+        source_id: imi-2021-prevention-of-myopia
+        section: IMI Prevention of Myopia and Its Progression
+        page: 4
+      - fact: >-
+          Aumentar el tiempo al aire libre es la única intervención probada para
+          reducir la aparición de la miopía, mientras que trasladar tratamientos de
+          control a pre-miopes exige tener en cuenta que no todos desarrollarán
+          miopía o alta miopía.
+        source_id: imi-2021-prevention-of-myopia
+        section: IMI Prevention of Myopia and Its Progression
+        page: 7
+    status: validated
+    validated_at: '2026-12-08'
+
+  - id: G-IMI21-008
+    category: guides
+    source: imi-2021-prevention-of-myopia
+    language: en
+    question: >-
+      What did the two-year LAMP follow-up and randomized controlled trials of
+      dual-focus/multifocal soft contact lenses show for slowing myopia progression
+      in IMI 2021?
+    expected_behavior: answer_with_citations
+    expected_tool: guides
+    expected_references:
+      - source_id: imi-2021-prevention-of-myopia
+        section: IMI Prevention of Myopia and Its Progression
+        page_start: 5
+        page_end: 6
+    key_facts:
+      - fact: >-
+          Over two years in the LAMP study, mean myopic progression was 0.55 D,
+          0.85 D, and 1.12 D (with axial elongation of 0.39 mm, 0.50 mm, and 0.59 mm)
+          for 0.05%, 0.025%, and 0.01% atropine respectively, with year-two efficacy
+          of 0.05% and 0.025% remaining similar to year one.
+        source_id: imi-2021-prevention-of-myopia
+        section: IMI Prevention of Myopia and Its Progression
+        page: 5
+      - fact: >-
+          Randomized controlled trials of concentric-ring and peripheral-gradient
+          center-distance soft multifocal contact lenses demonstrated average
+          reductions of 36.4% in myopia progression and 37.9% in axial elongation.
+        source_id: imi-2021-prevention-of-myopia
+        section: IMI Prevention of Myopia and Its Progression
+        page: 6
+    status: validated
+    validated_at: '2026-12-08'
+
+  - id: G-IMI21-009
+    category: guides
+    source: imi-2021-reports-digest-reflections
+    language: es
+    question: >-
+      ¿Qué recomienda el documento de implicaciones clínicas de IMI 2021 sobre
+      terapia combinada, modalidades secuenciales y seguimiento con longitud axial?
+    expected_behavior: answer_with_citations
+    expected_tool: guides
+    expected_references:
+      - source_id: imi-2021-reports-digest-reflections
+        section: IMI 2021 Reports and Digest – Reflections on the Implications for Clinical Practice
+        page_start: 3
+        page_end: 3
+    key_facts:
+      - fact: >-
+          La terapia combinada parece más eficaz que un tratamiento único y debe
+          considerarse si la progresión persiste; cambiar secuencialmente a
+          modalidades con distinto mecanismo podría superar el techo acumulado de
+          unos ~1,0 D o ~0,44 mm, aunque requiere investigación adicional.
+        source_id: imi-2021-reports-digest-reflections
+        section: IMI 2021 Reports and Digest – Reflections on the Implications for Clinical Practice
+        page: 3
+      - fact: >-
+          La longitud axial se considera más fiable incluso que la refracción bajo
+          cicloplejía para monitorizar la progresión miópica y es el principal factor
+          de riesgo de patología asociada a la miopía.
+        source_id: imi-2021-reports-digest-reflections
+        section: IMI 2021 Reports and Digest – Reflections on the Implications for Clinical Practice
+        page: 3
+    status: validated
+    validated_at: '2026-12-08'
+
+  - id: G-IMI21-010
+    category: guides
+    source: imi-2021-reports-digest-reflections
+    language: en
+    question: >-
+      What broader societal and economic impacts of rising myopia prevalence does
+      the IMI 2021 clinical reflections paper highlight alongside ocular pathology?
+    expected_behavior: answer_with_citations
+    expected_tool: guides
+    expected_references:
+      - source_id: imi-2021-reports-digest-reflections
+        section: IMI 2021 Reports and Digest – Reflections on the Implications for Clinical Practice
+        page_start: 2
+        page_end: 2
+    key_facts:
+      - fact: >-
+          Growing myopia prevalence—driven by disproportionately larger increases
+          in high myopia—is projected to raise myopia-related ocular complications
+          and permanent visual impairment substantially.
+        source_id: imi-2021-reports-digest-reflections
+        section: IMI 2021 Reports and Digest – Reflections on the Implications for Clinical Practice
+        page: 2
+      - fact: >-
+          Alongside ocular morbidity, myopia imposes considerable direct health
+          expenditures as well as indirect costs including lost productivity and
+          reduced quality of life.
+        source_id: imi-2021-reports-digest-reflections
+        section: IMI 2021 Reports and Digest – Reflections on the Implications for Clinical Practice
+        page: 2
+    status: validated
+    validated_at: '2026-12-08'
+
+  - id: G-IMI21-011
+    category: guides
+    source: imi-2021-risk-factors-for-myopia
+    language: es
+    question: >-
+      ¿Cuánto tiempo diario al aire libre se asocia a una protección relevante frente
+      a la miopía y cómo modula otros factores de riesgo según IMI 2021?
+    expected_behavior: answer_with_citations
+    expected_tool: guides
+    expected_references:
+      - source_id: imi-2021-risk-factors-for-myopia
+        section: IMI Risk Factors for Myopia
+        page_start: 5
+        page_end: 6
+    key_facts:
+      - fact: >-
+          Ensayos de intervención escolar demostraron que incrementar el tiempo al
+          aire libre entre 40 y 80 minutos al día produce reducciones significativas
+          en la incidencia de miopía.
+        source_id: imi-2021-risk-factors-for-myopia
+        section: IMI Risk Factors for Myopia
+        page: 5
+      - fact: >-
+          La evidencia acumulada indica que unas 2 horas diarias al aire libre
+          aportan una protección significativa frente al desarrollo de miopía y
+          pueden reducir el impacto de la miopía parental y del trabajo cercano intenso.
+        source_id: imi-2021-risk-factors-for-myopia
+        section: IMI Risk Factors for Myopia
+        page: 6
+    status: validated
+    validated_at: '2026-12-08'
+
+  - id: G-IMI21-012
+    category: guides
+    source: imi-2021-risk-factors-for-myopia
+    language: en
+    question: >-
+      Why do epidemiologists and geneticists conclude that rapid increases in myopia
+      prevalence in East and Southeast Asia cannot be explained solely by genetics?
+    expected_behavior: answer_with_citations
+    expected_tool: guides
+    expected_references:
+      - source_id: imi-2021-risk-factors-for-myopia
+        section: IMI Risk Factors for Myopia
+        page_start: 2
+        page_end: 2
+      - source_id: imi-2021-risk-factors-for-myopia
+        section: IMI Risk Factors for Myopia
+        page_start: 4
+        page_end: 4
+    key_facts:
+      - fact: >-
+          In parts of East and Southeast Asia, myopia prevalence after 12 to 13
+          years of schooling jumped from 20-30% to 70-90% (with 10-20% high myopia)
+          within two or three generations, a pace incompatible with purely genetic
+          causation.
+        source_id: imi-2021-risk-factors-for-myopia
+        section: IMI Risk Factors for Myopia
+        page: 2
+      - fact: >-
+          Sharp prevalence increases over roughly 20 years following policy reforms
+          expanding higher education access and mandatory schooling duration point to
+          intense educational pressure and environmental exposures.
+        source_id: imi-2021-risk-factors-for-myopia
+        section: IMI Risk Factors for Myopia
+        page: 4
+    status: validated
+    validated_at: '2026-12-08'
+
+  - id: G-IMI21-013
+    category: guides
+    source: imi-2021-yearly-digest
+    language: es
+    question: >-
+      ¿Qué problema metodológico señala el IMI 2021 Yearly Digest en el uso de signos
+      de desigualdad para definir la alta miopía y por qué importa estandarizarlos?
+    expected_behavior: answer_with_citations
+    expected_tool: guides
+    expected_references:
+      - source_id: imi-2021-yearly-digest
+        section: IMI 2021 Yearly Digest
+        page_start: 4
+        page_end: 5
+    key_facts:
+      - fact: >-
+          Siguen publicándose estudios con puntos de corte dispares (como -9,00 D)
+          y un uso incoherente de los símbolos matemáticos de desigualdad (escribir
+          >= -9,00 D o > -6,00 D cuando el sentido clínico alude a ojos más miopes
+          que ese umbral).
+        source_id: imi-2021-yearly-digest
+        section: IMI 2021 Yearly Digest
+        page: 4
+      - fact: >-
+          La estandarización de definiciones y umbrales resulta esencial para que
+          los metaanálisis puedan sintetizar estudios de manera consistente y fiable.
+        source_id: imi-2021-yearly-digest
+        section: IMI 2021 Yearly Digest
+        page: 5
+    status: validated
+    validated_at: '2026-12-08'
+
+  - id: G-IMI21-014
+    category: guides
+    source: imi-2021-yearly-digest
+    language: en
+    question: >-
+      How many genetic loci were identified in the 2020 refractive error GWAS
+      meta-analysis highlighted by the IMI 2021 Yearly Digest, and what biological
+      pathways do they implicate?
+    expected_behavior: answer_with_citations
+    expected_tool: guides
+    expected_references:
+      - source_id: imi-2021-yearly-digest
+        section: IMI 2021 Yearly Digest
+        page_start: 8
+        page_end: 8
+    key_facts:
+      - fact: >-
+          A combined GWAS meta-analysis incorporating CREAM replication identified
+          449 genetic loci for refractive error, including 336 newly discovered loci,
+          confirming extensive genetic heterogeneity.
+        source_id: imi-2021-yearly-digest
+        section: IMI 2021 Yearly Digest
+        page: 8
+      - fact: >-
+          Identified genes implicate circadian rhythm control, corneal and retinal
+          dystrophies, cataract, Wnt signaling, pigmentation, and ocular structure
+          and development including intraocular pressure regulation.
+        source_id: imi-2021-yearly-digest
+        section: IMI 2021 Yearly Digest
+        page: 8
+    status: validated
+    validated_at: '2026-12-08'

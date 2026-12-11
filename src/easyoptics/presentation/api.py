@@ -1,0 +1,134 @@
+"""HTTP API: health and guideline questions (HU-001-04, HU-004-06).
+
+The API listens only on 127.0.0.1 (SEC-001); `bootstrap.py` sets the host.
+"""
+
+from typing import Literal, Protocol
+
+from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+from easyoptics.application.answering import AnswerView
+
+# The three response types of FR-003. `catalog_results` belongs to F6.
+ResponseTypeValue = Literal["answer_with_citations", "abstention", "out_of_scope"]
+
+
+class QuestionAnswerer(Protocol):
+    """What the endpoint needs from `AnswerQuestionUseCase`."""
+
+    def ask(self, question: str) -> AnswerView:
+        """Answer a question with notice, type and AI marking, or abstain."""
+        ...
+
+
+class _Schema(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+
+class QuestionIn(_Schema):
+    """Request body of `POST /questions`. Length limits arrive in F8 (SEC-002)."""
+
+    question: str = Field(min_length=1)
+
+    @field_validator("question")
+    @classmethod
+    def _not_blank(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("question must not be blank")
+        return value
+
+
+class CitationOut(_Schema):
+    """Document, section and pages of a retrieved fragment."""
+
+    source_id: str
+    section: list[str]
+    page_start: int
+    page_end: int
+
+
+class ClaimOut(_Schema):
+    """One claim of the answer with its verified citations."""
+
+    text: str
+    citations: list[CitationOut]
+
+
+class AiMarkingOut(_Schema):
+    """Machine-readable AI marking (CMP-009)."""
+
+    ai_generated: bool
+    system: str
+    model: str | None
+    prompt_version: str | None
+
+
+class AnswerOut(_Schema):
+    """Response body of `POST /questions` (FR-001, FR-003, CMP-008, CMP-009)."""
+
+    type: ResponseTypeValue
+    notice: str
+    answer: str
+    claims: list[ClaimOut]
+    ai_marking: AiMarkingOut
+
+
+def _to_schema(view: AnswerView) -> AnswerOut:
+    """Validate the outgoing view with the response schema (SEC-005)."""
+    return AnswerOut.model_validate(
+        {
+            "type": view.response_type.value,
+            "notice": view.notice,
+            "answer": view.answer,
+            "claims": [
+                {
+                    "text": claim.text,
+                    "citations": [
+                        {
+                            "source_id": cited.source_id,
+                            "section": list(cited.section_path),
+                            "page_start": cited.page_start,
+                            "page_end": cited.page_end,
+                        }
+                        for cited in claim.citations
+                    ],
+                }
+                for claim in view.claims
+            ],
+            "ai_marking": {
+                "ai_generated": view.ai_marking.ai_generated,
+                "system": view.ai_marking.system,
+                "model": view.ai_marking.model,
+                "prompt_version": view.ai_marking.prompt_version,
+            },
+        }
+    )
+
+
+def create_app(answerer: QuestionAnswerer) -> FastAPI:
+    """Build the API around the question use case.
+
+    The OpenAPI schema is not served, which also turns off /docs and /redoc.
+    """
+    app = FastAPI(title="EasyOptics", openapi_url=None)
+
+    @app.get("/health")
+    def health() -> dict[str, str]:
+        """Report that the API is up. It does not check the database."""
+        return {"status": "ok"}
+
+    @app.post("/questions")
+    def ask(body: QuestionIn) -> AnswerOut:
+        """Answer a guideline question with citations, or abstain (article II).
+
+        A failure of retrieval or of the LLM returns 503 without internal
+        details, and the question is not logged (#181, article VI).
+        """
+        try:
+            view = answerer.ask(body.question)
+        except Exception as exc:  # noqa: BLE001 - adapters raise their own errors
+            raise HTTPException(status_code=503, detail="service unavailable") from exc
+        return _to_schema(view)
+
+    return app

@@ -1,0 +1,472 @@
+# Preguntas validadas sobre las 7 fuentes IMI 2023 (issue #131, NFR-007).
+questions:
+  - id: G-IMI23-001
+    category: guides
+    source: imi-2023-digest
+    language: es
+    question: >-
+      ¿Por qué destaca el IMI 2023 Digest el concepto de premiopía y cuál es
+      el estado refractivo más frecuente en niños en edad preescolar?
+    expected_behavior: answer_with_citations
+    expected_tool: guides
+    expected_references:
+      - source_id: imi-2023-digest
+        section: IMI 2023 Digest
+        page_start: 3
+        page_end: 3
+    key_facts:
+      - fact: >-
+          En escolares la emetropía suele ser un estado transitorio porque casi
+          todos los adultos miopes pasaron por ella, y el concepto de premiopía
+          refleja esa transición dinámica hacia la miopía.
+        source_id: imi-2023-digest
+        section: IMI 2023 Digest
+        page: 3
+      - fact: >-
+          Según la refracción bajo cicloplejía, la premiopía constituye el estado
+          refractivo más frecuente en niños en edad preescolar.
+        source_id: imi-2023-digest
+        section: IMI 2023 Digest
+        page: 3
+    status: validated
+    validated_at: '2026-12-08'
+
+  - id: G-IMI23-002
+    category: guides
+    source: imi-2023-digest
+    language: en
+    question: >-
+      What retinal pathways and dopamine-related mechanisms have experimental
+      myopia studies linked to melanopsin (OPN4) and ON-pathway signaling in
+      the IMI 2023 Digest?
+    expected_behavior: answer_with_citations
+    expected_tool: guides
+    expected_references:
+      - source_id: imi-2023-digest
+        section: IMI 2023 Digest
+        page_start: 6
+        page_end: 7
+    key_facts:
+      - fact: >-
+          Knockout mice lacking melanopsin (OPN4) or ipRGCs exhibited lower retinal
+          dopamine signaling and greater form-deprivation myopia that was
+          partially reversed by systemic L-DOPA, supporting a role for melanopsin
+          in refractive development.
+        source_id: imi-2023-digest
+        section: IMI 2023 Digest
+        page: 6
+      - fact: >-
+          Disrupting the retinal ON pathway caused greater deficits in visual
+          function and dopamine signaling than OFF-pathway disruption, consistent
+          with short-wavelength cones possessing ON bipolar cells but lacking OFF
+          bipolars.
+        source_id: imi-2023-digest
+        section: IMI 2023 Digest
+        page: 7
+    status: validated
+    validated_at: '2026-12-08'
+
+  - id: G-IMI23-003
+    category: guides
+    source: imi-2023-dynamic-choroid
+    language: es
+    question: >-
+      ¿Qué magnitud tienen los cambios del grosor coroideo humano y qué prácticas
+      de OCT recomienda IMI 2023 para medirlos con precisión?
+    expected_behavior: answer_with_citations
+    expected_tool: guides
+    expected_references:
+      - source_id: imi-2023-dynamic-choroid
+        section: "IMI—The Dynamic Choroid: New Insights, Challenges, and Potential Significance for Human Myopia"
+        page_start: 2
+        page_end: 2
+      - source_id: imi-2023-dynamic-choroid
+        section: "IMI—The Dynamic Choroid: New Insights, Challenges, and Potential Significance for Human Myopia"
+        page_start: 7
+        page_end: 7
+    key_facts:
+      - fact: >-
+          Los cambios en el grosor coroideo humano son pequeños, del orden de 5 a
+          30 µm (aproximadamente entre el 2 % y el 3 % del grosor medio de la
+          coroides humana), lo que dificulta su cuantificación precisa.
+        source_id: imi-2023-dynamic-choroid
+        section: "IMI—The Dynamic Choroid: New Insights, Challenges, and Potential Significance for Human Myopia"
+        page: 2
+      - fact: >-
+          Para aumentar la precisión se recomienda estandarizar los protocolos de
+          imagen OCT, capturar y promediar múltiples mediciones en una misma sesión
+          y emplear seguimiento ocular en visitas sucesivas.
+        source_id: imi-2023-dynamic-choroid
+        section: "IMI—The Dynamic Choroid: New Insights, Challenges, and Potential Significance for Human Myopia"
+        page: 7
+    status: validated
+    validated_at: '2026-12-08'
+
+  - id: G-IMI23-004
+    category: guides
+    source: imi-2023-dynamic-choroid
+    language: en
+    question: >-
+      Which choroidal structural elements and vascular layers account for
+      choroidal thinning associated with longer axial length according to
+      IMI 2023?
+    expected_behavior: answer_with_citations
+    expected_tool: guides
+    expected_references:
+      - source_id: imi-2023-dynamic-choroid
+        section: "IMI—The Dynamic Choroid: New Insights, Challenges, and Potential Significance for Human Myopia"
+        page_start: 8
+        page_end: 8
+    key_facts:
+      - fact: >-
+          Cross-sectional OCT binarization studies suggest that choroidal
+          thinning associated with longer axial length reflects reductions in
+          vascular luminal area rather than stromal area.
+        source_id: imi-2023-dynamic-choroid
+        section: "IMI—The Dynamic Choroid: New Insights, Challenges, and Potential Significance for Human Myopia"
+        page: 8
+      - fact: >-
+          Several studies report relatively greater thinning in Sattler's and
+          Haller's layers compared with the choriocapillaris.
+        source_id: imi-2023-dynamic-choroid
+        section: "IMI—The Dynamic Choroid: New Insights, Challenges, and Potential Significance for Human Myopia"
+        page: 8
+    status: validated
+    validated_at: '2026-12-08'
+
+  - id: G-IMI23-005
+    category: guides
+    source: imi-2023-editorial
+    language: es
+    question: >-
+      ¿Qué motivo impulsó la publicación de la primera serie de informes IMI en
+      2019 y qué objetivos alcanzó según el editorial de IMI 2023?
+    expected_behavior: answer_with_citations
+    expected_tool: guides
+    expected_references:
+      - source_id: imi-2023-editorial
+        section: White Paper Series 2023
+        page_start: 1
+        page_end: 1
+    key_facts:
+      - fact: >-
+          La serie de 2019 respondió a la creciente necesidad de consenso y guías
+          de manejo clínico ante una evidencia científica cada vez mayor y en
+          ocasiones contradictoria.
+        source_id: imi-2023-editorial
+        section: White Paper Series 2023
+        page: 1
+      - fact: >-
+          Más de 85 expertos multidisciplinares resumieron la evidencia de modelos
+          animales, ensayos clínicos, genética y nuevas tecnologías de control,
+          fijando definiciones, guías clínicas y líneas futuras de investigación.
+        source_id: imi-2023-editorial
+        section: White Paper Series 2023
+        page: 1
+    status: validated
+    validated_at: '2026-12-08'
+
+  - id: G-IMI23-006
+    category: guides
+    source: imi-2023-editorial
+    language: en
+    question: >-
+      Which stakeholder groups and scientific evidence domains were brought
+      together in the IMI consensus framework described in the 2023 Editorial?
+    expected_behavior: answer_with_citations
+    expected_tool: guides
+    expected_references:
+      - source_id: imi-2023-editorial
+        section: White Paper Series 2023
+        page_start: 1
+        page_end: 1
+    key_facts:
+      - fact: >-
+          The IMI convened leading academics, clinicians, industry partners, and
+          other stakeholders, mobilizing more than 85 multidisciplinary experts.
+        source_id: imi-2023-editorial
+        section: White Paper Series 2023
+        page: 1
+      - fact: >-
+          Its white papers synthesized findings from experimental animal models,
+          human clinical trials, genetic research, and myopia-slowing technologies
+          to establish shared definitions and clinical guidance.
+        source_id: imi-2023-editorial
+        section: White Paper Series 2023
+        page: 1
+    status: validated
+    validated_at: '2026-12-08'
+
+  - id: G-IMI23-007
+    category: guides
+    source: imi-2023-global-trends-2022-update
+    language: es
+    question: >-
+      ¿Cómo se diseñó y distribuyó la encuesta global de IMI de 2022 sobre
+      actitudes y estrategias de manejo de la miopía?
+    expected_behavior: answer_with_citations
+    expected_tool: guides
+    expected_references:
+      - source_id: imi-2023-global-trends-2022-update
+        section: IMI—Global Trends in Myopia Management Attitudes and Strategies in Clinical Practice—2022 Update
+        page_start: 2
+        page_end: 3
+    key_facts:
+      - fact: >-
+          Se trató de una encuesta transversal autoadministrada en línea en 13
+          idiomas, abierta entre marzo y noviembre de 2022 y distribuida mediante
+          asociaciones profesionales generales a optometristas, oftalmólogos y
+          ópticos.
+        source_id: imi-2023-global-trends-2022-update
+        section: IMI—Global Trends in Myopia Management Attitudes and Strategies in Clinical Practice—2022 Update
+        page: 2
+      - fact: >-
+          Los datos se agruparon por continente y se analizaron comparaciones entre
+          países cuando un país aportaba una muestra mínima de 30 respuestas.
+        source_id: imi-2023-global-trends-2022-update
+        section: IMI—Global Trends in Myopia Management Attitudes and Strategies in Clinical Practice—2022 Update
+        page: 3
+    status: validated
+    validated_at: '2026-12-08'
+
+  - id: G-IMI23-008
+    category: guides
+    source: imi-2023-global-trends-2022-update
+    language: en
+    question: >-
+      What regional differences in the minimum progression threshold warranting
+      myopia control and in undercorrection use were found in the IMI 2022
+      global survey?
+    expected_behavior: answer_with_citations
+    expected_tool: guides
+    expected_references:
+      - source_id: imi-2023-global-trends-2022-update
+        section: IMI—Global Trends in Myopia Management Attitudes and Strategies in Clinical Practice—2022 Update
+        page_start: 8
+        page_end: 8
+    key_facts:
+      - fact: >-
+          The median progression rate considered sufficient to warrant myopia
+          control was -0.26 to -0.50 D in Australasia and Europe versus -0.51 to
+          -0.75 D in other continents (lower in China and the USA than regional
+          peers, and higher in Spain than the rest of Europe).
+        source_id: imi-2023-global-trends-2022-update
+        section: IMI—Global Trends in Myopia Management Attitudes and Strategies in Clinical Practice—2022 Update
+        page: 8
+      - fact: >-
+          Undercorrection is rarely used as a myopia control strategy worldwide
+          (83.1% never, 14.4% sometimes, dropping to 1% sometimes in Australasia).
+        source_id: imi-2023-global-trends-2022-update
+        section: IMI—Global Trends in Myopia Management Attitudes and Strategies in Clinical Practice—2022 Update
+        page: 8
+    status: validated
+    validated_at: '2026-12-08'
+
+  - id: G-IMI23-009
+    category: guides
+    source: imi-2023-high-myopia-infants-children
+    language: es
+    question: >-
+      ¿En qué cambia la prioridad clínica inicial en lactantes y niños pequeños
+      con alta miopía frente a la miopía escolar convencional según IMI 2023?
+    expected_behavior: answer_with_citations
+    expected_tool: guides
+    expected_references:
+      - source_id: imi-2023-high-myopia-infants-children
+        section: IMI—Management and Investigation of High Myopia in Infants and Young Children
+        page_start: 2
+        page_end: 2
+    key_facts:
+      - fact: >-
+          Los tratamientos habituales de control de la miopía se han evaluado sobre
+          todo en niños de 6 a 16 años con debut tras los 5-6 años.
+        source_id: imi-2023-high-myopia-infants-children
+        section: IMI—Management and Investigation of High Myopia in Infants and Young Children
+        page: 2
+      - fact: >-
+          Cuando la alta miopía (que suele alcanzar <= -6,0 D) aparece en
+          lactantes o niños pequeños, el abordaje diagnóstico, de salud sistémica
+          y visual puede tener mayor prioridad clínica inicial que tratar la
+          progresión.
+        source_id: imi-2023-high-myopia-infants-children
+        section: IMI—Management and Investigation of High Myopia in Infants and Young Children
+        page: 2
+    status: validated
+    validated_at: '2026-12-08'
+
+  - id: G-IMI23-010
+    category: guides
+    source: imi-2023-high-myopia-infants-children
+    language: en
+    question: >-
+      Which diagnostic workup steps beyond cycloplegic refraction does IMI 2023
+      recommend when evaluating high myopia in infants and young children?
+    expected_behavior: answer_with_citations
+    expected_tool: guides
+    expected_references:
+      - source_id: imi-2023-high-myopia-infants-children
+        section: IMI—Management and Investigation of High Myopia in Infants and Young Children
+        page_start: 6
+        page_end: 7
+    key_facts:
+      - fact: >-
+          Biometric assessment after cycloplegic refraction is essential to
+          differentiate corneal, lenticular, axial, or mixed myopia, alongside
+          retinal imaging, electrophysiology, and clinical genetics or pediatric
+          involvement when systemic conditions are suspected.
+        source_id: imi-2023-high-myopia-infants-children
+        section: IMI—Management and Investigation of High Myopia in Infants and Young Children
+        page: 6
+      - fact: >-
+          Full-field electroretinography (ERG) remains the single most useful
+          electrophysiological test, supplemented when available by pattern,
+          multifocal, on-off, S-cone ERG, or EOG.
+        source_id: imi-2023-high-myopia-infants-children
+        section: IMI—Management and Investigation of High Myopia in Infants and Young Children
+        page: 7
+    status: validated
+    validated_at: '2026-12-08'
+
+  - id: G-IMI23-011
+    category: guides
+    source: imi-2023-nonpathological-tissue-changes
+    language: es
+    question: >-
+      ¿Por qué se dificulta la detección del daño del nervio óptico y aumenta la
+      susceptibilidad glaucomatosa en la alta miopía axial según IMI 2023?
+    expected_behavior: answer_with_citations
+    expected_tool: guides
+    expected_references:
+      - source_id: imi-2023-nonpathological-tissue-changes
+        section: IMI—Nonpathological Human Ocular Tissue Changes With Axial Myopia
+        page_start: 3
+        page_end: 3
+      - source_id: imi-2023-nonpathological-tissue-changes
+        section: IMI—Nonpathological Human Ocular Tissue Changes With Axial Myopia
+        page_start: 5
+        page_end: 5
+    key_facts:
+      - fact: >-
+          El estiramiento de la lámina cribosa junto al aplanamiento parapapilar
+          por las zonas gamma y delta aplana la excavación óptica y dificulta
+          delimitar el anillo neurorretiniano en el disco óptico altamente miope.
+        source_id: imi-2023-nonpathological-tissue-changes
+        section: IMI—Nonpathological Human Ocular Tissue Changes With Axial Myopia
+        page: 3
+      - fact: >-
+          Un gradiente de presión translaminar más pronunciado y la elongación de la
+          zona delta —que aumenta la distancia entre el círculo arterial de
+          Zinn-Haller y la lámina cribosa— podrían elevar el riesgo de neuropatía
+          glaucomatosa o similar al glaucoma.
+        source_id: imi-2023-nonpathological-tissue-changes
+        section: IMI—Nonpathological Human Ocular Tissue Changes With Axial Myopia
+        page: 5
+    status: validated
+    validated_at: '2026-12-08'
+
+  - id: G-IMI23-012
+    category: guides
+    source: imi-2023-nonpathological-tissue-changes
+    language: en
+    question: >-
+      How do macular Bruch's membrane dimensions, retinal thickness, and scleral
+      thickness change with axial elongation according to IMI 2023?
+    expected_behavior: answer_with_citations
+    expected_tool: guides
+    expected_references:
+      - source_id: imi-2023-nonpathological-tissue-changes
+        section: IMI—Nonpathological Human Ocular Tissue Changes With Axial Myopia
+        page_start: 6
+        page_end: 8
+    key_facts:
+      - fact: >-
+          Retinal thickness decreases with axial length in the equatorial and
+          retroequatorial regions, whereas macular retinal thickness and macular
+          Bruch's membrane length (without macular BM defects) remain largely
+          independent of axial length because disc-fovea lengthening arises from
+          gamma zone enlargement.
+        source_id: imi-2023-nonpathological-tissue-changes
+        section: IMI—Nonpathological Human Ocular Tissue Changes With Axial Myopia
+        page: 7
+      - fact: >-
+          Scleral thickness decreases with longer axial length—most markedly at the
+          posterior pole and least at or anterior to the ora serrata—while total
+          scleral cross-sectional area and volume remain uncorrelated with axial
+          length.
+        source_id: imi-2023-nonpathological-tissue-changes
+        section: IMI—Nonpathological Human Ocular Tissue Changes With Axial Myopia
+        page: 8
+    status: validated
+    validated_at: '2026-12-08'
+
+  - id: G-IMI23-013
+    category: guides
+    source: imi-2023-onset-progression-young-adults
+    language: es
+    question: >-
+      ¿Qué franja de edad adopta IMI 2023 para la miopía en adultos jóvenes y
+      cuál es su tasa anual típica de progresión entre los 18 y 25 años?
+    expected_behavior: answer_with_citations
+    expected_tool: guides
+    expected_references:
+      - source_id: imi-2023-onset-progression-young-adults
+        section: IMI—Onset and Progression of Myopia in Young Adults
+        page_start: 3
+        page_end: 3
+      - source_id: imi-2023-onset-progression-young-adults
+        section: IMI—Onset and Progression of Myopia in Young Adults
+        page_start: 8
+        page_end: 8
+    key_facts:
+      - fact: >-
+          El informe adopta el umbral superior de 40 años según la clasificación de
+          Grosvenor y fija 18 años como límite inferior práctico para la miopía de
+          inicio en adultos jóvenes.
+        source_id: imi-2023-onset-progression-young-adults
+        section: IMI—Onset and Progression of Myopia in Young Adults
+        page: 3
+      - fact: >-
+          Entre los 18 y 25 años, especialmente en estudiantes universitarios miopes,
+          la progresión anual oscila entre -0,1 y -0,2 D/año (promedio bruto de
+          -0,14 D/año), observándose tasas más bajas en muestras no universitarias.
+        source_id: imi-2023-onset-progression-young-adults
+        section: IMI—Onset and Progression of Myopia in Young Adults
+        page: 8
+    status: validated
+    validated_at: '2026-12-08'
+
+  - id: G-IMI23-014
+    category: guides
+    source: imi-2023-onset-progression-young-adults
+    language: en
+    question: >-
+      What evidence gap does IMI 2023 identify for myopia control interventions
+      in young adults, and what axial changes accompany adult-onset myopia?
+    expected_behavior: answer_with_citations
+    expected_tool: guides
+    expected_references:
+      - source_id: imi-2023-onset-progression-young-adults
+        section: IMI—Onset and Progression of Myopia in Young Adults
+        page_start: 2
+        page_end: 2
+      - source_id: imi-2023-onset-progression-young-adults
+        section: IMI—Onset and Progression of Myopia in Young Adults
+        page_start: 5
+        page_end: 5
+    key_facts:
+      - fact: >-
+          Although many studies document that myopia emerges and progresses in
+          young adults (particularly university students), there are no large
+          clinical trials testing myopia control therapies in this age group.
+        source_id: imi-2023-onset-progression-young-adults
+        section: IMI—Onset and Progression of Myopia in Young Adults
+        page: 2
+      - fact: >-
+          Longitudinal cohorts of initially emmetropic adults (such as 28% two-year
+          incidence in Chinese college students and 26% in UK microscopists) show
+          myopic shifts accompanied by vitreous chamber elongation.
+        source_id: imi-2023-onset-progression-young-adults
+        section: IMI—Onset and Progression of Myopia in Young Adults
+        page: 5
+    status: validated
+    validated_at: '2026-12-08'

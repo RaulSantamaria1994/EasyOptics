@@ -1,0 +1,640 @@
+# Manifiesto de fuentes de EasyOptics (docs/compliance/DATA-SOURCES.md, seccion 2).
+# Registro inicial completo (#104 y #120): 5 TFOS DEWS III, 8 BCLA CLEAR Presbyopia y 29 IMI.
+sources:
+- id: tfos-dews-iii-2025-editorial
+  kind: guideline
+  title: TFOS DEWS III Editorial
+  holder: Tear Film & Ocular Surface Society (TFOS)
+  url: https://doi.org/10.1016/j.ajo.2025.05.038
+  doi: 10.1016/j.ajo.2025.05.038
+  license: CC-BY-4.0
+  license_url: https://creativecommons.org/licenses/by/4.0/
+  license_checked_at: '2026-12-07'
+  tdm_reservation: none
+  tdm_checked_at: '2026-12-07'
+  non_commercial: false
+  language: en
+  sha256: eef1f97868d3e532c73791937d407492e5b3578898c6ed3a4f1e65ff44b185e5
+  downloaded_at: '2026-12-07'
+- id: tfos-dews-iii-2025-diagnostic-methodology
+  kind: guideline
+  title: 'TFOS DEWS III: Diagnostic Methodology'
+  holder: Tear Film & Ocular Surface Society (TFOS)
+  url: https://doi.org/10.1016/j.ajo.2025.05.033
+  doi: 10.1016/j.ajo.2025.05.033
+  license: CC-BY-4.0
+  license_url: https://creativecommons.org/licenses/by/4.0/
+  license_checked_at: '2026-12-07'
+  tdm_reservation: none
+  tdm_checked_at: '2026-12-07'
+  non_commercial: false
+  language: en
+  sha256: c7f6ee3239bd338bbc458f76f50fe290d4ac4f3a3be9a99074b9475d2ba8ed65
+  downloaded_at: '2026-12-07'
+- id: tfos-dews-iii-2025-management-and-therapy
+  kind: guideline
+  title: 'TFOS DEWS III: Management and Therapy'
+  holder: Tear Film & Ocular Surface Society (TFOS)
+  url: https://doi.org/10.1016/j.ajo.2025.05.039
+  doi: 10.1016/j.ajo.2025.05.039
+  license: CC-BY-4.0
+  license_url: https://creativecommons.org/licenses/by/4.0/
+  license_checked_at: '2026-12-07'
+  tdm_reservation: none
+  tdm_checked_at: '2026-12-07'
+  non_commercial: false
+  language: en
+  sha256: e153f9a92cc95fd8f74ed79a9f111234261224c01db473145e7e346ec0d8dbc2
+  downloaded_at: '2026-12-07'
+- id: tfos-dews-iii-2025-digest
+  kind: guideline
+  title: 'TFOS DEWS III: Digest'
+  holder: Tear Film & Ocular Surface Society (TFOS)
+  url: https://doi.org/10.1016/j.ajo.2025.05.040
+  doi: 10.1016/j.ajo.2025.05.040
+  license: CC-BY-4.0
+  license_url: https://creativecommons.org/licenses/by/4.0/
+  license_checked_at: '2026-12-07'
+  tdm_reservation: none
+  tdm_checked_at: '2026-12-07'
+  non_commercial: false
+  language: en
+  sha256: 7e8aa243a17696cb5f41ef94c7a2a3c17db5ec82fbc7c9e873f8d0a0e0ac947e
+  downloaded_at: '2026-12-07'
+- id: tfos-dews-iii-2026-executive-summary
+  kind: guideline
+  title: 'TFOS DEWS III: Executive Summary'
+  holder: Tear Film & Ocular Surface Society (TFOS)
+  url: https://doi.org/10.1016/j.ajo.2025.09.035
+  doi: 10.1016/j.ajo.2025.09.035
+  license: CC-BY-4.0
+  license_url: https://creativecommons.org/licenses/by/4.0/
+  license_checked_at: '2026-12-07'
+  tdm_reservation: none
+  tdm_checked_at: '2026-12-07'
+  non_commercial: false
+  language: en
+  sha256: 88ce67c09424a4131284f5e31145ca0184e604fc59e9972916756e6c405d051f
+  downloaded_at: '2026-12-07'
+- id: imi-2019-public-health-issue
+  kind: guideline
+  title: Myopia – A 21st Century Public Health Issue
+  holder: International Myopia Institute (IMI)
+  url: https://iovs.arvojournals.org/arvo/content_public/journal/iovs/937872/i1552-5783-60-3-mi.pdf
+  doi: 10.1167/iovs.18-25983
+  license: CC-BY-NC-ND-4.0
+  license_url: https://creativecommons.org/licenses/by-nc-nd/4.0/
+  license_checked_at: '2026-12-07'
+  tdm_reservation: none
+  tdm_checked_at: '2026-12-07'
+  non_commercial: true
+  language: en
+  sha256: 5ca9b9e9615851bfe95e2301791858b195e7418726176ce2304dfa1df9808e5a
+  downloaded_at: '2026-12-07'
+- id: imi-2019-reports-overview-introduction
+  kind: guideline
+  title: IMI – Myopia Control Reports Overview and Introduction
+  holder: International Myopia Institute (IMI)
+  url: https://iovs.arvojournals.org/arvo/content_public/journal/iovs/937872/i1552-5783-60-3-m1.pdf
+  doi: 10.1167/iovs.18-25980
+  license: CC-BY-NC-ND-4.0
+  license_url: https://creativecommons.org/licenses/by-nc-nd/4.0/
+  license_checked_at: '2026-12-07'
+  tdm_reservation: none
+  tdm_checked_at: '2026-12-07'
+  non_commercial: true
+  language: en
+  sha256: f69f35cb69762cdcbd58c12f3fa798421a4e83275523b1733aa462da5e9e1fca
+  downloaded_at: '2026-12-07'
+- id: imi-2019-experimental-models
+  kind: guideline
+  title: IMI – Report on Experimental Models of Emmetropization and Myopia
+  holder: International Myopia Institute (IMI)
+  url: https://iovs.arvojournals.org/arvo/content_public/journal/iovs/937872/i1552-5783-60-3-m31.pdf
+  doi: 10.1167/iovs.18-25967
+  license: CC-BY-NC-ND-4.0
+  license_url: https://creativecommons.org/licenses/by-nc-nd/4.0/
+  license_checked_at: '2026-12-07'
+  tdm_reservation: none
+  tdm_checked_at: '2026-12-07'
+  non_commercial: true
+  language: en
+  sha256: e467f0f39a0ffafc9901414bdf3256fb2ce372f78bb53e9cb9516d7b6fcf3d06
+  downloaded_at: '2026-12-07'
+- id: bcla-clear-presbyopia-2024-definitions
+  kind: guideline
+  title: 'BCLA CLEAR Presbyopia: Definitions'
+  holder: British Contact Lens Association (BCLA)
+  url: https://doi.org/10.1016/j.clae.2024.102155
+  doi: 10.1016/j.clae.2024.102155
+  license: CC-BY-4.0
+  license_url: https://creativecommons.org/licenses/by/4.0/
+  license_checked_at: '2026-12-07'
+  tdm_reservation: none
+  tdm_checked_at: '2026-12-07'
+  non_commercial: false
+  language: en
+  sha256: 8ccb8b012069ef8cdb2024cc0ba65e8dcf9cc7cd6940e35c410131b5fbed3531
+  downloaded_at: '2026-12-07'
+- id: bcla-clear-presbyopia-2024-evaluation-diagnosis
+  kind: guideline
+  title: 'BCLA CLEAR Presbyopia: Evaluation and diagnosis'
+  holder: British Contact Lens Association (BCLA)
+  url: https://doi.org/10.1016/j.clae.2024.102156
+  doi: 10.1016/j.clae.2024.102156
+  license: CC-BY-4.0
+  license_url: https://creativecommons.org/licenses/by/4.0/
+  license_checked_at: '2026-12-07'
+  tdm_reservation: none
+  tdm_checked_at: '2026-12-07'
+  non_commercial: false
+  language: en
+  sha256: f4633afc106364a68349cd02752bd4f758c730f80009f92774edc39402e64c0d
+  downloaded_at: '2026-12-07'
+- id: bcla-clear-presbyopia-2024-epidemiology-impact
+  kind: guideline
+  title: 'BCLA CLEAR Presbyopia: Epidemiology and impact'
+  holder: British Contact Lens Association (BCLA)
+  url: https://doi.org/10.1016/j.clae.2024.102157
+  doi: 10.1016/j.clae.2024.102157
+  license: CC-BY-4.0
+  license_url: https://creativecommons.org/licenses/by/4.0/
+  license_checked_at: '2026-12-07'
+  tdm_reservation: none
+  tdm_checked_at: '2026-12-07'
+  non_commercial: false
+  language: en
+  sha256: ee545d7f7f731315c4a5194bd956d8d7cc6fb6b160a963d3df953cbd2a90c369
+  downloaded_at: '2026-12-07'
+- id: bcla-clear-presbyopia-2024-contact-lenses-spectacles
+  kind: guideline
+  title: 'BCLA CLEAR Presbyopia: Management with contact lenses and spectacles'
+  holder: British Contact Lens Association (BCLA)
+  url: https://doi.org/10.1016/j.clae.2024.102158
+  doi: 10.1016/j.clae.2024.102158
+  license: CC-BY-4.0
+  license_url: https://creativecommons.org/licenses/by/4.0/
+  license_checked_at: '2026-12-07'
+  tdm_reservation: none
+  tdm_checked_at: '2026-12-07'
+  non_commercial: false
+  language: en
+  sha256: 71436a7d6055ad7ae1836bf5e58bb51d03db5240b04b049094b7daa3454cda72
+  downloaded_at: '2026-12-07'
+- id: bcla-clear-presbyopia-2024-mechanism-optics
+  kind: guideline
+  title: 'BCLA CLEAR presbyopia: Mechanism and optics'
+  holder: British Contact Lens Association (BCLA)
+  url: https://doi.org/10.1016/j.clae.2024.102185
+  doi: 10.1016/j.clae.2024.102185
+  license: CC-BY-4.0
+  license_url: https://creativecommons.org/licenses/by/4.0/
+  license_checked_at: '2026-12-07'
+  tdm_reservation: none
+  tdm_checked_at: '2026-12-07'
+  non_commercial: false
+  language: en
+  sha256: 8fe91c9d813d58bf5578a82cabd6f614e417f4c108afd24f9eca9dd67a5b0f70
+  downloaded_at: '2026-12-07'
+- id: bcla-clear-presbyopia-2024-corneal-techniques
+  kind: guideline
+  title: 'BCLA CLEAR Presbyopia: Management with corneal techniques'
+  holder: British Contact Lens Association (BCLA)
+  url: https://doi.org/10.1016/j.clae.2024.102190
+  doi: 10.1016/j.clae.2024.102190
+  license: CC-BY-4.0
+  license_url: https://creativecommons.org/licenses/by/4.0/
+  license_checked_at: '2026-12-07'
+  tdm_reservation: none
+  tdm_checked_at: '2026-12-07'
+  non_commercial: false
+  language: en
+  sha256: b4222a397237adddfc97bc5be3ff94919960e5fbef0331ceb9f36a61280d0319
+  downloaded_at: '2026-12-07'
+- id: bcla-clear-presbyopia-2024-scleral-lens-softening-pharma
+  kind: guideline
+  title: 'BCLA CLEAR presbyopia: Management with scleral techniques, lens softening,
+    pharmaceutical and nutritional therapies'
+  holder: British Contact Lens Association (BCLA)
+  url: https://doi.org/10.1016/j.clae.2024.102191
+  doi: 10.1016/j.clae.2024.102191
+  license: CC-BY-4.0
+  license_url: https://creativecommons.org/licenses/by/4.0/
+  license_checked_at: '2026-12-07'
+  tdm_reservation: none
+  tdm_checked_at: '2026-12-07'
+  non_commercial: false
+  language: en
+  sha256: 4946fca4ea4ce1921aab9d2125505e7de02828cf8f84b9fd69afbf30aacad40f
+  downloaded_at: '2026-12-07'
+- id: bcla-clear-presbyopia-2024-intraocular-lenses
+  kind: guideline
+  title: 'BCLA CLEAR presbyopia: Management with intraocular lenses'
+  holder: British Contact Lens Association (BCLA)
+  url: https://doi.org/10.1016/j.clae.2024.102253
+  doi: 10.1016/j.clae.2024.102253
+  license: CC-BY-4.0
+  license_url: https://creativecommons.org/licenses/by/4.0/
+  license_checked_at: '2026-12-07'
+  tdm_reservation: none
+  tdm_checked_at: '2026-12-07'
+  non_commercial: false
+  language: en
+  sha256: 17e3c562aa56daf25f00c14b57ef8d5757ec08a49d21f388f16211ab1af43e36
+  downloaded_at: '2026-12-07'
+- id: imi-2019-defining-classifying-myopia
+  kind: guideline
+  title: 'IMI – Defining and Classifying Myopia: A Proposed Set of Standards for Clinical
+    and Epidemiologic Studies'
+  holder: International Myopia Institute (IMI)
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC6735818/
+  doi: 10.1167/iovs.18-25957
+  license: CC-BY-NC-ND-4.0
+  license_url: https://creativecommons.org/licenses/by-nc-nd/4.0/
+  license_checked_at: '2026-12-07'
+  tdm_reservation: none
+  tdm_checked_at: '2026-12-07'
+  non_commercial: true
+  language: en
+  sha256: 335f054357101ce71213b49e88a6f9b17ec95bf8b13bc0e2b4b943438003f770
+  downloaded_at: '2026-12-07'
+- id: imi-2019-myopia-genetics
+  kind: guideline
+  title: IMI – Myopia Genetics Report
+  holder: International Myopia Institute (IMI)
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC6892384/
+  doi: 10.1167/iovs.18-25965
+  license: CC-BY-NC-ND-4.0
+  license_url: https://creativecommons.org/licenses/by-nc-nd/4.0/
+  license_checked_at: '2026-12-07'
+  tdm_reservation: none
+  tdm_checked_at: '2026-12-07'
+  non_commercial: true
+  language: en
+  sha256: 0886820a676c97663801c8ec0131227e3aeaa8a5445c90c7563f60df978e4c84
+  downloaded_at: '2026-12-07'
+- id: imi-2019-interventions-controlling-myopia
+  kind: guideline
+  title: IMI – Interventions for Controlling Myopia Onset and Progression Report
+  holder: International Myopia Institute (IMI)
+  url: https://orca.cardiff.ac.uk/id/eprint/119755/7/i1552-5783-60-3-m106.pdf
+  doi: 10.1167/iovs.18-25958
+  license: CC-BY-NC-ND-4.0
+  license_url: https://creativecommons.org/licenses/by-nc-nd/4.0/
+  license_checked_at: '2026-12-07'
+  tdm_reservation: none
+  tdm_checked_at: '2026-12-07'
+  non_commercial: true
+  language: en
+  sha256: 723b846e7b267f3f8e6e792204e1d59b2429cc33577733a1fe4b48d3253bfe88
+  downloaded_at: '2026-12-07'
+- id: imi-2019-clinical-trials-instrumentation
+  kind: guideline
+  title: IMI – Clinical Myopia Control Trials and Instrumentation Report
+  holder: International Myopia Institute (IMI)
+  url: https://eprints.qut.edu.au/128757/1/Wolffsohn%2C%20JS%20...%20Collins%2C%20MJ%20...%20Read%2C%20SA%20%20etal_IOVS%201552-5783-60-3-m132-1.pdf
+  doi: 10.1167/iovs.18-25955
+  license: CC-BY-NC-ND-4.0
+  license_url: https://creativecommons.org/licenses/by-nc-nd/4.0/
+  license_checked_at: '2026-12-07'
+  tdm_reservation: none
+  tdm_checked_at: '2026-12-07'
+  non_commercial: true
+  language: en
+  sha256: 8086dd8d978b45a43ae654b93b1cb2883eca800eb662df31933380be7ee2e843
+  downloaded_at: '2026-12-07'
+- id: imi-2019-industry-guidelines-ethics
+  kind: guideline
+  title: IMI – Industry Guidelines and Ethical Considerations for Myopia Control Report
+  holder: International Myopia Institute (IMI)
+  url: https://eprints.qut.edu.au/129801/1/129801.pdf
+  doi: 10.1167/iovs.18-25963
+  license: CC-BY-NC-ND-4.0
+  license_url: https://creativecommons.org/licenses/by-nc-nd/4.0/
+  license_checked_at: '2026-12-07'
+  tdm_reservation: none
+  tdm_checked_at: '2026-12-07'
+  non_commercial: true
+  language: en
+  sha256: f41ca5f5446468e522f6133cd0ad9e65e07baa7cf36bb7b1ea73381f47fc4da0
+  downloaded_at: '2026-12-07'
+- id: imi-2019-clinical-management-guidelines
+  kind: guideline
+  title: IMI – Clinical Management Guidelines Report
+  holder: International Myopia Institute (IMI)
+  url: https://pure.ulster.ac.uk/ws/files/76638047/i1552_5783_60_3_m184.pdf
+  doi: 10.1167/iovs.18-25977
+  license: CC-BY-NC-ND-4.0
+  license_url: https://creativecommons.org/licenses/by-nc-nd/4.0/
+  license_checked_at: '2026-12-07'
+  tdm_reservation: none
+  tdm_checked_at: '2026-12-07'
+  non_commercial: true
+  language: en
+  sha256: 7dcd257afd2007b3e9a2d9de47b60f9bb3eb0d79aae3dba5725cce725b89d703
+  downloaded_at: '2026-12-07'
+- id: imi-2021-reports-digest-reflections
+  kind: guideline
+  title: IMI 2021 Reports and Digest – Reflections on the Implications for Clinical
+    Practice
+  holder: International Myopia Institute (IMI)
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC8083124/
+  doi: 10.1167/iovs.62.5.1
+  license: CC-BY-NC-ND-4.0
+  license_url: https://creativecommons.org/licenses/by-nc-nd/4.0/
+  license_checked_at: '2026-12-07'
+  tdm_reservation: none
+  tdm_checked_at: '2026-12-07'
+  non_commercial: true
+  language: en
+  sha256: 9df0e032f80397526d89b78dfe1cd3006ce8e63967a4c4efbd942ed6424beb6d
+  downloaded_at: '2026-12-07'
+- id: imi-2021-impact-of-myopia
+  kind: guideline
+  title: IMI Impact of Myopia
+  holder: International Myopia Institute (IMI)
+  url: https://unsworks.unsw.edu.au/bitstreams/e78770c8-4372-4ea4-b062-84f43a15aa70/download
+  doi: 10.1167/iovs.62.5.2
+  license: CC-BY-NC-ND-4.0
+  license_url: https://creativecommons.org/licenses/by-nc-nd/4.0/
+  license_checked_at: '2026-12-07'
+  tdm_reservation: none
+  tdm_checked_at: '2026-12-07'
+  non_commercial: true
+  language: en
+  sha256: e9f290379a4d20f6b90636136ca438711a5c210c6bd3446d84b0a67cedf17bd1
+  downloaded_at: '2026-12-07'
+- id: imi-2021-risk-factors-for-myopia
+  kind: guideline
+  title: IMI Risk Factors for Myopia
+  holder: International Myopia Institute (IMI)
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC8083079/
+  doi: 10.1167/iovs.62.5.3
+  license: CC-BY-NC-ND-4.0
+  license_url: https://creativecommons.org/licenses/by-nc-nd/4.0/
+  license_checked_at: '2026-12-07'
+  tdm_reservation: none
+  tdm_checked_at: '2026-12-07'
+  non_commercial: true
+  language: en
+  sha256: 2e303840a9cfe7e4d12c0f2ec062516a296f1e2ecbc77fdaa0cc44baa69048af
+  downloaded_at: '2026-12-07'
+- id: imi-2021-accommodation-binocular-vision
+  kind: guideline
+  title: IMI Accommodation and Binocular Vision in Myopia Development and Progression
+  holder: International Myopia Institute (IMI)
+  url: https://eprints.qut.edu.au/227014/1/i1552_5783_62_5_4_1619605430.46737.pdf
+  doi: 10.1167/iovs.62.5.4
+  license: CC-BY-NC-ND-4.0
+  license_url: https://creativecommons.org/licenses/by-nc-nd/4.0/
+  license_checked_at: '2026-12-07'
+  tdm_reservation: none
+  tdm_checked_at: '2026-12-07'
+  non_commercial: true
+  language: en
+  sha256: 5612017649969f50ba30d5449854ec63878a388616d6d960ca0651505a2aa2c1
+  downloaded_at: '2026-12-07'
+- id: imi-2021-pathologic-myopia
+  kind: guideline
+  title: IMI Pathologic Myopia
+  holder: International Myopia Institute (IMI)
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC8083114/
+  doi: 10.1167/iovs.62.5.5
+  license: CC-BY-NC-ND-4.0
+  license_url: https://creativecommons.org/licenses/by-nc-nd/4.0/
+  license_checked_at: '2026-12-07'
+  tdm_reservation: none
+  tdm_checked_at: '2026-12-07'
+  non_commercial: true
+  language: en
+  sha256: 1d7e1375da5fe93dce9319f380faaf50de2ecc6eb15cb1781ec8d330dcf188b5
+  downloaded_at: '2026-12-07'
+- id: imi-2021-prevention-of-myopia
+  kind: guideline
+  title: IMI Prevention of Myopia and Its Progression
+  holder: International Myopia Institute (IMI)
+  url: https://jyx.jyu.fi/bitstreams/0addbe1b-d7ad-4c3a-b9df-0a28bb44deb4/download
+  doi: 10.1167/iovs.62.5.6
+  license: CC-BY-NC-ND-4.0
+  license_url: https://creativecommons.org/licenses/by-nc-nd/4.0/
+  license_checked_at: '2026-12-07'
+  tdm_reservation: none
+  tdm_checked_at: '2026-12-07'
+  non_commercial: true
+  language: en
+  sha256: 62c2e7d21232c63566b93393c56b482f9877b2dfed4480f3a8be4a45f5b5e824
+  downloaded_at: '2026-12-07'
+- id: imi-2021-yearly-digest
+  kind: guideline
+  title: IMI 2021 Yearly Digest
+  holder: International Myopia Institute (IMI)
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC8088231/
+  doi: 10.1167/iovs.62.5.7
+  license: CC-BY-NC-ND-4.0
+  license_url: https://creativecommons.org/licenses/by-nc-nd/4.0/
+  license_checked_at: '2026-12-07'
+  tdm_reservation: none
+  tdm_checked_at: '2026-12-07'
+  non_commercial: true
+  language: en
+  sha256: e3bbf0e207323172f2ead11d92696d08763f631fb95175f6ccb5bad6e340591d
+  downloaded_at: '2026-12-07'
+- id: imi-2023-editorial
+  kind: guideline
+  title: 'Editorial: International Myopia Institute White Paper Series 2023'
+  holder: International Myopia Institute (IMI)
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC10153580/
+  doi: 10.1167/iovs.64.6.1
+  license: CC-BY-4.0
+  license_url: https://creativecommons.org/licenses/by/4.0/
+  license_checked_at: '2026-12-07'
+  tdm_reservation: none
+  tdm_checked_at: '2026-12-07'
+  non_commercial: false
+  language: en
+  sha256: a84779da43545eb715c67e7e115befb29fb48b9aba6c82db26f9bd55e242318a
+  downloaded_at: '2026-12-07'
+- id: imi-2023-onset-progression-young-adults
+  kind: guideline
+  title: IMI—Onset and Progression of Myopia in Young Adults
+  holder: International Myopia Institute (IMI)
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC10153577/
+  doi: 10.1167/iovs.64.6.2
+  license: CC-BY-NC-ND-4.0
+  license_url: https://creativecommons.org/licenses/by-nc-nd/4.0/
+  license_checked_at: '2026-12-07'
+  tdm_reservation: none
+  tdm_checked_at: '2026-12-07'
+  non_commercial: true
+  language: en
+  sha256: 32ff7a000a8c43b8898fb91497350626262204f48078a774d6178bcf896fc4b2
+  downloaded_at: '2026-12-07'
+- id: imi-2023-high-myopia-infants-children
+  kind: guideline
+  title: IMI—Management and Investigation of High Myopia in Infants and Young Children
+  holder: International Myopia Institute (IMI)
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC10153576/
+  doi: 10.1167/iovs.64.6.3
+  license: CC-BY-NC-ND-4.0
+  license_url: https://creativecommons.org/licenses/by-nc-nd/4.0/
+  license_checked_at: '2026-12-07'
+  tdm_reservation: none
+  tdm_checked_at: '2026-12-07'
+  non_commercial: true
+  language: en
+  sha256: ed515872935244fde0397627fbc74fbccf0a9f58ee39283ac5ca864521c932f2
+  downloaded_at: '2026-12-07'
+- id: imi-2023-dynamic-choroid
+  kind: guideline
+  title: 'IMI—The Dynamic Choroid: New Insights, Challenges, and Potential Significance
+    for Human Myopia'
+  holder: International Myopia Institute (IMI)
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC10153586/
+  doi: 10.1167/iovs.64.6.4
+  license: CC-BY-NC-ND-4.0
+  license_url: https://creativecommons.org/licenses/by-nc-nd/4.0/
+  license_checked_at: '2026-12-07'
+  tdm_reservation: none
+  tdm_checked_at: '2026-12-07'
+  non_commercial: true
+  language: en
+  sha256: dfe08e83e81c80f5a38aa4428e4fe595926eff7719c5521758dcd6bbe84fa8c7
+  downloaded_at: '2026-12-07'
+- id: imi-2023-nonpathological-tissue-changes
+  kind: guideline
+  title: IMI—Nonpathological Human Ocular Tissue Changes With Axial Myopia
+  holder: International Myopia Institute (IMI)
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC10153585/
+  doi: 10.1167/iovs.64.6.5
+  license: CC-BY-NC-ND-4.0
+  license_url: https://creativecommons.org/licenses/by-nc-nd/4.0/
+  license_checked_at: '2026-12-07'
+  tdm_reservation: none
+  tdm_checked_at: '2026-12-07'
+  non_commercial: true
+  language: en
+  sha256: 9a1cd6ca6724d4aa12d82bced6e905249ca6404f3c41810be90b4123856cba20
+  downloaded_at: '2026-12-07'
+- id: imi-2023-global-trends-2022-update
+  kind: guideline
+  title: IMI—Global Trends in Myopia Management Attitudes and Strategies in Clinical
+    Practice—2022 Update
+  holder: International Myopia Institute (IMI)
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC10155870/
+  doi: 10.1167/iovs.64.6.6
+  license: CC-BY-NC-ND-4.0
+  license_url: https://creativecommons.org/licenses/by-nc-nd/4.0/
+  license_checked_at: '2026-12-07'
+  tdm_reservation: none
+  tdm_checked_at: '2026-12-07'
+  non_commercial: true
+  language: en
+  sha256: c0883451352374aa34beb737a43855c38735e3634de4f64401d9010efad7056e
+  downloaded_at: '2026-12-07'
+- id: imi-2023-digest
+  kind: guideline
+  title: IMI 2023 Digest
+  holder: International Myopia Institute (IMI)
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC10155872/
+  doi: 10.1167/iovs.64.6.7
+  license: CC-BY-4.0
+  license_url: https://creativecommons.org/licenses/by/4.0/
+  license_checked_at: '2026-12-07'
+  tdm_reservation: none
+  tdm_checked_at: '2026-12-07'
+  non_commercial: false
+  language: en
+  sha256: 2b8937c54f79864fd0249ecb37eb3673346d5b4d3c7508840b2c2fc8238e9a8a
+  downloaded_at: '2026-12-07'
+- id: imi-2025-definitions-recommended-usage
+  kind: guideline
+  title: 'Myopia Correction, Myopia Control and Myopia Management: Definitions and
+    Recommended Usage'
+  holder: International Myopia Institute (IMI)
+  url: https://arrow.tudublin.ie/cgi/viewcontent.cgi?article=1000&context=scschphyro
+  doi: 10.1167/iovs.66.6.41
+  license: CC-BY-4.0
+  license_url: https://creativecommons.org/licenses/by/4.0/
+  license_checked_at: '2026-12-07'
+  tdm_reservation: none
+  tdm_checked_at: '2026-12-07'
+  non_commercial: false
+  language: en
+  sha256: 1b7f9e09307681bab8c854ea74908078d5429397fbf48e49b71b5091953f1d89
+  downloaded_at: '2026-12-07'
+- id: imi-2025-instrumentation
+  kind: guideline
+  title: IMI—Instrumentation for Myopia Management
+  holder: International Myopia Institute (IMI)
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC12227030/
+  doi: 10.1167/iovs.66.9.7
+  license: CC-BY-NC-ND-4.0
+  license_url: https://creativecommons.org/licenses/by-nc-nd/4.0/
+  license_checked_at: '2026-12-07'
+  tdm_reservation: none
+  tdm_checked_at: '2026-12-07'
+  non_commercial: true
+  language: en
+  sha256: 0cdb41b7b55ce62f0730fe882db84ee6f6ea8f4c7b3a736d88bbc9a327d85ef4
+  downloaded_at: '2026-12-07'
+- id: imi-2025-digest
+  kind: guideline
+  title: IMI—2025 Digest
+  holder: International Myopia Institute (IMI)
+  url: https://arrow.tudublin.ie/context/scschphyro/article/1020/viewcontent/i1552_5783_66_12_27_1757584775.23921.pdf
+  doi: 10.1167/iovs.66.12.27
+  license: CC-BY-4.0
+  license_url: https://creativecommons.org/licenses/by/4.0/
+  license_checked_at: '2026-12-07'
+  tdm_reservation: none
+  tdm_checked_at: '2026-12-07'
+  non_commercial: false
+  language: en
+  sha256: 4f0fa0685fe00c1f1eba766d283607b641c3d17de5c7d8f69e3c826f703b6b99
+  downloaded_at: '2026-12-07'
+- id: imi-2025-interventions-controlling-myopia
+  kind: guideline
+  title: IMI—Interventions for Controlling Myopia Onset and Progression 2025
+  holder: International Myopia Institute (IMI)
+  url: https://pure.ulster.ac.uk/ws/files/228465806/i1552-5783-66-12-39_1758105146.63283.cleaned.pdf
+  doi: 10.1167/iovs.66.12.39
+  license: CC-BY-NC-ND-4.0
+  license_url: https://creativecommons.org/licenses/by-nc-nd/4.0/
+  license_checked_at: '2026-12-07'
+  tdm_reservation: none
+  tdm_checked_at: '2026-12-07'
+  non_commercial: true
+  language: en
+  sha256: 75f6302edfb46f99501df78c81c53005947c29c94f400d6f9a7dc0a9afd3e152
+  downloaded_at: '2026-12-07'
+- id: imi-2025-myopia-genetics
+  kind: guideline
+  title: IMI—Myopia Genetics Report
+  holder: International Myopia Institute (IMI)
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC12524831/
+  doi: 10.1167/iovs.66.13.22
+  license: CC-BY-NC-ND-4.0
+  license_url: https://creativecommons.org/licenses/by-nc-nd/4.0/
+  license_checked_at: '2026-12-07'
+  tdm_reservation: none
+  tdm_checked_at: '2026-12-07'
+  non_commercial: true
+  language: en
+  sha256: 5bf7e5e71d3fc706ab5663947087a47700ae0b10678b2e590601bfa2e18f44cf
+  downloaded_at: '2026-12-07'
+- id: imi-2025-role-of-light
+  kind: guideline
+  title: 'IMI: The Role of Light in Refractive Development and Myopia: Evidence from
+    Animal and Human Studies'
+  holder: International Myopia Institute (IMI)
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC12701611/
+  doi: 10.1167/iovs.66.15.5
+  license: CC-BY-NC-ND-4.0
+  license_url: https://creativecommons.org/licenses/by-nc-nd/4.0/
+  license_checked_at: '2026-12-07'
+  tdm_reservation: none
+  tdm_checked_at: '2026-12-07'
+  non_commercial: true
+  language: en
+  sha256: cae0381576738621fb2be5a324dc3c569ad60d67a4af2f66a7ee94e7962b93c0
+  downloaded_at: '2026-12-07'

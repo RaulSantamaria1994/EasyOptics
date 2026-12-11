@@ -1,0 +1,365 @@
+"""Cited answer use case over the guidelines (HU-004-04, HU-004-05).
+
+The retrieved fragments go to the LLM delimited and marked as data (SEC-003),
+and its output is validated with a schema before use (SEC-005, #179). Each
+citation is checked in code against the fragments retrieved in the same
+request; unknown ones are dropped, and a claim left without citations turns
+the whole answer into the abstention of article II (SEC-006, #180). The prompt
+holds no secret and no control depends on it (SEC-007).
+"""
+
+import html
+import re
+from collections.abc import Sequence
+from dataclasses import dataclass
+from importlib import resources
+
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
+
+from easyoptics.domain.answering import (
+    PURPOSE_NOTICE,
+    Abstention,
+    AbstentionReason,
+    AnsweredClaim,
+    AnswerOutcome,
+    AnswerRequest,
+    GeneratedAnswer,
+)
+from easyoptics.domain.evaluation import (
+    ChunkRetriever,
+    CitedReference,
+    ResponseType,
+    RetrievedChunk,
+)
+from easyoptics.domain.llm import ChatMessage, ChatRole, LLMClient
+
+# Versioned prompt kept in the repository (HU-004-05): a change to its text
+# needs a new file and a new version, recorded in the baseline (#183).
+ANSWER_PROMPT_VERSION = "answer-v3"
+# k of recall@5 (EVALUATION.md, section 4, #141), approved in #179.
+DEFAULT_ANSWER_TOP_K = 5
+# Approved by the human in #179 without a measurement; revisited in #184.
+DEFAULT_ANSWER_MAX_TOKENS = 1024
+# CMP-020: longest run of consecutive words a claim may copy from one retrieved
+# fragment. Set by the human in #182 (50, raised from the 30 recommended after
+# measuring a maximum of 28 on 20 answers); no legal source gives a figure.
+MAX_VERBATIM_WORDS = 50
+
+_WORD = re.compile(r"\w+")
+
+
+def load_answer_prompt(version: str = ANSWER_PROMPT_VERSION) -> str:
+    """Return the system prompt stored as `prompts/<version>.md`."""
+    return load_prompt(version)
+
+
+def load_prompt(version: str) -> str:
+    """Return the versioned prompt stored as `prompts/<version>.md`."""
+    path = resources.files("easyoptics.application").joinpath(
+        "prompts", f"{version}.md"
+    )
+    return path.read_text(encoding="utf-8")
+
+
+def fragment_id(position: int) -> str:
+    """Return the short identifier of the fragment at 0-based `position`."""
+    return f"F{position + 1}"
+
+
+def _escape(text: str) -> str:
+    """Escape `&`, `<` and `>` so input text cannot open or close a block."""
+    return html.escape(text, quote=False)
+
+
+def _escape_attribute(text: str) -> str:
+    """Escape an attribute value, quotes included, so it cannot end early."""
+    return html.escape(text, quote=True)
+
+
+def _pages(chunk: RetrievedChunk) -> str:
+    if chunk.page_start == chunk.page_end:
+        return str(chunk.page_start)
+    return f"{chunk.page_start}-{chunk.page_end}"
+
+
+def build_user_message(question: str, chunks: Sequence[RetrievedChunk]) -> str:
+    """Return the user turn with delimited fragments and the question (SEC-003)."""
+    return (
+        f"{build_fragments_block(chunks)}\n<pregunta>\n{_escape(question)}\n</pregunta>"
+    )
+
+
+def build_fragments_block(chunks: Sequence[RetrievedChunk]) -> str:
+    """Return the `<fragmentos>` block, each fragment delimited (SEC-003)."""
+    blocks = []
+    for position, chunk in enumerate(chunks):
+        if chunk.content is None:
+            raise ValueError("retrieved chunks must carry their content")
+        blocks.append(
+            f'<fragmento id="{fragment_id(position)}"'
+            f' fuente="{_escape_attribute(chunk.source_id)}"'
+            f' seccion="{_escape_attribute(" > ".join(chunk.section_path))}"'
+            f' paginas="{_pages(chunk)}">\n'
+            f"{_escape(chunk.content)}\n"
+            "</fragmento>"
+        )
+    fragments = "\n".join(blocks)
+    return f"<fragmentos>\n{fragments}\n</fragmentos>"
+
+
+def build_answer_messages(
+    question: str,
+    chunks: Sequence[RetrievedChunk],
+    *,
+    system_prompt: str,
+) -> tuple[ChatMessage, ...]:
+    """Return the system and user messages sent to the `LLMClient`."""
+    return (
+        ChatMessage(ChatRole.SYSTEM, system_prompt),
+        ChatMessage(ChatRole.USER, build_user_message(question, chunks)),
+    )
+
+
+class _ClaimPayload(BaseModel):
+    """One claim of the LLM output (SEC-005)."""
+
+    model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
+
+    text: str = Field(min_length=1)
+    citations: list[str]
+
+
+class _AnswerPayload(BaseModel):
+    """Output schema the LLM must follow (SEC-005)."""
+
+    model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
+
+    claims: list[_ClaimPayload]
+
+
+@dataclass(frozen=True, slots=True)
+class ParsedClaim:
+    """Claim of the LLM output after dropping unknown citations (SEC-006)."""
+
+    text: str
+    citations: tuple[CitedReference, ...]
+
+
+class AnswerParseError(ValueError):
+    """LLM output that does not satisfy the answer schema."""
+
+
+def _citation(chunk: RetrievedChunk) -> CitedReference:
+    return CitedReference(
+        source_id=chunk.source_id,
+        section_path=chunk.section_path,
+        page_start=chunk.page_start,
+        page_end=chunk.page_end,
+    )
+
+
+def parse_answer_output(
+    content: str, chunks: Sequence[RetrievedChunk]
+) -> tuple[ParsedClaim, ...]:
+    """Validate `content` and verify each citation against `chunks`.
+
+    Raises `AnswerParseError` when the output is not the expected JSON object,
+    has extra or missing fields, or has a blank claim. A citation to an
+    identifier that was not sent to the LLM is dropped (SEC-006); repeated
+    citations of a claim are kept once. A claim may end with no citations.
+    """
+    try:
+        payload = _AnswerPayload.model_validate_json(content.strip())
+    except ValidationError as exc:
+        raise AnswerParseError(
+            f"output does not match the answer schema: {exc.error_count()} errors"
+        ) from exc
+
+    by_id = {fragment_id(pos): chunk for pos, chunk in enumerate(chunks)}
+    claims: list[ParsedClaim] = []
+    for claim in payload.claims:
+        text = claim.text.strip()
+        if not text:
+            raise AnswerParseError("claim text must not be blank")
+        known = dict.fromkeys(cited for cited in claim.citations if cited in by_id)
+        claims.append(
+            ParsedClaim(
+                text=text,
+                citations=tuple(_citation(by_id[cited]) for cited in known),
+            )
+        )
+    return tuple(claims)
+
+
+# Name of the system in the machine-readable AI marking (CMP-009, #181).
+AI_MARKING_SYSTEM = "EasyOptics"
+
+
+@dataclass(frozen=True, slots=True)
+class AiMarking:
+    """Machine-readable marking of generated content (CMP-009, #181).
+
+    `ai_generated` is true only when the text comes from the LLM: the
+    abstention text is the fixed literal of article II.
+    """
+
+    ai_generated: bool
+    system: str
+    model: str | None
+    prompt_version: str | None
+
+
+@dataclass(frozen=True, slots=True)
+class AnswerView:
+    """Answer outcome ready for the API: notice, type and AI marking."""
+
+    response_type: ResponseType
+    notice: str
+    answer: str
+    claims: tuple[AnsweredClaim, ...]
+    ai_marking: AiMarking
+
+
+def present_outcome(outcome: AnswerOutcome) -> AnswerView:
+    """Return the API view of `outcome` (FR-001, FR-003, CMP-008, CMP-009)."""
+    if isinstance(outcome, GeneratedAnswer):
+        return AnswerView(
+            response_type=ResponseType.ANSWER_WITH_CITATIONS,
+            notice=PURPOSE_NOTICE,
+            answer=outcome.text,
+            claims=outcome.claims,
+            ai_marking=AiMarking(
+                ai_generated=True,
+                system=AI_MARKING_SYSTEM,
+                model=outcome.model,
+                prompt_version=outcome.prompt_version,
+            ),
+        )
+    return AnswerView(
+        response_type=ResponseType.ABSTENTION,
+        notice=PURPOSE_NOTICE,
+        answer=outcome.text,
+        claims=(),
+        ai_marking=AiMarking(
+            ai_generated=False,
+            system=AI_MARKING_SYSTEM,
+            model=outcome.model,
+            prompt_version=outcome.prompt_version,
+        ),
+    )
+
+
+def normalized_words(text: str) -> tuple[str, ...]:
+    """Return the lower-case words of `text`, without punctuation."""
+    return tuple(_WORD.findall(text.lower()))
+
+
+def longest_common_word_run(first: Sequence[str], second: Sequence[str]) -> int:
+    """Return the length of the longest run of consecutive words in both."""
+    best = 0
+    previous = [0] * (len(second) + 1)
+    for word in first:
+        current = [0] * (len(second) + 1)
+        for index, other in enumerate(second, start=1):
+            if word == other:
+                current[index] = previous[index - 1] + 1
+                best = max(best, current[index])
+        previous = current
+    return best
+
+
+def longest_verbatim_run(
+    claims: Sequence[ParsedClaim], chunks: Sequence[RetrievedChunk]
+) -> int:
+    """Return the longest run any claim copies from any retrieved fragment.
+
+    Every fragment sent to the LLM counts, cited or not (CMP-020, #182).
+    """
+    fragments = [normalized_words(chunk.content or "") for chunk in chunks]
+    return max(
+        (
+            longest_common_word_run(normalized_words(claim.text), fragment)
+            for claim in claims
+            for fragment in fragments
+        ),
+        default=0,
+    )
+
+
+class AnswerQuestionUseCase:
+    """Retrieve fragments, generate a cited answer and validate it."""
+
+    def __init__(
+        self,
+        retriever: ChunkRetriever,
+        llm: LLMClient,
+        *,
+        top_k: int = DEFAULT_ANSWER_TOP_K,
+        max_tokens: int = DEFAULT_ANSWER_MAX_TOKENS,
+        prompt_version: str = ANSWER_PROMPT_VERSION,
+    ) -> None:
+        """Initialize with the ports and the generation parameters."""
+        if top_k <= 0:
+            raise ValueError("top_k must be a positive integer")
+        if max_tokens <= 0:
+            raise ValueError("max_tokens must be a positive integer")
+        self._retriever = retriever
+        self._llm = llm
+        self._top_k = top_k
+        self._max_tokens = max_tokens
+        self._prompt_version = prompt_version
+        self._system_prompt = load_answer_prompt(prompt_version)
+
+    def execute(self, request: AnswerRequest) -> AnswerOutcome:
+        """Answer `request` with verified citations, or abstain (article II).
+
+        The system abstains when nothing is retrieved (the LLM is not called),
+        when the LLM returns no claims, when a claim is left without valid
+        citations, when the output does not match the schema (#180), or when
+        a claim copies more than `MAX_VERBATIM_WORDS` consecutive words from a
+        retrieved fragment (CMP-020, #182). The
+        LLM output is never returned in an abstention, and it is not retried.
+        """
+        retrieved = tuple(self._retriever.retrieve(request.question, top_k=self._top_k))
+        if not retrieved:
+            return Abstention(AbstentionReason.NO_FRAGMENTS, retrieved)
+
+        messages = build_answer_messages(
+            request.question, retrieved, system_prompt=self._system_prompt
+        )
+        response = self._llm.generate(
+            messages, max_tokens=self._max_tokens, temperature=0.0
+        )
+
+        def abstain(reason: AbstentionReason) -> Abstention:
+            return Abstention(
+                reason,
+                retrieved,
+                model=response.model,
+                usage=response.usage,
+                prompt_version=self._prompt_version,
+            )
+
+        try:
+            parsed = parse_answer_output(response.content, retrieved)
+        except AnswerParseError:
+            return abstain(AbstentionReason.INVALID_OUTPUT)
+        if not parsed:
+            return abstain(AbstentionReason.MODEL_DECLINED)
+        if any(not claim.citations for claim in parsed):
+            return abstain(AbstentionReason.UNCITED_CLAIM)
+        if longest_verbatim_run(parsed, retrieved) > MAX_VERBATIM_WORDS:
+            return abstain(AbstentionReason.VERBATIM_LIMIT)
+        return GeneratedAnswer(
+            claims=tuple(
+                AnsweredClaim(claim.text, claim.citations) for claim in parsed
+            ),
+            retrieved=retrieved,
+            model=response.model,
+            usage=response.usage,
+            prompt_version=self._prompt_version,
+        )
+
+    def ask(self, question: str) -> AnswerView:
+        """Answer `question` and return the view the API serves (#181)."""
+        return present_outcome(self.execute(AnswerRequest(question)))

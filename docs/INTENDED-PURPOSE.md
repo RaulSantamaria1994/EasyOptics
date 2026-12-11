@@ -1,6 +1,6 @@
 # Finalidad prevista de EasyOptics
 
-Este documento fija para qué sirve EasyOptics, quién lo usa y qué queda fuera. Es la referencia del artículo I de la constitución del proyecto y de los análisis del AI Act y del MDR. No contiene análisis jurídico: la calificación normativa se hace en los encargos F0-07 (AI Act) y F0-08 (MDR).
+Este documento fija para qué sirve EasyOptics, quién lo usa y qué queda fuera. Es la referencia del artículo I de la constitución del proyecto y de los análisis del AI Act y del MDR. No contiene análisis jurídico: la calificación normativa está en [compliance/AI-ACT.md](compliance/AI-ACT.md) y [compliance/MDR.md](compliance/MDR.md).
 
 ## 1. Declaración de finalidad
 
@@ -37,7 +37,7 @@ Cualquiera de estas funcionalidades cambia la finalidad prevista. Para añadirla
   - e) Guardar o procesar historias clínicas o datos de pacientes, o integrarse con sistemas de gestión clínica o con equipos de diagnóstico.
   - f) Abrir el uso a pacientes o al público general.
 
-El análisis MDR (F0-08) estudia cuáles de ellas convertirían EasyOptics en software sanitario y qué implicaría.
+El [análisis MDR](compliance/MDR.md) estudia cuáles de ellas convertirían EasyOptics en producto sanitario y qué implicaría.
 
 ## 6. Aviso
 
@@ -46,12 +46,14 @@ El análisis MDR (F0-08) estudia cuáles de ellas convertirían EasyOptics en so
 
 Texto exacto del aviso:
 
-> EasyOptics ofrece información de referencia para ópticos-optometristas, extraída de guías clínicas y fichas técnicas de fabricantes. No diagnostica ni recomienda tratamientos o productos para pacientes concretos, y no sustituye el juicio profesional. No introduzcas datos de pacientes. Comprueba siempre las fuentes citadas.
+> EasyOptics ofrece información de referencia para ópticos-optometristas, extraída de guías clínicas y fichas técnicas de fabricantes. Las respuestas las genera un sistema de inteligencia artificial. No diagnostica ni recomienda tratamientos o productos para pacientes concretos, y no sustituye el juicio profesional. No introduzcas datos de pacientes. Comprueba siempre las fuentes citadas.
+
+La segunda oración cumple el requisito CMP-008: informar de que se interactúa con un sistema de IA (artículo 50.1 del Reglamento (UE) 2024/1689). El análisis está en [compliance/AI-ACT.md](compliance/AI-ACT.md).
 
 El aviso está solo en español. Cualquier cambio del texto se hace en este documento mediante su propia issue.
 
 ## 7. Documentos relacionados
 
 - [Constitución](CONSTITUTION.md).
-- AI Act, protección de datos y ficha del sistema: `docs/compliance/AI-ACT.md`, `docs/compliance/DPIA.md` y `docs/SYSTEM-CARD.md` (F0-07).
-- Análisis de producto sanitario: `docs/compliance/MDR.md` (F0-08).
+- AI Act, protección de datos y ficha del sistema: [compliance/AI-ACT.md](compliance/AI-ACT.md), [compliance/DPIA.md](compliance/DPIA.md) y [SYSTEM-CARD.md](SYSTEM-CARD.md).
+- [Análisis de producto sanitario](compliance/MDR.md).

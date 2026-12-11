@@ -1,0 +1,42 @@
+EasyOptics
+Copyright (c) 2026 RaulSantamaria1994
+
+El código y la documentación de este repositorio se publican con la licencia MIT
+(ver LICENSE).
+
+FUENTES DE TERCEROS
+
+EasyOptics consulta documentos de terceros que NO se incluyen en este repositorio
+ni se distribuyen con él. Cada documento conserva su propia licencia y sus
+derechos pertenecen a sus titulares. La licencia MIT no se aplica a ellos.
+
+El inventario completo, con el título, el DOI y la licencia de cada documento,
+está en docs/compliance/DATA-SOURCES.md. El análisis de su uso está en
+docs/compliance/COPYRIGHT.md.
+
+- TFOS DEWS III. Tear Film & Ocular Surface Society (TFOS).
+  Publicado en American Journal of Ophthalmology (Elsevier), 2025-2026.
+  Licencia: Creative Commons Attribution 4.0 International (CC BY 4.0),
+  https://creativecommons.org/licenses/by/4.0/
+
+- IMI White Papers. International Myopia Institute (IMI).
+  Publicados en Investigative Ophthalmology & Visual Science (ARVO), 2019-2025.
+  Licencias, según el documento:
+  Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International
+  (CC BY-NC-ND 4.0), https://creativecommons.org/licenses/by-nc-nd/4.0/
+  Creative Commons Attribution 4.0 International (CC BY 4.0),
+  https://creativecommons.org/licenses/by/4.0/
+
+- BCLA CLEAR Presbyopia. British Contact Lens Association (BCLA).
+  Publicado en Contact Lens and Anterior Eye (Elsevier), 2024.
+  Licencia: Creative Commons Attribution 4.0 International (CC BY 4.0),
+  https://creativecommons.org/licenses/by/4.0/
+
+Los documentos se ofrecen por sus titulares tal cual, sin garantías, según los
+términos de sus licencias. EasyOptics cita en cada respuesta el documento, la
+sección y la página de los que procede la información.
+
+DEPENDENCIAS DE CÓDIGO Y MODELOS
+
+Todavía no hay dependencias ni modelos de terceros. Sus atribuciones se añadirán
+aquí cuando se incorporen (ver docs/compliance/LICENSING.md).

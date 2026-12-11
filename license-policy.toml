@@ -1,0 +1,78 @@
+# Machine-readable license policy for code dependencies.
+# The policy itself is docs/compliance/LICENSING.md, section 2 (approved in #25).
+# scripts/check_licenses.py checks every component of the SBOM against this file.
+
+# Licenses accepted without further review: MIT, BSD and Apache-2.0.
+# "BSD" is the generic family that PyPI classifiers use.
+accepted = ["MIT", "BSD-2-Clause", "BSD-3-Clause", "BSD", "Apache-2.0"]
+
+# PyPI license classifiers mapped to the identifiers used above.
+[classifiers]
+"License :: OSI Approved :: MIT License" = "MIT"
+"License :: OSI Approved :: BSD License" = "BSD"
+"License :: OSI Approved :: Apache Software License" = "Apache-2.0"
+"License :: OSI Approved :: Mozilla Public License 2.0 (MPL 2.0)" = "MPL-2.0"
+
+# Packages whose license requires review and that the human approved.
+# An exception covers only that package with that license: if the package
+# changes its license, the check fails again.
+
+[[exceptions]]
+package = "pathspec"
+license = "MPL-2.0"
+approved_in = "#71"
+
+[[exceptions]]
+package = "certifi"
+license = "MPL-2.0"
+approved_in = "#71"
+
+[[exceptions]]
+package = "typing-extensions"
+license = "PSF-2.0"
+approved_in = "#71"
+
+[[exceptions]]
+package = "defusedxml"
+license = "Python-2.0"
+approved_in = "#71"
+
+[[exceptions]]
+package = "chardet"
+license = "0BSD"
+approved_in = "#71"
+
+[[exceptions]]
+package = "isoduration"
+license = "ISC"
+approved_in = "#71"
+
+[[exceptions]]
+package = "fqdn"
+license = "MPL-2.0"
+approved_in = "#71"
+
+[[exceptions]]
+package = "psycopg"
+license = "LGPL-3.0-only"
+approved_in = "#64"
+
+[[exceptions]]
+package = "psycopg-binary"
+license = "LGPL-3.0-only"
+approved_in = "#64"
+
+[[exceptions]]
+package = "distlib"
+license = "PSF-2.0"
+approved_in = "#62"
+
+[[exceptions]]
+package = "distlib"
+license = "Python-2.0"
+approved_in = "#62"
+
+[[exceptions]]
+package = "cffi"
+license = "MIT-0"
+approved_in = "#96"

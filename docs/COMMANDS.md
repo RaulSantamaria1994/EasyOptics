@@ -1,31 +1,600 @@
 # Comandos de EasyOptics
 
-Este documento reúne los comandos para trabajar con el proyecto. Los comandos concretos se fijan en la Fase 2, cuando se crean `pyproject.toml`, Docker Compose, pre-commit y la CI. Hasta entonces este documento solo recoge las secciones previstas y no contiene comandos.
+Este documento reúne los comandos reales para trabajar en local con el proyecto.
 
 ## Instalación
 
-**Disponible desde la Fase 2.** Instalación de dependencias con uv y preparación del entorno local, incluido `.env` a partir de `.env.example`.
+1. Instala las dependencias fijadas en [uv.lock](../uv.lock) dentro de `.venv`:
+
+   ```bash
+   uv sync --locked
+   ```
+
+2. Instala los hooks locales de `pre-commit` (Ruff, mypy y gitleaks):
+
+   ```bash
+   uv run pre-commit install
+   ```
+
+3. Crea tu archivo `.env` a partir de [.env.example](../.env.example) y rellena los valores (nunca lo subas a git):
+
+   - PowerShell:
+
+     ```powershell
+     Copy-Item .env.example .env
+     ```
+
+   - Bash:
+
+     ```bash
+     cp .env.example .env
+     ```
+
+4. Configura las exclusiones locales en `.git/info/exclude` según [CONTRIBUTING.md](../CONTRIBUTING.md#exclusiones-locales-de-git).
+
+> [!NOTE]
+> Si el puerto `5432` ya está ocupado en tu máquina (por ejemplo, por otro PostgreSQL), Docker Compose fallará con `port is already allocated`. Fija un puerto libre en `POSTGRES_PORT` dentro de `.env` y usa ese mismo puerto en `DATABASE_URL` y en `EASYOPTICS_TEST_DATABASE_URL`. [compose.yaml](../compose.yaml) enlaza el puerto solo en `127.0.0.1`.
 
 ## Base de datos
 
-**Disponible desde la Fase 2.** Arranque de PostgreSQL 16 con pgvector mediante Docker Compose y aplicación de migraciones con Alembic.
+PostgreSQL 16 con pgvector 0.8.7 se ejecuta en Docker mediante [compose.yaml](../compose.yaml):
+
+- **Arrancar y esperar a que esté listo:**
+
+  ```bash
+  docker compose up -d --wait
+  ```
+
+- **Crear la base de datos desechable para tests** (Docker Compose crea `POSTGRES_DB`, no la base de datos de tests; usa el nombre que hayas puesto en `EASYOPTICS_TEST_DATABASE_URL`):
+
+  ```bash
+  docker compose exec db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "CREATE DATABASE easyoptics_test"'
+  ```
+
+- **Aplicar migraciones con Alembic** (Alembic no lee `.env` por su cuenta; hay que cargarlo con `uv run --env-file .env`):
+
+  ```bash
+  uv run --env-file .env alembic upgrade head
+  ```
+
+- **Revertir migraciones:**
+
+  ```bash
+  uv run --env-file .env alembic downgrade -1
+  uv run --env-file .env alembic downgrade base
+  ```
+
+- **Detener el contenedor conservando los datos:**
+
+  ```bash
+  docker compose down
+  ```
+
+> [!IMPORTANT]
+> [docker/initdb/10-create-roles.sh](../docker/initdb/10-create-roles.sh) solo se ejecuta cuando el volumen `easyoptics-db-data` está vacío. Si tenías un volumen creado antes de añadir los roles `easyoptics_query` y `easyoptics_ingest`, hay que recrearlo con `docker compose down -v` (borra todos los datos locales).
 
 ## Tests
 
-**Disponible desde la Fase 2.** Ejecución de la batería de pytest.
+Orden completo en el primer arranque local:
+
+1. `.env` completo a partir de `.env.example`.
+2. `docker compose up -d --wait`.
+3. Crear la base de datos de tests (`CREATE DATABASE easyoptics_test`).
+4. `uv run --env-file .env alembic upgrade head`.
+5. `uv run --env-file .env pytest -rs`.
+
+Comandos de ejecución:
+
+- **Toda la batería (unitarios e integración):** `pytest` tampoco lee `.env` por sí solo; si falta `EASYOPTICS_TEST_DATABASE_URL`, los tests marcados con `integration` se saltan en local:
+
+  ```bash
+  uv run --env-file .env pytest -rs
+  ```
+
+- **Solo tests unitarios (sin base de datos):**
+
+  ```bash
+  uv run pytest -m "not integration" -rs
+  ```
 
 ## Lint, formato y tipado
 
-**Disponible desde la Fase 2.** Ruff (lint y formato), mypy y los hooks de pre-commit.
+- **Lint con Ruff:**
+
+  ```bash
+  uv run ruff check .
+  ```
+
+- **Comprobar formato con Ruff** (para aplicar formato, sustituye `--check` o quita `--check`):
+
+  ```bash
+  uv run ruff format --check .
+  uv run ruff format .
+  ```
+
+- **Comprobación de tipos con mypy:**
+
+  ```bash
+  uv run mypy
+  ```
+
+- **Ejecutar todos los hooks de `pre-commit` manualmente:**
+
+  ```bash
+  uv run pre-commit run --all-files
+  ```
 
 ## Escaneo de seguridad
 
-**Disponible desde la Fase 2.** gitleaks, pip-audit, Bandit y generación del SBOM.
+- **Análisis estático con Bandit:**
+
+  ```bash
+  uv run bandit -c pyproject.toml -r src scripts migrations
+  ```
+
+- **Auditoría de dependencias fijadas en `uv.lock` con `pip-audit`** (los ejemplos exportan a la carpeta temporal del sistema para no dejar archivos generados en el repositorio):
+
+  - PowerShell:
+
+    ```powershell
+    uv export --frozen --format requirements-txt --no-emit-project --all-groups --output-file "$env:TEMP\easyoptics-requirements.txt"
+    uv run pip-audit -r "$env:TEMP\easyoptics-requirements.txt" --require-hashes --disable-pip --strict
+    ```
+
+  - Bash:
+
+    ```bash
+    uv export --frozen --format requirements-txt --no-emit-project --all-groups --output-file /tmp/easyoptics-requirements.txt
+    uv run pip-audit -r /tmp/easyoptics-requirements.txt --require-hashes --disable-pip --strict
+    ```
+
+- **Generación del SBOM (CycloneDX JSON) y comprobación de licencias** (contra [license-policy.toml](../license-policy.toml)):
+
+  - PowerShell:
+
+    ```powershell
+    uv run cyclonedx-py environment --pyproject pyproject.toml --mc-type application --of JSON --output-reproducible -o "$env:TEMP\easyoptics-sbom.cdx.json" .venv
+    uv run python scripts/check_licenses.py --sbom "$env:TEMP\easyoptics-sbom.cdx.json"
+    ```
+
+  - Bash:
+
+    ```bash
+    uv run cyclonedx-py environment --pyproject pyproject.toml --mc-type application --of JSON --output-reproducible -o /tmp/easyoptics-sbom.cdx.json .venv
+    uv run python scripts/check_licenses.py --sbom /tmp/easyoptics-sbom.cdx.json
+    ```
+
+- **Detección de secretos con `gitleaks`:**
+
+  - Cambios preparados mediante `pre-commit` (también se ejecuta automáticamente en cada `git commit`):
+
+    ```bash
+    uv run pre-commit run gitleaks --all-files
+    ```
+
+  - Historial completo (requiere tener el binario `gitleaks` instalado en local, igual que en la CI):
+
+    ```bash
+    gitleaks git --redact --no-banner --verbose .
+    ```
+
+## Ingesta del corpus
+
+La CLI `easyoptics-ingest` gestiona el ciclo completo de las fuentes documentales (`staging` → `validated` → `reviewed` → `published` → `retired`) según el [ADR 0009](adr/0009-incremental-idempotent-ingestion.md) y [DATA-MODEL.md](DATA-MODEL.md).
+
+### Requisitos previos
+
+1. **Variables de entorno en `.env`:** `DATABASE_URL` y `EASYOPTICS_INGEST_DB_PASSWORD`. La CLI sustituye siempre el usuario de `DATABASE_URL` por el rol `easyoptics_ingest` (`SEC-004`), sin privilegios de cambio de esquema.
+2. **Base de datos migrada:** tener PostgreSQL levantado y las migraciones aplicadas (`uv run --env-file .env alembic upgrade head`).
+3. **Modelo de embeddings (opcional en `ingest`, obligatorio en `embed`):** `EASYOPTICS_EMBEDDING_MODEL` y, si quieres fijarlos, `EASYOPTICS_EMBEDDING_VERSION` y `EASYOPTICS_EMBEDDING_DIMENSIONS` en `.env`. También se pueden pasar como opciones. El modelo elegido es `bge-m3:567m` ([ADR 0003](adr/0003-multilingual-embedding-model.md)), servido por Ollama solo en local (sección [Modelos locales](#modelos-locales-ollama)).
+4. **Fuentes registradas y descargadas a mano:** cada PDF vive en `data/` (`<source_id>.pdf`) con su entrada comprobada en [data/sources.manifest.yaml](../data/sources.manifest.yaml) ([DATA-SOURCES.md](compliance/DATA-SOURCES.md), sección 2). Los PDF nunca se suben a git ([ADR 0011](adr/0011-data-storage-location.md)).
+
+> [!NOTE]
+> `easyoptics-ingest ingest` genera los embeddings de los fragmentos nuevos solo si se indica un modelo (`--embedding-model` o `EASYOPTICS_EMBEDDING_MODEL`). Omite las fuentes con `kind: catalog`, que se importan en la Fase 6.
+
+### Subcomandos
+
+Todos los comandos se ejecutan cargando `.env` con `uv`:
+
+```bash
+uv run --env-file .env easyoptics-ingest --help
+```
+
+- **1. Ingesta incremental en `staging`** (admite solo archivos con entrada válida en el manifiesto, `sha256` coincidente y licencia/TDM permitidos; omite las versiones ya cargadas con el mismo `sha256`, el mismo texto extraído y las mismas rutas de sección). Si el PDF es el mismo pero cambian su texto extraído o sus rutas de sección, por ejemplo tras cambiar el extractor, carga una versión nueva en `staging` que pasa por validación, revisión y publicación; al publicarla se retira la anterior (#206, #205). Para comparar el texto, extrae todos los PDF en cada ejecución:
+
+  ```bash
+  uv run --env-file .env easyoptics-ingest ingest
+  uv run --env-file .env easyoptics-ingest ingest --data-dir data --manifest data/sources.manifest.yaml
+  ```
+
+  Devuelve `0` si no hay rechazos ni errores de manifiesto, y `1` si se rechaza algún archivo candidato.
+
+- **2. Validación automática (`staging` → `validated`)** (comprueba presencia/derechos/`sha256` en el manifiesto, campos obligatorios, integridad `content_hash`, rangos de página y continuidad de índices; lo que falla se queda íntegro en `staging`):
+
+  ```bash
+  uv run --env-file .env easyoptics-ingest validate
+  uv run --env-file .env easyoptics-ingest validate --manifest data/sources.manifest.yaml --source-id <id>
+  ```
+
+  Devuelve `0` si todas las versiones evaluadas pasan (o no hay nada pendiente en `staging`) y `1` si alguna queda bloqueada en `staging`.
+
+- **3. Revisión experta (`validated` → `reviewed`):**
+
+  - Listar las versiones pendientes en `validated` (admite filtro opcional por fuente):
+
+    ```bash
+    uv run --env-file .env easyoptics-ingest review --list
+    uv run --env-file .env easyoptics-ingest review --list --source-id <id>
+    ```
+
+  - Marcar como `reviewed` una versión concreta o las versiones `validated` de una fuente:
+
+    ```bash
+    uv run --env-file .env easyoptics-ingest review --version-id <id_version>
+    uv run --env-file .env easyoptics-ingest review --source-id <id>
+    ```
+
+- **4. Publicación (`reviewed` → `published`)** (rechaza con código `1` cualquier versión que no esté en estado `reviewed`; si la fuente ya tenía otra versión en `published`, pasa automáticamente la anterior a `retired` con `retired_at`):
+
+  ```bash
+  uv run --env-file .env easyoptics-ingest publish --version-id <id_version>
+  uv run --env-file .env easyoptics-ingest publish --source-id <id>
+  ```
+
+- **5. Retirada no destructiva de una fuente (`retired`)** (marca todas las versiones no retiradas y sus fragmentos como `retired` con fecha de fin de vigencia sin borrar ningún registro; idempotente al repetir):
+
+  ```bash
+  uv run --env-file .env easyoptics-ingest retire --source-id <id>
+  ```
+
+- **6. Informe de fuentes no comerciales publicadas (`CMP-019`)** (lista las fuentes con `non_commercial: true` que tienen contenido `published`, indicando si cuentan con `permission_ref`):
+
+  ```bash
+  uv run --env-file .env easyoptics-ingest non-commercial
+  ```
+
+- **7. Embeddings sobre versiones ya ingeridas** ([ADR 0010](adr/0010-embedding-versioning.md)): genera solo los vectores que faltan para el modelo indicado y reutiliza los que ya existen. Si se omiten, `--version` y `--dimensions` se consultan a Ollama. `--status` se puede repetir. `--activate` marca el modelo como activo y retira el anterior. Para el corpus publicado con el modelo elegido:
+
+  ```bash
+  uv run --env-file .env easyoptics-ingest embed --model bge-m3:567m --status published --activate
+  uv run --env-file .env easyoptics-ingest embed --model bge-m3:567m --source-id <id>
+  ```
+
+  El índice HNSW del modelo activo lo crea la migración `c41f0e7a9b12` ([DATA-MODEL.md](DATA-MODEL.md), «Índices previstos»). Si esa migración se aplicó antes de activar el modelo, no creó nada. En ese caso, en una base de datos local, se vuelve a aplicar después de activarlo:
+
+  ```bash
+  uv run --env-file .env alembic downgrade c41f0e7a9b12-1
+  uv run --env-file .env alembic upgrade head
+  ```
+
+  Activar un modelo distinto del actual exige una migración nueva para su índice ([ADR 0010](adr/0010-embedding-versioning.md), #175).
+
+- **8. Corregir las páginas de los fragmentos ya cargados** (#204): vuelve a extraer y trocear cada versión cuyo PDF está en `data/` y actualiza solo `page_start` y `page_end`. Antes comprueba que cada fragmento conserva su `stable_id` y su `content_hash`; si alguno no coincide, deja esa versión sin tocar y la marca `mismatch`. No cambia el estado, la revisión ni los embeddings. Es idempotente:
+
+  ```bash
+  uv run --env-file .env easyoptics-ingest repage
+  ```
+
+  Escribe una línea por fuente (`updated`, `unchanged`, `mismatch` o `not_ingested`) y un resumen. Devuelve `1` si alguna versión queda en `mismatch`. Trabaja sobre la versión vigente de cada PDF: la más reciente que no está retirada (#206).
+
+## Modelos locales (Ollama)
+
+Por decisión del [ADR 0012](adr/0012-local-model-runtime-and-models.md), el entorno de ejecución local es **Ollama** (`v0.40.21`) y el modelo inicial de generación y juez es `qwen3:14b-q4_K_M`. Según `SEC-013` y la amenaza `T-17` del [modelo de amenazas](security/THREAT-MODEL.md), el servicio solo debe aceptar conexiones desde la propia máquina (`127.0.0.1`).
+
+### Restringir el servicio a `127.0.0.1`
+
+Aunque Ollama escucha por defecto en `127.0.0.1:11434`, fija explícitamente `OLLAMA_HOST=127.0.0.1:11434` en las variables del sistema o del servicio para evitar exposiciones accidentales (`0.0.0.0`). El servicio de bandeja o demonio lee esa variable al arrancar, no desde `.env`. En `.env` solo se configura `EASYOPTICS_OLLAMA_PORT` (opcional; por defecto `11434`).
+
+- **Windows (PowerShell, variable de usuario persistente):**
+
+  1. Cierra Ollama por completo desde el icono de la bandeja del sistema (*Quit Ollama*).
+  2. Fija la variable de usuario y reinicia Ollama:
+
+     ```powershell
+     [Environment]::SetEnvironmentVariable("OLLAMA_HOST", "127.0.0.1:11434", "User")
+     ```
+
+  3. Para arrancarlo manualmente desde consola con esa restricción:
+
+     ```powershell
+     $env:OLLAMA_HOST = "127.0.0.1:11434"
+     ollama serve
+     ```
+
+- **Linux (`systemd` o ejecución directa):**
+
+  - Si se ejecuta con `systemd` (`sudo systemctl edit ollama.service`), añade `Environment="OLLAMA_HOST=127.0.0.1:11434"` bajo `[Service]`, recarga (`sudo systemctl daemon-reload`) y reinicia (`sudo systemctl restart ollama`).
+  - Para arrancarlo manualmente en consola:
+
+    ```bash
+    OLLAMA_HOST=127.0.0.1:11434 ollama serve
+    ```
+
+### Comprobación de escucha local y descarga del modelo
+
+- **Verificar que el socket solo escucha en `127.0.0.1:11434` (nunca en `0.0.0.0` ni `[::]`):**
+
+  - PowerShell:
+
+    ```powershell
+    netstat -ano -p TCP | Select-String "11434"
+    Invoke-RestMethod http://127.0.0.1:11434/api/tags
+    ```
+
+  - Bash:
+
+    ```bash
+    ss -tlnp | grep 11434
+    curl -sSf http://127.0.0.1:11434/api/tags
+    ```
+
+- **Descargar y comprobar el modelo fijado en el ADR 0012 (`qwen3:14b-q4_K_M`):**
+
+  ```bash
+  ollama pull qwen3:14b-q4_K_M
+  ollama list
+  ```
+
+### Modelo reranker
+
+El reranker no está en la biblioteca de Ollama. Se descarga de Hugging Face en una revisión fijada, se convierte a GGUF y se importa ([ADR 0012](adr/0012-local-model-runtime-and-models.md), anexo, #177). Los hashes esperados están en el anexo. Todo se hace en una carpeta temporal fuera del repositorio.
+
+1. **Descargar la revisión fijada y comprobar los hashes:**
+
+   ```bash
+   R=e61197ed45024b0ed8a2d74b80b4d909f1255473
+   mkdir qwen3-reranker && cd qwen3-reranker
+   for f in config.json generation_config.json tokenizer_config.json tokenizer.json vocab.json merges.txt model.safetensors; do
+     curl -sSL -o "$f" "https://huggingface.co/Qwen/Qwen3-Reranker-0.6B/resolve/$R/$f"
+   done
+   sha256sum model.safetensors tokenizer.json
+   for f in config.json generation_config.json tokenizer_config.json vocab.json merges.txt; do echo "$f $(git hash-object --no-filters "$f")"; done
+   cd ..
+   ```
+
+   No se descarga `README.md`. Si está en la carpeta, el conversor genera un GGUF de «pooling RANK» que Ollama no ejecuta.
+
+2. **Convertir con `llama.cpp` `v1.1.1`** en un entorno virtual propio, no en el del proyecto:
+
+   ```bash
+   git clone --depth 1 --branch v1.1.1 https://github.com/ggml-org/llama.cpp llama.cpp-v1.1.1
+   uv venv -p 3.12 convert-venv
+   VIRTUAL_ENV=convert-venv uv pip install -r llama.cpp-v1.1.1/requirements/requirements-convert_hf_to_gguf.txt
+   convert-venv/Scripts/python llama.cpp-v1.1.1/convert_hf_to_gguf.py qwen3-reranker --outtype f16 --outfile qwen3-reranker-0.6b-e61197e-f16.gguf
+   sha256sum qwen3-reranker-0.6b-e61197e-f16.gguf
+   ```
+
+   En Linux, el intérprete es `convert-venv/bin/python`.
+
+3. **Importar en Ollama y comprobar el digest:**
+
+   ```bash
+   printf 'FROM ./qwen3-reranker-0.6b-e61197e-f16.gguf\nTEMPLATE """{{ .Prompt }}"""\nPARAMETER temperature 0\nPARAMETER num_ctx 4096\n' > Modelfile
+   ollama create easyoptics-qwen3-reranker:0.6b-e61197e-f16 -f Modelfile
+   curl -s http://127.0.0.1:11434/api/tags | grep -A2 easyoptics-qwen3-reranker
+   ```
+
+   `OllamaReranker` se niega a puntuar si el digest no es el registrado (`SEC-009`).
 
 ## Evaluación
 
-**Disponible desde la Fase 2.** El runner de evaluación llega en la Fase 4 (ver `docs/EVALUATION.md`, F0-11).
+La CLI `easyoptics-eval` valida el dataset dorado, ejecuta la evaluación y comprueba regresiones según el [plan de evaluación](EVALUATION.md), secciones 5 a 7. La evaluación corre en la máquina del autor ([ADR 0012](adr/0012-local-model-runtime-and-models.md)), y el PR lleva su informe.
+
+### Requisitos previos
+
+1. PostgreSQL levantado y migrado (sección [Base de datos](#base-de-datos)).
+2. Corpus publicado con los embeddings de `bge-m3:567m` y el modelo activo (subcomando 7 de [Ingesta del corpus](#ingesta-del-corpus)).
+3. Ollama escuchando solo en local, con `bge-m3:567m` descargado (`ollama pull bge-m3:567m`).
+4. `EASYOPTICS_QUERY_DB_PASSWORD` en `.env`: la evaluación consulta con el rol de solo lectura `easyoptics_query` (SEC-004).
+
+### Validar el dataset dorado
+
+Comprueba el formato de `eval/golden/`, los IDs y las fuentes frente a [data/sources.manifest.yaml](../data/sources.manifest.yaml). No necesita base de datos ni modelos:
+
+```bash
+uv run --env-file .env easyoptics-eval validate-dataset
+```
+
+Escribe `VALIDATED_DATASET total=… validated=… drafts=… retired_ids=…` y una línea `CATEGORY <categoría>: <número>` por categoría. Devuelve `0` si el dataset es válido y `1` si no lo es.
+
+### Ejecutar la evaluación
+
+- **Una pasada, para depurar:** no exige commit y no sirve como informe de un PR. Sin `--output`, el informe JSON sale por la salida estándar:
+
+  ```bash
+  uv run --env-file .env easyoptics-eval run --embedding-model bge-m3:567m --top-k 5
+  ```
+
+- **Variante de recuperación** (#176): `--retrieval vector|lexical|hybrid`, con `vector` por defecto, que es la que mide la línea base.
+  - `lexical`: búsqueda de texto completo. No necesita modelo de embeddings.
+  - `hybrid`: fusión de las dos con Reciprocal Rank Fusion (*k* = 60). Necesita modelo de embeddings.
+  - Opciones de `hybrid`: `--candidates` (fragmentos que se piden a cada búsqueda, 50 por defecto) y `--lexical-weight` (peso del ranking léxico; el vectorial pesa 1,0; 1,0 por defecto).
+  - Opción de `lexical` y `hybrid`: `--lexical-ts-config english|spanish|simple` (configuración aplicada a la pregunta, `spanish` por defecto).
+  - Una opción de otra variante devuelve un error, para que el informe no la oculte.
+
+  ```bash
+  uv run --env-file .env easyoptics-eval run --embedding-model bge-m3:567m --top-k 5 --retrieval hybrid --candidates 50 --lexical-weight 0.5
+  ```
+
+- **Reranker** (#177): `--rerank` reordena los mejores candidatos de cualquier variante con el modelo reranker local (sección «Modelo reranker»).
+  - `--rerank-candidates`: candidatos que se reordenan por pregunta, 10 por defecto.
+  - `--rerank-instruction domain|official`: instrucción del reranker, `domain` por defecto.
+  - Esas dos opciones sin `--rerank` devuelven un error.
+
+  ```bash
+  uv run --env-file .env easyoptics-eval run --embedding-model bge-m3:567m --top-k 5 --rerank --rerank-candidates 10
+  ```
+
+- **Respuestas** (#184): `--answers` responde además cada pregunta con el caso de uso de la API y juzga la faithfulness con el LLM local (`qwen3:14b-q4_K_M`). Necesita el modelo de embeddings, la base de datos y Ollama. Mide las métricas de respuesta de [EVALUATION.md](EVALUATION.md), sección 4.
+
+  ```bash
+  uv run --env-file .env easyoptics-eval run --embedding-model bge-m3:567m --top-k 5 --answers
+  ```
+
+  Con `--repetitions`, el informe agregado registra en `configuration` la variante, sus opciones y los modelos usados (#183). El informe de un PR se genera siempre con la variante por defecto.
+
+- **Informe para un PR:** una pasada con *k* = 5, unos 18 minutos ([EVALUATION.md](EVALUATION.md), sección 6.2). Las 5 pasadas (`--repetitions 5`) solo se hacen en los puntos clave de esa sección. Se ejecuta después del último commit que toca alguna ruta evaluada:
+  - `src/easyoptics/`
+  - `migrations/`
+  - `eval/golden/`
+  - `eval/adversarial/` (desde #184)
+  - `data/sources.manifest.yaml`
+  - `pyproject.toml`
+  - `uv.lock`
+
+  Falla si esas rutas tienen cambios sin commit o si cambian mientras corre. Después se hace commit del informe:
+
+  ```bash
+  uv run --env-file .env easyoptics-eval run --embedding-model bge-m3:567m --top-k 5 --answers --repetitions 1 --output eval/reports/pr.json
+  git add eval/reports/pr.json
+  git commit -m "test: refresh evaluation report"
+  ```
+
+  Desde #184 el informe incluye las respuestas (`--answers`), porque la línea base tiene sus métricas. Con el modelo local tarda unos 95 minutos (unos 19 por pasada).
+
+  El informe guarda la huella de las rutas evaluadas. Un commit posterior que solo cambie otras rutas, como la documentación, no obliga a repetirlo.
+
+### Comprobar regresiones en local
+
+El check `evaluation` de la CI ([GITHUB-SETTINGS.md](GITHUB-SETTINGS.md)) ejecuta `easyoptics-eval check`, sin modelos ni base de datos. Hace lo siguiente:
+
+- Mira qué rutas cambia el PR. Si no toca ninguna ruta evaluada ni `eval/baseline/`, no exige informe.
+- Si exige informe, comprueba que la huella de `eval/reports/pr.json` corresponde al último commit.
+- Aplica las tres reglas de regresión con la línea base y los umbrales ([eval/regression.yaml](../eval/regression.yaml)) de la rama base.
+
+Para reproducirlo antes de subir la rama, con `staging` como rama base:
+
+- Bash:
+
+  ```bash
+  git fetch origin staging
+  tmp="$(mktemp -d)"
+  git diff --name-only origin/staging...HEAD > "$tmp/changed.txt"
+  git show origin/staging:eval/baseline/retrieval.json > "$tmp/baseline.json"
+  git show origin/staging:eval/regression.yaml > "$tmp/regression.yaml"
+  uv run easyoptics-eval check --changed-files "$tmp/changed.txt" --baseline "$tmp/baseline.json" --config "$tmp/regression.yaml"
+  ```
+
+- PowerShell (las redirecciones pasan por `cmd /c` porque `>` de Windows PowerShell 5.1 escribe en UTF-16):
+
+  ```powershell
+  git fetch origin staging
+  $tmp = Join-Path $env:TEMP "easyoptics-eval-check"
+  New-Item -ItemType Directory -Force $tmp | Out-Null
+  cmd /c "git diff --name-only origin/staging...HEAD > `"$tmp\changed.txt`""
+  cmd /c "git show origin/staging:eval/baseline/retrieval.json > `"$tmp\baseline.json`""
+  cmd /c "git show origin/staging:eval/regression.yaml > `"$tmp\regression.yaml`""
+  uv run easyoptics-eval check --changed-files "$tmp\changed.txt" --baseline "$tmp\baseline.json" --config "$tmp\regression.yaml"
+  ```
+
+Posibles resultados:
+
+| Salida | Código | Significado |
+|---|---|---|
+| `EVALUATION_NOT_REQUIRED` | `0` | El PR no toca ninguna ruta evaluada |
+| `EVALUATION_CHECK_PASSED` | `0` | El informe corresponde al último commit y no hay regresión |
+| `EVALUATION_CHECK_FAILED` | `1` | Una línea `VIOLATION` por cada problema: falta el informe, la huella no coincide o se incumple una regla |
+
+### Recalcular la calibración del juez
+
+Compara las etiquetas del experto con las del juez en [eval/calibration/judge-v1.json](../eval/calibration/judge-v1.json) ([EVALUATION.md](EVALUATION.md), sección 4.1). Escribe en JSON el acuerdo bruto, el kappa de Cohen y la proporción de afirmaciones no respaldadas que detecta el juez. Sale con `0` si el juez cumple los criterios del archivo y con `1` si no. No necesita modelos ni base de datos:
+
+```bash
+uv run python scripts/judge_agreement.py eval/calibration/judge-v1.json
+```
 
 ## Arranque
 
-**Disponible desde la Fase 2.** Arranque de la API FastAPI en local.
+Arranca la API FastAPI mínima con el script definido en [pyproject.toml](../pyproject.toml) y la configuración leída del entorno desde [bootstrap.py](../src/easyoptics/bootstrap.py):
+
+```bash
+uv run --env-file .env easyoptics-api
+```
+
+Por defecto escucha en `127.0.0.1:8000` (el puerto se ajusta con `EASYOPTICS_API_PORT` en `.env`; la dirección es siempre local según SEC-001) y expone `GET /health` y `POST /questions` (#181). Necesita `EASYOPTICS_EMBEDDING_MODEL` y la contraseña del rol `easyoptics_query`; si faltan, no arranca. Para responder, también necesita Ollama con el modelo de generación (sección «Modelos locales (Ollama)»).
+
+### Consultar la API
+
+Con la API arrancada, en otra terminal (#185):
+
+- **Comprobar que está en marcha.** No consulta la base de datos ni Ollama.
+
+  ```bash
+  curl -s http://127.0.0.1:8000/health
+  ```
+
+  Salida esperada: `{"status":"ok"}`.
+
+- **Hacer una pregunta.** El cuerpo es JSON con un único campo, `question`. Ejemplo con la pregunta G-BCLA-001 del dataset dorado:
+
+  - Bash:
+
+    ```bash
+    curl -s -X POST http://127.0.0.1:8000/questions \
+      -H 'Content-Type: application/json; charset=utf-8' \
+      --data-binary @- <<'EOF'
+    {"question": "¿Qué tendencia muestran los datos globales de 20 años (2003–2022) de BCLA CLEAR Presbyopia sobre la adaptación de lentes de contacto en présbitas?"}
+    EOF
+    ```
+
+  - PowerShell (Windows PowerShell 5.1). El cuerpo se envía en UTF-8 y la respuesta se decodifica en UTF-8 a mano: `Invoke-RestMethod` mostraría mal los acentos, porque la API no declara el `charset` en la respuesta.
+
+    ```powershell
+    $body = @{ question = '¿Qué tendencia muestran los datos globales de 20 años (2003–2022) de BCLA CLEAR Presbyopia sobre la adaptación de lentes de contacto en présbitas?' } | ConvertTo-Json
+    $response = Invoke-WebRequest -UseBasicParsing -Method Post -Uri http://127.0.0.1:8000/questions -ContentType 'application/json; charset=utf-8' -Body ([System.Text.Encoding]::UTF8.GetBytes($body))
+    [System.Text.Encoding]::UTF8.GetString($response.RawContentStream.ToArray()) | ConvertFrom-Json
+    ```
+
+  Salida real (10 de diciembre de 2026, `qwen3:14b-q4_K_M`, prompt `answer-v2`), con los textos largos recortados con «…»:
+
+  ```json
+  {
+    "type": "answer_with_citations",
+    "notice": "EasyOptics ofrece información de referencia para ópticos-optometristas, …",
+    "answer": "Hay un aumento gradual en la adaptación de lentes de contacto para présbitas. …",
+    "claims": [
+      {
+        "text": "Hay un aumento gradual en la adaptación de lentes de contacto para présbitas.",
+        "citations": [
+          {
+            "source_id": "bcla-clear-presbyopia-2024-contact-lenses-spectacles",
+            "section": [
+              "Contact Lens and Anterior Eye",
+              "BCLA CLEAR Presbyopia: Management with contact lenses and spectacles",
+              "Alicia Thompson n, Alexandra Webster n, Maria Markoulli c",
+              "2. Contact lenses for presbyopia correction"
+            ],
+            "page_start": 2,
+            "page_end": 22
+          }
+        ]
+      },
+      { "text": "…", "citations": [ … ] }
+    ],
+    "ai_marking": {
+      "ai_generated": true,
+      "system": "EasyOptics",
+      "model": "qwen3:14b-q4_K_M",
+      "prompt_version": "answer-v2"
+    }
+  }
+  ```
+
+  Campos de la respuesta ([api.py](../src/easyoptics/presentation/api.py)):
+
+  | Campo | Contenido |
+  |---|---|
+  | `type` | Tipo de respuesta de FR-003: `answer_with_citations`, `abstention` u `out_of_scope` |
+  | `notice` | Texto literal del aviso de [INTENDED-PURPOSE.md](INTENDED-PURPOSE.md), sección 6 (CMP-008) |
+  | `answer` | Texto de la respuesta. En una abstención, el texto del artículo II de la constitución |
+  | `claims` | Afirmaciones de la respuesta, cada una con sus citas: documento (`source_id`), ruta de secciones y páginas. Vacía en una abstención |
+  | `ai_marking` | Marca de IA legible por máquina (CMP-009): sistema, modelo y versión del prompt |
+
+  Una consulta tarda unos 11–15 s con el modelo local (p95 de #184). La primera tarda más, porque Ollama carga el modelo.
+
+- **Errores:**
+
+  | Código | Cuándo | Cuerpo |
+  |---|---|---|
+  | `422` | La pregunta falta, está vacía o en blanco, o el cuerpo lleva campos de más | `detail` con el campo que falla, por ejemplo `question must not be blank` o `Extra inputs are not permitted` |
+  | `503` | Falla la recuperación o el modelo, por ejemplo con Ollama o la base de datos parados | `{"detail":"service unavailable"}`, sin detalles internos. La pregunta no se registra (artículo VI) |

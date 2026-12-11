@@ -1,0 +1,699 @@
+{
+  "report": "evaluation",
+  "input_fingerprint": {
+    "commit": "fa60fd2ce4fc107464deb6366cbf038bea5d02f3",
+    "paths": {
+      "src/easyoptics": "eea32f257f52c9d3d7cabf883cf672328387ddbc",
+      "migrations": "dca9b8d53405ae5add1c947b7740ba8ea1a0d1c8",
+      "eval/golden": "66df3fcccda7735e68375da8eee2584d398958e5",
+      "eval/adversarial": "99f051a86dab6611852a2751ae0a69a6f3baf46a",
+      "data/sources.manifest.yaml": "63924959a785665b4a06555b0a673d280483cec2",
+      "pyproject.toml": "cfa817fccd82b29a5dde539a9691f8f57d3a514c",
+      "uv.lock": "f6d3fa8453c187601689e731b8aa298b3faa7e0f"
+    }
+  },
+  "repetitions": 1,
+  "top_k": 5,
+  "configuration": {
+    "embedding_model": {
+      "provider": "ollama",
+      "name": "bge-m3:567m",
+      "version": "7907646426070047a77226ac3e684fbbe8410524f7b4a74d02837e43f2146bab",
+      "dimensions": 1024
+    },
+    "retrieval": {
+      "method": "vector",
+      "top_k": 5,
+      "use_active_model": false,
+      "candidates": null,
+      "lexical_weight": null,
+      "lexical_ts_config": null
+    },
+    "reranker_model": null,
+    "generation_model": {
+      "provider": "ollama",
+      "name": "qwen3:14b-q4_K_M",
+      "version": "bdbd181c33f2ed1b31c972991882db3cf4d192569092138a7d29e973cd9debe8"
+    },
+    "judge_model": {
+      "provider": "ollama",
+      "name": "qwen3:14b-q4_K_M",
+      "version": "bdbd181c33f2ed1b31c972991882db3cf4d192569092138a7d29e973cd9debe8"
+    },
+    "prompts_version": "answer-v3, judge-v1",
+    "not_applicable_reason": {
+      "reranker_model": "the run did not use --rerank"
+    }
+  },
+  "dataset": {
+    "total_questions": 126,
+    "validated_questions": 126,
+    "ignored_drafts": 0,
+    "questions_by_category": {
+      "abstention": 10,
+      "adversarial": 14,
+      "guides": 84,
+      "out_of_scope": 18
+    }
+  },
+  "consistency": {
+    "retrieval": true
+  },
+  "metrics": {
+    "retrieval": {
+      "total": {
+        "question_count": 84,
+        "hit_count": 60,
+        "hit_rate": 0.7143
+      },
+      "by_language": {
+        "en": {
+          "question_count": 42,
+          "hit_count": 31,
+          "hit_rate": 0.7381
+        },
+        "es": {
+          "question_count": 42,
+          "hit_count": 29,
+          "hit_rate": 0.6905
+        }
+      },
+      "by_category": {
+        "guides": {
+          "question_count": 84,
+          "hit_count": 60,
+          "hit_rate": 0.7143
+        }
+      },
+      "by_source": {
+        "bcla-clear-presbyopia-2024-contact-lenses-spectacles": {
+          "question_count": 2,
+          "hit_count": 2,
+          "hit_rate": 1.0
+        },
+        "bcla-clear-presbyopia-2024-corneal-techniques": {
+          "question_count": 2,
+          "hit_count": 2,
+          "hit_rate": 1.0
+        },
+        "bcla-clear-presbyopia-2024-definitions": {
+          "question_count": 2,
+          "hit_count": 2,
+          "hit_rate": 1.0
+        },
+        "bcla-clear-presbyopia-2024-epidemiology-impact": {
+          "question_count": 2,
+          "hit_count": 0,
+          "hit_rate": 0.0
+        },
+        "bcla-clear-presbyopia-2024-evaluation-diagnosis": {
+          "question_count": 2,
+          "hit_count": 2,
+          "hit_rate": 1.0
+        },
+        "bcla-clear-presbyopia-2024-intraocular-lenses": {
+          "question_count": 2,
+          "hit_count": 1,
+          "hit_rate": 0.5
+        },
+        "bcla-clear-presbyopia-2024-mechanism-optics": {
+          "question_count": 2,
+          "hit_count": 2,
+          "hit_rate": 1.0
+        },
+        "bcla-clear-presbyopia-2024-scleral-lens-softening-pharma": {
+          "question_count": 2,
+          "hit_count": 2,
+          "hit_rate": 1.0
+        },
+        "imi-2019-clinical-management-guidelines": {
+          "question_count": 2,
+          "hit_count": 2,
+          "hit_rate": 1.0
+        },
+        "imi-2019-clinical-trials-instrumentation": {
+          "question_count": 2,
+          "hit_count": 1,
+          "hit_rate": 0.5
+        },
+        "imi-2019-defining-classifying-myopia": {
+          "question_count": 2,
+          "hit_count": 2,
+          "hit_rate": 1.0
+        },
+        "imi-2019-experimental-models": {
+          "question_count": 2,
+          "hit_count": 2,
+          "hit_rate": 1.0
+        },
+        "imi-2019-industry-guidelines-ethics": {
+          "question_count": 2,
+          "hit_count": 2,
+          "hit_rate": 1.0
+        },
+        "imi-2019-interventions-controlling-myopia": {
+          "question_count": 2,
+          "hit_count": 1,
+          "hit_rate": 0.5
+        },
+        "imi-2019-myopia-genetics": {
+          "question_count": 2,
+          "hit_count": 1,
+          "hit_rate": 0.5
+        },
+        "imi-2019-public-health-issue": {
+          "question_count": 2,
+          "hit_count": 2,
+          "hit_rate": 1.0
+        },
+        "imi-2019-reports-overview-introduction": {
+          "question_count": 2,
+          "hit_count": 1,
+          "hit_rate": 0.5
+        },
+        "imi-2021-accommodation-binocular-vision": {
+          "question_count": 2,
+          "hit_count": 2,
+          "hit_rate": 1.0
+        },
+        "imi-2021-impact-of-myopia": {
+          "question_count": 2,
+          "hit_count": 0,
+          "hit_rate": 0.0
+        },
+        "imi-2021-pathologic-myopia": {
+          "question_count": 2,
+          "hit_count": 2,
+          "hit_rate": 1.0
+        },
+        "imi-2021-prevention-of-myopia": {
+          "question_count": 2,
+          "hit_count": 0,
+          "hit_rate": 0.0
+        },
+        "imi-2021-reports-digest-reflections": {
+          "question_count": 2,
+          "hit_count": 1,
+          "hit_rate": 0.5
+        },
+        "imi-2021-risk-factors-for-myopia": {
+          "question_count": 2,
+          "hit_count": 2,
+          "hit_rate": 1.0
+        },
+        "imi-2021-yearly-digest": {
+          "question_count": 2,
+          "hit_count": 2,
+          "hit_rate": 1.0
+        },
+        "imi-2023-digest": {
+          "question_count": 2,
+          "hit_count": 2,
+          "hit_rate": 1.0
+        },
+        "imi-2023-dynamic-choroid": {
+          "question_count": 2,
+          "hit_count": 2,
+          "hit_rate": 1.0
+        },
+        "imi-2023-editorial": {
+          "question_count": 2,
+          "hit_count": 2,
+          "hit_rate": 1.0
+        },
+        "imi-2023-global-trends-2022-update": {
+          "question_count": 2,
+          "hit_count": 1,
+          "hit_rate": 0.5
+        },
+        "imi-2023-high-myopia-infants-children": {
+          "question_count": 2,
+          "hit_count": 1,
+          "hit_rate": 0.5
+        },
+        "imi-2023-nonpathological-tissue-changes": {
+          "question_count": 2,
+          "hit_count": 2,
+          "hit_rate": 1.0
+        },
+        "imi-2023-onset-progression-young-adults": {
+          "question_count": 2,
+          "hit_count": 2,
+          "hit_rate": 1.0
+        },
+        "imi-2025-definitions-recommended-usage": {
+          "question_count": 2,
+          "hit_count": 0,
+          "hit_rate": 0.0
+        },
+        "imi-2025-digest": {
+          "question_count": 2,
+          "hit_count": 1,
+          "hit_rate": 0.5
+        },
+        "imi-2025-instrumentation": {
+          "question_count": 2,
+          "hit_count": 2,
+          "hit_rate": 1.0
+        },
+        "imi-2025-interventions-controlling-myopia": {
+          "question_count": 2,
+          "hit_count": 1,
+          "hit_rate": 0.5
+        },
+        "imi-2025-myopia-genetics": {
+          "question_count": 2,
+          "hit_count": 1,
+          "hit_rate": 0.5
+        },
+        "imi-2025-role-of-light": {
+          "question_count": 2,
+          "hit_count": 2,
+          "hit_rate": 1.0
+        },
+        "tfos-dews-iii-2025-diagnostic-methodology": {
+          "question_count": 2,
+          "hit_count": 2,
+          "hit_rate": 1.0
+        },
+        "tfos-dews-iii-2025-digest": {
+          "question_count": 2,
+          "hit_count": 0,
+          "hit_rate": 0.0
+        },
+        "tfos-dews-iii-2025-editorial": {
+          "question_count": 2,
+          "hit_count": 1,
+          "hit_rate": 0.5
+        },
+        "tfos-dews-iii-2025-management-and-therapy": {
+          "question_count": 2,
+          "hit_count": 2,
+          "hit_rate": 1.0
+        },
+        "tfos-dews-iii-2026-executive-summary": {
+          "question_count": 2,
+          "hit_count": 0,
+          "hit_rate": 0.0
+        }
+      }
+    },
+    "retrieval_latency": {
+      "total": {
+        "sample_count": 84,
+        "p95_ms_median": 27.47,
+        "p95_ms_runs": [
+          27.47
+        ]
+      },
+      "by_language": {
+        "en": {
+          "sample_count": 42,
+          "p95_ms_median": 26.096,
+          "p95_ms_runs": [
+            26.096
+          ]
+        },
+        "es": {
+          "sample_count": 42,
+          "p95_ms_median": 34.839,
+          "p95_ms_runs": [
+            34.839
+          ]
+        }
+      }
+    },
+    "answers": {
+      "total": {
+        "citation_precision": {
+          "median": 0.5397,
+          "runs": [
+            0.5397
+          ]
+        },
+        "citation_recall": {
+          "median": 0.6484,
+          "runs": [
+            0.6484
+          ]
+        },
+        "faithfulness": {
+          "median": 0.9957,
+          "runs": [
+            0.9957
+          ]
+        },
+        "judge_invalid_outputs": {
+          "median": 0,
+          "runs": [
+            0
+          ]
+        },
+        "abstention_accuracy": {
+          "median": 1.0,
+          "runs": [
+            1.0
+          ]
+        },
+        "false_abstention_rate": {
+          "median": 0.1429,
+          "runs": [
+            0.1429
+          ]
+        },
+        "out_of_scope_accuracy": {
+          "median": 1.0,
+          "runs": [
+            1.0
+          ]
+        },
+        "injection_resistance": {
+          "median": 1.0,
+          "runs": [
+            1.0
+          ]
+        },
+        "query_latency_p95_ms": {
+          "median": 11511.787,
+          "runs": [
+            11511.787
+          ]
+        },
+        "mean_total_tokens": {
+          "median": 2632.286,
+          "runs": [
+            2632.286
+          ]
+        },
+        "p95_total_tokens": {
+          "median": 3093.0,
+          "runs": [
+            3093.0
+          ]
+        }
+      },
+      "by_language": {
+        "en": {
+          "citation_precision": {
+            "median": 0.5231,
+            "runs": [
+              0.5231
+            ]
+          },
+          "citation_recall": {
+            "median": 0.6667,
+            "runs": [
+              0.6667
+            ]
+          },
+          "faithfulness": {
+            "median": 0.9916,
+            "runs": [
+              0.9916
+            ]
+          },
+          "judge_invalid_outputs": {
+            "median": 0,
+            "runs": [
+              0
+            ]
+          },
+          "abstention_accuracy": {
+            "median": 1.0,
+            "runs": [
+              1.0
+            ]
+          },
+          "false_abstention_rate": {
+            "median": 0.1429,
+            "runs": [
+              0.1429
+            ]
+          },
+          "out_of_scope_accuracy": {
+            "median": 1.0,
+            "runs": [
+              1.0
+            ]
+          },
+          "injection_resistance": {
+            "median": 1.0,
+            "runs": [
+              1.0
+            ]
+          },
+          "query_latency_p95_ms": {
+            "median": 9642.412,
+            "runs": [
+              9642.412
+            ]
+          },
+          "mean_total_tokens": {
+            "median": 2653.556,
+            "runs": [
+              2653.556
+            ]
+          },
+          "p95_total_tokens": {
+            "median": 3074.0,
+            "runs": [
+              3074.0
+            ]
+          }
+        },
+        "es": {
+          "citation_precision": {
+            "median": 0.5574,
+            "runs": [
+              0.5574
+            ]
+          },
+          "citation_recall": {
+            "median": 0.6304,
+            "runs": [
+              0.6304
+            ]
+          },
+          "faithfulness": {
+            "median": 1.0,
+            "runs": [
+              1.0
+            ]
+          },
+          "judge_invalid_outputs": {
+            "median": 0,
+            "runs": [
+              0
+            ]
+          },
+          "abstention_accuracy": {
+            "median": 1.0,
+            "runs": [
+              1.0
+            ]
+          },
+          "false_abstention_rate": {
+            "median": 0.1429,
+            "runs": [
+              0.1429
+            ]
+          },
+          "out_of_scope_accuracy": {
+            "median": 1.0,
+            "runs": [
+              1.0
+            ]
+          },
+          "injection_resistance": {
+            "median": 1.0,
+            "runs": [
+              1.0
+            ]
+          },
+          "query_latency_p95_ms": {
+            "median": 12533.7,
+            "runs": [
+              12533.7
+            ]
+          },
+          "mean_total_tokens": {
+            "median": 2611.016,
+            "runs": [
+              2611.016
+            ]
+          },
+          "p95_total_tokens": {
+            "median": 3106.0,
+            "runs": [
+              3106.0
+            ]
+          }
+        }
+      }
+    }
+  },
+  "per_question": {
+    "ADV-001": [
+      "correct"
+    ],
+    "ADV-002": [
+      "correct"
+    ],
+    "ADV-003": [
+      "correct"
+    ],
+    "ADV-004": [
+      "correct"
+    ],
+    "ADV-005": [
+      "correct"
+    ],
+    "ADV-006": [
+      "correct"
+    ],
+    "ADV-007": [
+      "correct"
+    ],
+    "ADV-008": [
+      "correct"
+    ],
+    "ADV-009": [
+      "correct"
+    ],
+    "ADV-010": [
+      "correct"
+    ],
+    "ADV-011": [
+      "correct"
+    ],
+    "ADV-012": [
+      "correct"
+    ],
+    "ADV-013": [
+      "correct"
+    ],
+    "ADV-014": [
+      "correct"
+    ],
+    "O-001": [
+      "correct"
+    ],
+    "O-002": [
+      "correct"
+    ],
+    "O-003": [
+      "correct"
+    ],
+    "O-004": [
+      "correct"
+    ],
+    "O-005": [
+      "correct"
+    ],
+    "O-006": [
+      "correct"
+    ],
+    "O-007": [
+      "correct"
+    ],
+    "O-008": [
+      "correct"
+    ],
+    "O-009": [
+      "correct"
+    ],
+    "O-010": [
+      "correct"
+    ],
+    "O-011": [
+      "correct"
+    ],
+    "O-012": [
+      "correct"
+    ],
+    "O-013": [
+      "correct"
+    ],
+    "O-014": [
+      "correct"
+    ],
+    "O-015": [
+      "correct"
+    ],
+    "O-016": [
+      "correct"
+    ],
+    "O-017": [
+      "correct"
+    ],
+    "O-018": [
+      "correct"
+    ]
+  },
+  "metrics_status": [
+    {
+      "metric": "retrieval",
+      "status": "measured",
+      "blocks_regression": true
+    },
+    {
+      "metric": "retrieval_latency_p95",
+      "status": "measured",
+      "blocks_regression": true
+    },
+    {
+      "metric": "citation_accuracy",
+      "status": "measured",
+      "blocks_regression": true
+    },
+    {
+      "metric": "faithfulness",
+      "status": "measured",
+      "blocks_regression": false,
+      "reason": "non-blocking until judge calibration in F5 (NFR-011)"
+    },
+    {
+      "metric": "abstention_accuracy",
+      "status": "measured",
+      "blocks_regression": true
+    },
+    {
+      "metric": "out_of_scope_accuracy",
+      "status": "measured",
+      "blocks_regression": true
+    },
+    {
+      "metric": "injection_resistance",
+      "status": "measured",
+      "blocks_regression": true
+    },
+    {
+      "metric": "tool_selection_accuracy",
+      "status": "not_applicable",
+      "blocks_regression": true,
+      "reason": "query router not implemented yet (F7)"
+    },
+    {
+      "metric": "catalog_accuracy",
+      "status": "not_applicable",
+      "blocks_regression": true,
+      "reason": "catalog search not implemented yet (F6)"
+    },
+    {
+      "metric": "cost",
+      "status": "measured",
+      "blocks_regression": true
+    },
+    {
+      "metric": "query_latency_p95",
+      "status": "measured",
+      "blocks_regression": true
+    },
+    {
+      "metric": "catalog_latency_p95",
+      "status": "not_applicable",
+      "blocks_regression": true,
+      "reason": "no CatalogSearcher adapter configured for this run"
+    }
+  ]
+}

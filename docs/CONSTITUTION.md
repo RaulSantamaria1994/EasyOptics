@@ -1,7 +1,7 @@
 # Constitución de EasyOptics
 
-- **Versión:** 1.0.1
-- **Fecha:** 2026-12-03
+- **Versión:** 1.1.4
+- **Fecha:** 2026-12-04
 
 Estos son los principios no negociables de EasyOptics. Obligan a todas las personas y a todos los agentes de IA que trabajan en el proyecto, y también al asistente que resulta de él. Si una tarea choca con un artículo, la tarea se detiene y se pregunta al humano. Un artículo solo cambia mediante una enmienda (ver [Gobernanza](#gobernanza)).
 
@@ -33,7 +33,7 @@ Cada artículo tiene tres partes: el principio, su justificación y cómo se ver
 
 **Justificación.** Los cambios en un sistema RAG tienen efectos difíciles de prever. Solo una medición sistemática permite saber si un cambio mejora o empeora el sistema.
 
-**Verificación.** Desde F4, un check de CI requerido compara con la línea base y bloquea la fusión si hay regresión. Los umbrales se definen en `docs/EVALUATION.md` (F0-11).
+**Verificación.** Desde F4, un check de CI requerido compara con la línea base y bloquea la fusión si hay regresión. Los umbrales se definen en [EVALUATION.md](EVALUATION.md).
 
 ## Artículo IV. Datos estructurados en SQL
 
@@ -53,7 +53,7 @@ Cada artículo tiene tres partes: el principio, su justificación y cómo se ver
 **Justificación.** Un sistema RAG expone superficies de ataque propias: inyección de prompt directa e indirecta, envenenamiento de datos y manejo inseguro de la salida, entre otras.
 
 **Verificación.**
-- Siempre: modelo de amenazas en `docs/security/THREAT-MODEL.md` (F0-10).
+- Siempre: modelo de amenazas en [security/THREAT-MODEL.md](security/THREAT-MODEL.md).
 - Desde F2: gitleaks, pip-audit, Bandit y CodeQL en la CI.
 - Desde F4: preguntas adversariales en la evaluación.
 - Desde F8: tests de los guardrails.
@@ -75,32 +75,39 @@ Cada artículo tiene tres partes: el principio, su justificación y cómo se ver
 **Justificación.** Cada fuente tiene su licencia y, en su caso, su reserva de minería de textos y datos. Para respetarlas hay que saber de dónde viene cada documento y con qué condiciones se puede usar.
 
 **Verificación.**
-- `.gitignore` excluye `data/` salvo el manifiesto (desde F0-01).
+- Exclusiones locales de git (`.git/info/exclude`) documentadas en [CONTRIBUTING.md](../CONTRIBUTING.md): `data/` salvo el manifiesto y los secretos.
+- Revisión humana de la lista de archivos de cada PR.
+- Desde F2, gitleaks.
 - Desde F3, la ingesta rechaza todo documento sin entrada en el manifiesto, con su test.
 
 ## Artículo VIII. Humano en el bucle
 
-**Principio.** Un agente de IA no fusiona, no hace push a `main`, no toca secretos y no desactiva checks. Antes de trabajar, publica su plan en la issue y espera el visto bueno del humano.
+**Principio.** Un agente de IA no fusiona, no hace push a `main` ni a `staging`, no toca secretos y no desactiva checks. Antes de trabajar, publica su plan en la issue y espera el visto bueno del humano. La fusión de `staging` en `main` solo ocurre cuando el humano la pide, y la hace el humano.
 
-**Justificación.** El proyecto se construye con agentes de IA. La supervisión humana es la garantía de que lo que entra en `main` es correcto y está autorizado.
+**Justificación.** El proyecto se construye con agentes de IA. La supervisión humana es la garantía de que lo que entra en `staging`, y después en `main`, es correcto y está autorizado.
 
 **Verificación.**
-- Protección de `main` en GitHub: PR obligatorio y sin push directo, también para administradores.
-- Revisión humana del plan en la issue y del PR.
+- Protección de `main` y de `staging` en GitHub: PR obligatorio y sin push directo, también para administradores.
+- Desde F2, un check de CI requerido en `main` rechaza todo PR cuya rama de origen no sea `staging`.
+- Revisión humana del plan en la issue y de cada PR.
 
 ## Artículo IX. Fases secuenciales; una issue, una rama y un PR por tarea
 
 **Principio.** Las fases se ejecutan en orden y una fase no empieza hasta que se cierra la anterior. Cada tarea, incluidos los cambios no planificados, tiene su issue, su rama `número-tipo-descripcion` y su PR.
 
+`staging` es la rama de trabajo y de integración. Las ramas de las issues se crean desde `staging` actualizada y su PR se abre contra `staging`. `main` solo recibe la fusión de `staging`, cuando el humano la pide. Ningún PR de una tarea va contra `main`.
+
 **Justificación.** Así cada cambio es pequeño, se puede revisar y queda trazado. El estado del proyecto vive en GitHub y no depende de la conversación con un agente.
 
 **Verificación.**
 - Milestones de GitHub y `ROADMAP.md`.
-- Revisión humana: el PR incluye «Closes #<número>».
+- `staging` es la rama por defecto del repositorio, de modo que los PR la usan como base salvo que se indique otra.
+- Revisión humana: el PR incluye «Closes #<número>» y su base es `staging`.
+- Desde F2, el check de CI del artículo VIII.
 
 ## Artículo X. Arquitectura en capas
 
-**Principio.** El código sigue la arquitectura en capas descrita en `docs/ARCHITECTURE.md` (F0-06). Se aplica YAGNI: no se construye nada que no haga falta todavía.
+**Principio.** El código sigue la arquitectura en capas descrita en [ARCHITECTURE.md](ARCHITECTURE.md). Se aplica YAGNI: no se construye nada que no haga falta todavía.
 
 **Justificación.** Separar las capas permite cambiar el LLM, los embeddings o el almacenamiento sin reescribir el sistema. YAGNI mantiene el código pequeño y revisable.
 
@@ -132,7 +139,7 @@ Cada artículo tiene tres partes: el principio, su justificación y cómo se ver
 
 **Verificación.**
 - Desde F3 y F6, tests de idempotencia de la ingesta y del esquema. El esquema exige fuente, versión, mercado y estado de revisión.
-- Desde F9, pruebas de carga contra los objetivos de `docs/DATA-MODEL.md` (F0-06).
+- Desde F9, pruebas de carga contra los objetivos de [DATA-MODEL.md](DATA-MODEL.md).
 
 ## Artículo XIV. Nada inventado
 
@@ -153,7 +160,7 @@ Este análisis no constituye asesoramiento jurídico.
 - **Rol en el tratamiento:** responsable. El responsable es el autor del proyecto, titular del repositorio (usuario de GitHub `RaulSantamaria1994`).
 - **Interesados:** los profesionales que usan la herramienta.
 - **Categorías especiales de datos:** no. Se prohíbe introducir datos de pacientes (ver [docs/INTENDED-PURPOSE.md](INTENDED-PURPOSE.md), CMP-005).
-- **Estado de la DPIA:** pendiente. Se decide en F0-07.
+- **Estado de la DPIA:** no es obligatoria con la finalidad y los hechos actuales. La justificación y los disparadores de revisión están en [compliance/DPIA.md](compliance/DPIA.md).
 
 ## Gobernanza
 
@@ -170,3 +177,8 @@ Este análisis no constituye asesoramiento jurídico.
 |---|---|---|
 | 1.0.0 | 2026-12-03 | Versión inicial (#7). |
 | 1.0.1 | 2026-12-03 | PATCH: enlace a `AGENTS.md` en el artículo XII (#9). |
+| 1.1.0 | 2026-12-03 | MINOR: rama de integración `staging` en los artículos VIII y IX (#11). |
+| 1.1.1 | 2026-12-03 | PATCH: la verificación del artículo VII usa exclusiones locales en lugar de `.gitignore` (#14). |
+| 1.1.2 | 2026-12-03 | PATCH: estado de la DPIA y enlace a su análisis (#17). |
+| 1.1.3 | 2026-12-03 | PATCH: enlaces a la arquitectura y al modelo de datos en los artículos X y XIII (#21). |
+| 1.1.4 | 2026-12-04 | PATCH: enlaces al plan de evaluación y al modelo de amenazas en los artículos III y V (#32). |

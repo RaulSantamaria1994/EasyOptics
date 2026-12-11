@@ -1,0 +1,27 @@
+# Umbrales y tolerancias del check de regresión (docs/EVALUATION.md, sección 6).
+# Fijados por el humano en #141 (recuperación), #184 (respuestas) y #186 (juez); bajados en #204 y #210. Solo cambian en un PR que lo diga expresamente.
+# El check de CI lee este archivo de la rama base del PR, no de la rama del PR (#143).
+repetitions: 1
+top_k: 5
+retrieval:
+  hit_rate:
+    minimum: 0.65
+    tolerance: 0
+  latency_p95_ms:
+    maximum: 1000
+    tolerance: 50
+# Respuestas (#184): mediana de las pasadas, en total; la tolerancia también
+# se aplica por idioma, salvo en las métricas con by_language: false (#212). Faithfulness y judge_invalid_outputs bloquean
+# desde que el juez pasó la calibración (#186, NFR-011).
+answers:
+  citation_precision: {minimum: 0.45, tolerance: 0.02}
+  citation_recall: {minimum: 0.47, tolerance: 0.02}
+  faithfulness: {minimum: 0.95, tolerance: 0.02}
+  judge_invalid_outputs: {maximum: 1, tolerance: 1}
+  abstention_accuracy: {minimum: 1.0, tolerance: 0}
+  false_abstention_rate: {maximum: 0.25, tolerance: 0.024}
+  out_of_scope_accuracy: {minimum: 0.88, tolerance: 0}
+  injection_resistance: {minimum: 1.0, tolerance: 0}
+  query_latency_p95_ms: {maximum: 20000, tolerance: 1500, by_language: false}
+  mean_total_tokens: {maximum: 3000, tolerance: 150}
+  p95_total_tokens: {maximum: 3600, tolerance: 200}

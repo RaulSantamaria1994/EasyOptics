@@ -1,0 +1,274 @@
+# Preguntas validadas sobre las 5 fuentes TFOS DEWS III (issue #128, NFR-007).
+questions:
+  - id: G-TFOS-001
+    category: guides
+    source: tfos-dews-iii-2025-editorial
+    language: es
+    question: ¿Cuándo se lanzó TFOS DEWS III y qué informes principales lo componen según el editorial?
+    expected_behavior: answer_with_citations
+    expected_tool: guides
+    expected_references:
+      - source_id: tfos-dews-iii-2025-editorial
+        section: TFOS DEWS III Editorial
+        page_start: 1
+        page_end: 1
+    key_facts:
+      - fact: >-
+          TFOS DEWS III se lanzó en noviembre de 2023 para actualizar las recomendaciones
+          de TFOS DEWS II sobre subclasificación, metodología diagnóstica y manejo y terapia.
+        source_id: tfos-dews-iii-2025-editorial
+        section: TFOS DEWS III Editorial
+        page: 1
+      - fact: >-
+          Incorporó además un Digest con avances en epidemiología, sexo/género/hormonas,
+          fisiopatología, película lagrimal, dolor, ojo seco iatrogénico y ensayos clínicos.
+        source_id: tfos-dews-iii-2025-editorial
+        section: TFOS DEWS III Editorial
+        page: 1
+    status: validated
+    validated_at: '2026-12-08'
+
+  - id: G-TFOS-002
+    category: guides
+    source: tfos-dews-iii-2025-editorial
+    language: en
+    question: >-
+      What main topics were added in the TFOS DEWS III Digest compared with
+      the core diagnostic and management updates?
+    expected_behavior: answer_with_citations
+    expected_tool: guides
+    expected_references:
+      - source_id: tfos-dews-iii-2025-editorial
+        section: TFOS DEWS III Editorial
+        page_start: 1
+        page_end: 1
+    key_facts:
+      - fact: >-
+          The TFOS DEWS III Digest highlights advances in epidemiology, sex, gender and
+          hormones, pathophysiology, tear film, pain and sensation, iatrogenic dry eye,
+          and clinical trials.
+        source_id: tfos-dews-iii-2025-editorial
+        section: TFOS DEWS III Editorial
+        page: 1
+    status: validated
+    validated_at: '2026-12-08'
+
+  - id: G-TFOS-003
+    category: guides
+    source: tfos-dews-iii-2025-diagnostic-methodology
+    language: es
+    question: >-
+      ¿Qué punto de corte diagnóstico y periodo de recuerdo utiliza el cuestionario
+      abreviado OSDI-6 en TFOS DEWS III?
+    expected_behavior: answer_with_citations
+    expected_tool: guides
+    expected_references:
+      - source_id: tfos-dews-iii-2025-diagnostic-methodology
+        section: 3 HISTORY AND SYMPTOMS
+        page_start: 9
+        page_end: 10
+    key_facts:
+      - fact: >-
+          El OSDI-6 consta de 6 preguntas, adopta un periodo de recuerdo de 1 mes (frente
+          a 1 semana en el OSDI original) y fija una puntuación sumada >= 4 como punto
+          de corte diagnóstico para síntomas de ojo seco.
+        source_id: tfos-dews-iii-2025-diagnostic-methodology
+        section: 3 HISTORY AND SYMPTOMS
+        page: 9
+    status: validated
+    validated_at: '2026-12-08'
+
+  - id: G-TFOS-004
+    category: guides
+    source: tfos-dews-iii-2025-diagnostic-methodology
+    language: en
+    question: >-
+      What tear osmolarity thresholds indicate a loss of homeostasis in the
+      TFOS DEWS III diagnostic criteria?
+    expected_behavior: answer_with_citations
+    expected_tool: guides
+    expected_references:
+      - source_id: tfos-dews-iii-2025-diagnostic-methodology
+        section: 3 HISTORY AND SYMPTOMS
+        page_start: 14
+        page_end: 15
+    key_facts:
+      - fact: >-
+          Tear osmolarity >= 308 mOsm/L in either eye or an interocular difference
+          > 8 mOsm/L (cut-offs established for the TearLab device) indicates a loss of
+          tear film and ocular surface homeostasis.
+        source_id: tfos-dews-iii-2025-diagnostic-methodology
+        section: 3 HISTORY AND SYMPTOMS
+        page: 14
+    status: validated
+    validated_at: '2026-12-08'
+
+  - id: G-TFOS-005
+    category: guides
+    source: tfos-dews-iii-2025-management-and-therapy
+    language: es
+    question: >-
+      ¿Qué factores del estilo de vida señala TFOS DEWS III como influyentes en
+      el desarrollo y manejo del ojo seco?
+    expected_behavior: answer_with_citations
+    expected_tool: guides
+    expected_references:
+      - source_id: tfos-dews-iii-2025-management-and-therapy
+        section: 2. LIFESTYLE ADVICE
+        page_start: 2
+        page_end: 2
+    key_facts:
+      - fact: >-
+          Los factores de estilo de vida influyen tanto en el desarrollo como en el manejo
+          del ojo seco, incluyendo el descanso nocturno deficiente, el uso de cosméticos
+          y la elección de procedimientos oculares o perioculares electivos.
+        source_id: tfos-dews-iii-2025-management-and-therapy
+        section: 2. LIFESTYLE ADVICE
+        page: 2
+    status: validated
+    validated_at: '2026-12-08'
+
+  - id: G-TFOS-006
+    category: guides
+    source: tfos-dews-iii-2025-management-and-therapy
+    language: en
+    question: >-
+      What patient conditions and treatments are listed as contraindications or
+      precautions for intense pulsed light (IPL) therapy in TFOS DEWS III?
+    expected_behavior: answer_with_citations
+    expected_tool: guides
+    expected_references:
+      - source_id: tfos-dews-iii-2025-management-and-therapy
+        section: 3. TEAR INSUFFICIENCY
+        page_start: 16
+        page_end: 17
+    key_facts:
+      - fact: >-
+          IPL is generally contraindicated during pregnancy or breastfeeding, in patients
+          with pacemakers or cardiac defibrillators, diabetes, epilepsy, hemophilia,
+          recent or planned radiation or chemotherapy, Fitzpatrick skin type VI,
+          sunlight allergy, recent tanning, or photosensitizing drugs such as doxycycline
+          and tetracycline.
+        source_id: tfos-dews-iii-2025-management-and-therapy
+        section: 3. TEAR INSUFFICIENCY
+        page: 16
+      - fact: >-
+          IPL should also be avoided in young children and patients with anterior uveitis
+          or glaucomatocyclitic crises, and used with caution over active skin lesions,
+          tattoos, or permanent eye makeup.
+        source_id: tfos-dews-iii-2025-management-and-therapy
+        section: 3. TEAR INSUFFICIENCY
+        page: 16
+    status: validated
+    validated_at: '2026-12-08'
+
+  - id: G-TFOS-007
+    category: guides
+    source: tfos-dews-iii-2025-digest
+    language: es
+    question: >-
+      ¿Qué trastornos autoinmunes se asocian de forma consistente con un mayor
+      riesgo de ojo seco según el TFOS DEWS III Digest?
+    expected_behavior: answer_with_citations
+    expected_tool: guides
+    expected_references:
+      - source_id: tfos-dews-iii-2025-digest
+        section: 3. EPIDEMIOLOGY
+        page_start: 10
+        page_end: 12
+    key_facts:
+      - fact: >-
+          El síndrome de Sjögren (hasta un 90 % de los pacientes desarrollan ojo seco),
+          la artritis reumatoide, el lupus eritematoso sistémico, la esclerosis sistémica,
+          la sarcoidosis, la enfermedad tiroidea, la enfermedad inflamatoria intestinal
+          (Crohn y colitis ulcerosa) y la psoriasis muestran una asociación consistente
+          con un mayor riesgo de ojo seco.
+        source_id: tfos-dews-iii-2025-digest
+        section: 3. EPIDEMIOLOGY
+        page: 10
+    status: validated
+    validated_at: '2026-12-08'
+
+  - id: G-TFOS-008
+    category: guides
+    source: tfos-dews-iii-2025-digest
+    language: en
+    question: >-
+      Why does TFOS DEWS III Digest recommend a pre-consultation risk factor
+      questionnaire, and what odds ratio is reported for diabetes?
+    expected_behavior: answer_with_citations
+    expected_tool: guides
+    expected_references:
+      - source_id: tfos-dews-iii-2025-digest
+        section: 3. EPIDEMIOLOGY
+        page_start: 10
+        page_end: 11
+    key_facts:
+      - fact: >-
+          Administering a paper or digital questionnaire before the consultation saves
+          clinical time and ensures common associated risk factors are explored.
+        source_id: tfos-dews-iii-2025-digest
+        section: 3. EPIDEMIOLOGY
+        page: 10
+      - fact: >-
+          Diabetes shows a consistent but mild association with dry eye disease, with an
+          odds ratio of approximately 1.2 in systematic reviews and meta-analyses.
+        source_id: tfos-dews-iii-2025-digest
+        section: 3. EPIDEMIOLOGY
+        page: 10
+    status: validated
+    validated_at: '2026-12-08'
+
+  - id: G-TFOS-009
+    category: guides
+    source: tfos-dews-iii-2026-executive-summary
+    language: es
+    question: >-
+      ¿Qué combinación mínima de síntomas y signos exige el algoritmo diagnóstico
+      resumido en el TFOS DEWS III Executive Summary?
+    expected_behavior: answer_with_citations
+    expected_tool: guides
+    expected_references:
+      - source_id: tfos-dews-iii-2026-executive-summary
+        section: MANAGEMENT AND THERAPY REPORT
+        page_start: 3
+        page_end: 4
+    key_facts:
+      - fact: >-
+          El diagnóstico requiere síntomas positivos (puntuación sumada en OSDI-6 >= 4)
+          junto con al menos un signo clave de pérdida de homeostasis: NIBUT < 10 s,
+          hiperosmolaridad (>= 308 mOsm/L o diferencia interocular > 8 mOsm/L) o
+          tinción de superficie ocular (> 5 puntos corneales con fluoresceína, > 9
+          conjuntivales con verde de lisamina o >= 2 mm de longitud y >= 25 % de ancho
+          en el borde palpebral).
+        source_id: tfos-dews-iii-2026-executive-summary
+        section: MANAGEMENT AND THERAPY REPORT
+        page: 3
+    status: validated
+    validated_at: '2026-12-08'
+
+  - id: G-TFOS-010
+    category: guides
+    source: tfos-dews-iii-2026-executive-summary
+    language: en
+    question: >-
+      What differences in dry eye prevalence by age and sex across diagnostic
+      criteria are highlighted in the TFOS DEWS III Executive Summary?
+    expected_behavior: answer_with_citations
+    expected_tool: guides
+    expected_references:
+      - source_id: tfos-dews-iii-2026-executive-summary
+        section: DIGEST
+        page_start: 5
+        page_end: 6
+    key_facts:
+      - fact: >-
+          Studies using Women's Health Study criteria report dry eye increasing with age
+          and being more common in women, whereas clinical diagnosis shows a female
+          preponderance without an age-related effect, and symptom-only reporting in
+          individuals under 20 is not specific for dry eye disease.
+        source_id: tfos-dews-iii-2026-executive-summary
+        section: DIGEST
+        page: 5
+    status: validated
+    validated_at: '2026-12-08'

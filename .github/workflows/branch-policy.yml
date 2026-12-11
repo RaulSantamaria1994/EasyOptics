@@ -1,0 +1,35 @@
+name: Branch policy
+
+on:
+  pull_request:
+    branches: [staging, main]
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+
+jobs:
+  source-branch:
+    name: source-branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      PROTECTED_BASE: main
+      REQUIRED_HEAD: staging
+      BASE_REF: ${{ github.event.pull_request.base.ref }}
+      HEAD_REF: ${{ github.event.pull_request.head.ref }}
+      HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+      THIS_REPO: ${{ github.repository }}
+    steps:
+      - name: Check the source branch of pull requests to main
+        run: |
+          if [ "$BASE_REF" != "$PROTECTED_BASE" ]; then
+            echo "Base branch is '$BASE_REF': the rule only applies to '$PROTECTED_BASE'."
+            exit 0
+          fi
+          if [ "$HEAD_REF" = "$REQUIRED_HEAD" ] && [ "$HEAD_REPO" = "$THIS_REPO" ]; then
+            echo "Source branch is '$REQUIRED_HEAD' of $THIS_REPO."
+            exit 0
+          fi
+          echo "::error::Source branch is '$HEAD_REF' of $HEAD_REPO. Pull requests to $PROTECTED_BASE must come from the $REQUIRED_HEAD branch of this repository (CONSTITUTION, article VIII)."
+          exit 1
