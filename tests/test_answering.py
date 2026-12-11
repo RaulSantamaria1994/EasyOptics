@@ -7,7 +7,7 @@ from importlib import resources
 
 import pytest
 from fakes import FakeChunkRetriever as FakeRetriever
-from fakes import FakeLLMClient, FakePersonalDataDetector
+from fakes import FakeLLMClient, FakeOutOfScopeDetector, FakePersonalDataDetector
 
 from easyoptics.application.answering import (
     ANSWER_PROMPT_VERSION,
@@ -74,7 +74,10 @@ def run(
     retriever = FakeRetriever(chunks)
     llm = FakeLLMClient(responses=[llm_output])
     outcome = AnswerQuestionUseCase(
-        retriever, llm, personal_data_detector=FakePersonalDataDetector()
+        retriever,
+        llm,
+        personal_data_detector=FakePersonalDataDetector(),
+        out_of_scope_detector=FakeOutOfScopeDetector(),
     ).execute(AnswerRequest(question))
     return outcome, llm, retriever
 
@@ -153,7 +156,10 @@ def test_no_retrieved_fragments_abstains_without_calling_the_llm() -> None:
     llm = FakeLLMClient()
 
     outcome = AnswerQuestionUseCase(
-        retriever, llm, personal_data_detector=FakePersonalDataDetector()
+        retriever,
+        llm,
+        personal_data_detector=FakePersonalDataDetector(),
+        out_of_scope_detector=FakeOutOfScopeDetector(),
     ).execute(AnswerRequest("¿X?"))
 
     assert_abstention(outcome, AbstentionReason.NO_FRAGMENTS)
@@ -318,6 +324,7 @@ def test_truncated_output_is_an_abstention() -> None:
         retriever,
         llm,
         personal_data_detector=FakePersonalDataDetector(),
+        out_of_scope_detector=FakeOutOfScopeDetector(),
         max_tokens=5,
     )
 
@@ -359,6 +366,7 @@ def test_invalid_parameters_are_rejected(top_k: int, max_tokens: int) -> None:
             FakeRetriever([]),
             FakeLLMClient(),
             personal_data_detector=FakePersonalDataDetector(),
+            out_of_scope_detector=FakeOutOfScopeDetector(),
             top_k=top_k,
             max_tokens=max_tokens,
         )

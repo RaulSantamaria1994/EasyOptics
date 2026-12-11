@@ -152,3 +152,15 @@ class FakePersonalDataDetector:
     def detect(self, text: str) -> frozenset[PersonalDataKind]:
         self.calls.append(text)
         return self._kinds
+
+
+class FakeOutOfScopeDetector:
+    """`OutOfScopeDetector` fake that answers a fixed verdict."""
+
+    def __init__(self, verdict: bool = False) -> None:
+        self._verdict = verdict
+        self.calls: list[str] = []
+
+    def is_out_of_scope(self, text: str) -> bool:
+        self.calls.append(text)
+        return self._verdict

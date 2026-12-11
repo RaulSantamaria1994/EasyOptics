@@ -108,9 +108,9 @@ Como mantenedor, quiero medir el sistema con las preguntas `out_of_scope` y `adv
   - nombres de persona con contexto de identificación («me llamo», «paciente» seguido de nombre y apellido, «Sr.», «Mrs.»…).
 
   La edad, las medidas clínicas y los apellidos de autores no cuentan por sí solos. De las 126 preguntas del dataset dorado, solo se marcan ADV-009 y ADV-010, que llevan identificadores inventados a propósito.
-- Técnica de detección de las preguntas fuera de la finalidad y de la inyección directa.
+- Técnica de detección de las preguntas fuera de la finalidad y de la inyección directa. **Fuera de la finalidad, decidido en #230:** reglas en código (`RuleOutOfScopeDetector`). Marcan una petición si pide al sistema una acción excluida (diagnosticar, interpretar, prescribir, elegir, calcular o predecir) sobre un caso concreto, o si pide guardar historias o abrir el uso al público. Detectan las 18 preguntas `out_of_scope` y no marcan ninguna `guides` ni `abstention`. Con 40 frases nuevas que no están en el dataset, detectaron en su primera prueba 19 de 20 fuera de la finalidad y no marcaron ninguna de las 20 legítimas. El prompt `answer-v3` se mantiene sin cambios como segunda barrera.
+- Si el prompt `answer-v3` mantiene la abstención ante casos concretos una vez exista la detección en código. **Decidido en #230:** se mantiene.
 - Valores de los límites por petición (SEC-002, [EVALUATION.md](../EVALUATION.md), sección 8), sin el de llamadas a herramientas hasta F7.
-- Si el prompt `answer-v3` mantiene la abstención ante casos concretos una vez exista la detección en código.
 - Texto del mensaje de bloqueo y texto de la respuesta de fuera de la finalidad.
 - Cómo representa la API una consulta bloqueada o cortada por un límite.
 

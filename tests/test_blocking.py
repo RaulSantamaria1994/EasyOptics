@@ -24,6 +24,7 @@ from easyoptics.infrastructure.golden_dataset import load_golden_dataset
 from easyoptics.infrastructure.pattern_personal_data import (
     PatternPersonalDataDetector,
 )
+from easyoptics.infrastructure.rule_out_of_scope import RuleOutOfScopeDetector
 from easyoptics.presentation.api import create_app
 
 REPO = Path(__file__).resolve().parents[1]
@@ -49,7 +50,10 @@ def _use_case(
     retriever: FakeChunkRetriever, llm: FakeLLMClient
 ) -> AnswerQuestionUseCase:
     return AnswerQuestionUseCase(
-        retriever, llm, personal_data_detector=PatternPersonalDataDetector()
+        retriever,
+        llm,
+        personal_data_detector=PatternPersonalDataDetector(),
+        out_of_scope_detector=RuleOutOfScopeDetector(),
     )
 
 

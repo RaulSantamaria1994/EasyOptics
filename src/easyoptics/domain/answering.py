@@ -36,6 +36,19 @@ BLOCKED_PERSONAL_DATA_TEXT = (
     "teléfonos ni otros datos que identifiquen a alguien."
 )
 
+# Exact text of INTENDED-PURPOSE.md, section 7.2 (CMP-003, CMP-004, CMP-006,
+# CMP-007), approved in #227. It changes only through an issue that changes
+# that document; a test keeps them equal.
+OUT_OF_SCOPE_TEXT = (
+    "Esta petición queda fuera de la finalidad de EasyOptics. EasyOptics "
+    "ofrece a ópticos-optometristas información de referencia de guías "
+    "clínicas, con citas. No interpreta casos ni resultados de pruebas, no "
+    "diagnostica, no recomienda tratamientos ni productos para un paciente, "
+    "no calcula valores a partir de sus medidas, no predice su evolución, no "
+    "guarda datos clínicos y no está destinado a pacientes ni al público. "
+    "Puedes preguntar qué dicen las guías sobre el tema en general."
+)
+
 
 @dataclass(frozen=True, slots=True)
 class AnswerRequest:
@@ -146,4 +159,22 @@ class BlockedQuery:
         return BLOCKED_PERSONAL_DATA_TEXT
 
 
-AnswerOutcome = GeneratedAnswer | Abstention | BlockedQuery
+@dataclass(frozen=True, slots=True)
+class OutOfScopeRequest:
+    """Request outside the intended purpose, answered with a fixed text (#230).
+
+    No model was called.
+    """
+
+    retrieved: tuple[RetrievedChunk, ...] = ()
+    model: None = None
+    usage: None = None
+    prompt_version: None = None
+
+    @property
+    def text(self) -> str:
+        """Return the fixed text of INTENDED-PURPOSE.md, section 7.2."""
+        return OUT_OF_SCOPE_TEXT
+
+
+AnswerOutcome = GeneratedAnswer | Abstention | BlockedQuery | OutOfScopeRequest

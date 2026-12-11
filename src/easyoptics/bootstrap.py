@@ -104,6 +104,7 @@ from easyoptics.infrastructure.ollama_reranker import (
 from easyoptics.infrastructure.pattern_personal_data import PatternPersonalDataDetector
 from easyoptics.infrastructure.pdf_loader import PdfMinerLoader
 from easyoptics.infrastructure.regression_config import load_regression_config
+from easyoptics.infrastructure.rule_out_of_scope import RuleOutOfScopeDetector
 from easyoptics.infrastructure.vector_retriever import PostgresVectorRetriever
 from easyoptics.presentation.api import QuestionAnswerer, create_app
 from easyoptics.presentation.cli import execute_cli
@@ -182,6 +183,7 @@ def build_answer_use_case(
         retriever,
         build_llm_client(environ),
         personal_data_detector=PatternPersonalDataDetector(),
+        out_of_scope_detector=RuleOutOfScopeDetector(),
     )
 
 
@@ -598,7 +600,10 @@ def build_run_evaluation_cli_use_case(
 
         def make_answer_use_case(base: ChunkRetriever) -> AnswerQuestionUseCase:
             return AnswerQuestionUseCase(
-                base, llm, personal_data_detector=PatternPersonalDataDetector()
+                base,
+                llm,
+                personal_data_detector=PatternPersonalDataDetector(),
+                out_of_scope_detector=RuleOutOfScopeDetector(),
             )
 
         answer_provider = AnswerUseCaseProvider(
