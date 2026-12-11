@@ -56,6 +56,8 @@ El detalle de las capas y los flujos está en [ARCHITECTURE.md](ARCHITECTURE.md)
 | Embeddings | Modelo local, sin elegir (F4) | [ADR 0003](adr/0003-multilingual-embedding-model.md) |
 | Reranker | No se usa ([ADR 0004](adr/0004-hybrid-search-with-reranker.md), rechazado). `Qwen3-Reranker-0.6B` queda como variante evaluable | [ADR 0012](adr/0012-local-model-runtime-and-models.md), anexo |
 
+Como modelo juez de la faithfulness, `qwen3:14b-q4_K_M` con el prompt `judge-v1` pasó la calibración frente al experto en #186 (NFR-011): kappa de Cohen 0,6135 sobre 150 afirmaciones, y detecta 30 de las 31 afirmaciones que el experto marca como no respaldadas. Es más estricto que el experto ([EVALUATION.md](EVALUATION.md), sección 4.1).
+
 De momento, los tres modelos se ejecutan en la máquina del autor. Si se pasa a un proveedor externo, se aplica el requisito de transferencias CMP-013 ([DPIA.md](compliance/DPIA.md)).
 
 Cuando se elija cada modelo, esta sección recoge:

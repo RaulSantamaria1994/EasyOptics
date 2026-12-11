@@ -495,6 +495,14 @@ Posibles resultados:
 | `EVALUATION_CHECK_PASSED` | `0` | El informe corresponde al último commit y no hay regresión |
 | `EVALUATION_CHECK_FAILED` | `1` | Una línea `VIOLATION` por cada problema: falta el informe, la huella no coincide o se incumple una regla |
 
+### Recalcular la calibración del juez
+
+Compara las etiquetas del experto con las del juez en [eval/calibration/judge-v1.json](../eval/calibration/judge-v1.json) ([EVALUATION.md](EVALUATION.md), sección 4.1). Escribe en JSON el acuerdo bruto, el kappa de Cohen y la proporción de afirmaciones no respaldadas que detecta el juez. Sale con `0` si el juez cumple los criterios del archivo y con `1` si no. No necesita modelos ni base de datos:
+
+```bash
+uv run python scripts/judge_agreement.py eval/calibration/judge-v1.json
+```
+
 ## Arranque
 
 Arranca la API FastAPI mínima con el script definido en [pyproject.toml](../pyproject.toml) y la configuración leída del entorno desde [bootstrap.py](../src/easyoptics/bootstrap.py):
