@@ -206,6 +206,8 @@ La línea base de #212 se midió con una sola pasada: la recuperación, las mét
 
 La línea base de #205 se midió con una pasada, después de cambiar la detección de encabezados y volver a publicar las 42 fuentes (5459 fragmentos). El humano la aprobó como cambio deliberado aunque incumplía dos reglas frente a la de #212: la recuperación en español bajó de 0,7143 a 0,6667 (2 aciertos menos, con tolerancia 0), y los tokens p95 subieron de 3374 a 3586 (tolerancia 200). A cambio, la recuperación total subió de 0,6548 a 0,6905, la cobertura de las citas de 0,4945 a 0,6154 y las abstenciones indebidas bajaron de 0,2381 a 0,1667. Las 40 referencias doradas que apuntaban a encabezados falsos apuntan ahora al título del documento, con la validación del humano.
 
+La línea base de #217 se midió con una pasada, después de unir las líneas que pdfminer parte en varias cajas, descartar las filas de tabla como encabezados y volver a publicar las 42 fuentes (5443 fragmentos). El humano la aprobó como cambio deliberado aunque incumplía dos reglas frente a la de #205: la recuperación bajó de 0,6905 a 0,6786 (en inglés, de 0,7143 a 0,6905: 1 acierto menos, con tolerancia 0) y la cobertura de las citas en inglés bajó de 0,6222 a 0,6000 (tolerancia 0,02). Las abstenciones indebidas bajaron de 0,1667 a 0,1548, y los encabezados que se citan al usuario salen completos y con su número. Las 91 referencias doradas siguen coincidiendo.
+
 Las tolerancias, que se aplican al total y a cada idioma (salvo la latencia de la consulta, solo en total desde #212), equivalen aproximadamente a una pregunta de un idioma (42 preguntas con respuesta y 9 `out_of_scope` por idioma):
 
 | Métrica | Tolerancia frente a la línea base |
