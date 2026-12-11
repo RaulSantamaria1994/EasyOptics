@@ -11,7 +11,7 @@ questions:
     expected_tool: guides
     expected_references:
       - source_id: imi-2021-accommodation-binocular-vision
-        section: Development and Progression
+        section: IMI Accommodation and Binocular Vision in Myopia Development and Progression
         page_start: 3
         page_end: 3
     key_facts:
@@ -20,14 +20,14 @@ questions:
           diámetro apical relativamente amplio, lo que mantiene tensas las zónulas
           anteriores por tracción de la pars plana posterior y aplana el cristalino.
         source_id: imi-2021-accommodation-binocular-vision
-        section: Development and Progression
+        section: IMI Accommodation and Binocular Vision in Myopia Development and Progression
         page: 3
       - fact: >-
           Al enfocar un objeto cercano, el músculo ciliar se contrae desplazando
           su masa hacia delante y hacia el centro, liberando la tensión sobre las
           zónulas y permitiendo el cambio de forma del cristalino.
         source_id: imi-2021-accommodation-binocular-vision
-        section: Development and Progression
+        section: IMI Accommodation and Binocular Vision in Myopia Development and Progression
         page: 3
     status: validated
     validated_at: '2026-12-08'
@@ -43,7 +43,7 @@ questions:
     expected_tool: guides
     expected_references:
       - source_id: imi-2021-accommodation-binocular-vision
-        section: Development and Progression
+        section: IMI Accommodation and Binocular Vision in Myopia Development and Progression
         page_start: 5
         page_end: 6
     key_facts:
@@ -52,7 +52,7 @@ questions:
           choroidal thinning, are emerging as a feedback response rather than solely
           a mechanical consequence of ciliary muscle contraction.
         source_id: imi-2021-accommodation-binocular-vision
-        section: Development and Progression
+        section: IMI Accommodation and Binocular Vision in Myopia Development and Progression
         page: 6
       - fact: >-
           Choroidal thickness changes accompany ocular growth, are more marked in
@@ -60,7 +60,7 @@ questions:
           and thickening with protective factors), though long-term mechanisms in
           human myopia remain undetermined.
         source_id: imi-2021-accommodation-binocular-vision
-        section: Development and Progression
+        section: IMI Accommodation and Binocular Vision in Myopia Development and Progression
         page: 6
     status: validated
     validated_at: '2026-12-08'
@@ -282,7 +282,7 @@ questions:
     expected_tool: guides
     expected_references:
       - source_id: imi-2021-reports-digest-reflections
-        section: Implications for Clinical Practice
+        section: IMI 2021 Reports and Digest – Reflections on the Implications for Clinical Practice
         page_start: 3
         page_end: 3
     key_facts:
@@ -292,14 +292,14 @@ questions:
           modalidades con distinto mecanismo podría superar el techo acumulado de
           unos ~1,0 D o ~0,44 mm, aunque requiere investigación adicional.
         source_id: imi-2021-reports-digest-reflections
-        section: Implications for Clinical Practice
+        section: IMI 2021 Reports and Digest – Reflections on the Implications for Clinical Practice
         page: 3
       - fact: >-
           La longitud axial se considera más fiable incluso que la refracción bajo
           cicloplejía para monitorizar la progresión miópica y es el principal factor
           de riesgo de patología asociada a la miopía.
         source_id: imi-2021-reports-digest-reflections
-        section: Implications for Clinical Practice
+        section: IMI 2021 Reports and Digest – Reflections on the Implications for Clinical Practice
         page: 3
     status: validated
     validated_at: '2026-12-08'
@@ -315,7 +315,7 @@ questions:
     expected_tool: guides
     expected_references:
       - source_id: imi-2021-reports-digest-reflections
-        section: Implications for Clinical Practice
+        section: IMI 2021 Reports and Digest – Reflections on the Implications for Clinical Practice
         page_start: 2
         page_end: 2
     key_facts:
@@ -324,14 +324,14 @@ questions:
           in high myopia—is projected to raise myopia-related ocular complications
           and permanent visual impairment substantially.
         source_id: imi-2021-reports-digest-reflections
-        section: Implications for Clinical Practice
+        section: IMI 2021 Reports and Digest – Reflections on the Implications for Clinical Practice
         page: 2
       - fact: >-
           Alongside ocular morbidity, myopia imposes considerable direct health
           expenditures as well as indirect costs including lost productivity and
           reduced quality of life.
         source_id: imi-2021-reports-digest-reflections
-        section: Implications for Clinical Practice
+        section: IMI 2021 Reports and Digest – Reflections on the Implications for Clinical Practice
         page: 2
     status: validated
     validated_at: '2026-12-08'

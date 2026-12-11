@@ -11,7 +11,7 @@ questions:
     expected_tool: guides
     expected_references:
       - source_id: imi-2025-definitions-recommended-usage
-        section: Definitions and Recommended Usage
+        section: "Myopia Correction, Myopia Control and Myopia Management: Definitions and Recommended Usage"
         page_start: 4
         page_end: 4
     key_facts:
@@ -20,13 +20,13 @@ questions:
           la refracción y la longitud axial constituyen los elementos clínicos
           nucleares del manejo de la miopía.
         source_id: imi-2025-definitions-recommended-usage
-        section: Definitions and Recommended Usage
+        section: "Myopia Correction, Myopia Control and Myopia Management: Definitions and Recommended Usage"
         page: 4
       - fact: >-
           El concepto de manejo de la miopía abarca también la prevención y la
           educación.
         source_id: imi-2025-definitions-recommended-usage
-        section: Definitions and Recommended Usage
+        section: "Myopia Correction, Myopia Control and Myopia Management: Definitions and Recommended Usage"
         page: 4
     status: validated
     validated_at: '2026-12-08'
@@ -43,7 +43,7 @@ questions:
     expected_tool: guides
     expected_references:
       - source_id: imi-2025-definitions-recommended-usage
-        section: Definitions and Recommended Usage
+        section: "Myopia Correction, Myopia Control and Myopia Management: Definitions and Recommended Usage"
         page_start: 4
         page_end: 4
     key_facts:
@@ -53,14 +53,14 @@ questions:
           cycloplegic refraction and axial length data, alongside regulatory
           approval when used in product marketing.
         source_id: imi-2025-definitions-recommended-usage
-        section: Definitions and Recommended Usage
+        section: "Myopia Correction, Myopia Control and Myopia Management: Definitions and Recommended Usage"
         page: 4
       - fact: >-
           Refraction in isolation is not adequate evidence of efficacy, whereas
           axial length alone is appropriate for interventions such as
           orthokeratology.
         source_id: imi-2025-definitions-recommended-usage
-        section: Definitions and Recommended Usage
+        section: "Myopia Correction, Myopia Control and Myopia Management: Definitions and Recommended Usage"
         page: 4
     status: validated
     validated_at: '2026-12-08'
@@ -245,7 +245,7 @@ questions:
     expected_tool: guides
     expected_references:
       - source_id: imi-2025-interventions-controlling-myopia
-        section: Treatment Duration
+        section: IMI—Interventions for Controlling Myopia Onset and Progression 2025
         page_start: 8
         page_end: 8
     key_facts:
@@ -254,7 +254,7 @@ questions:
           progression by 0.50 D or more over two years, randomized clinical trials
           enrolling over 1,000 children disproved a large sustained benefit.
         source_id: imi-2025-interventions-controlling-myopia
-        section: Treatment Duration
+        section: IMI—Interventions for Controlling Myopia Onset and Progression 2025
         page: 8
       - fact: >-
           COMET reported only a modest three-year slowing of 0.20 D and 0.11 mm
@@ -262,7 +262,7 @@ questions:
           Hong Kong found no statistically significant difference versus single
           vision spectacles.
         source_id: imi-2025-interventions-controlling-myopia
-        section: Treatment Duration
+        section: IMI—Interventions for Controlling Myopia Onset and Progression 2025
         page: 8
     status: validated
     validated_at: '2026-12-08'
@@ -344,7 +344,7 @@ questions:
     expected_tool: guides
     expected_references:
       - source_id: imi-2025-role-of-light
-        section: 'Myopia: Evidence from Animal and Human Studies'
+        section: "IMI: The Role of Light in Refractive Development and Myopia: Evidence from Animal and Human Studies"
         page_start: 2
         page_end: 2
     key_facts:
@@ -354,14 +354,14 @@ questions:
           con tecnologías portátiles estandarizadas para cuantificar el entorno
           visual infantil.
         source_id: imi-2025-role-of-light
-        section: 'Myopia: Evidence from Animal and Human Studies'
+        section: "IMI: The Role of Light in Refractive Development and Myopia: Evidence from Animal and Human Studies"
         page: 2
       - fact: >-
           Debido a la limitación de datos de eficacia y a problemas de seguridad no
           resueltos, actualmente no es posible formular recomendaciones clínicas
           para estas intervenciones.
         source_id: imi-2025-role-of-light
-        section: 'Myopia: Evidence from Animal and Human Studies'
+        section: "IMI: The Role of Light in Refractive Development and Myopia: Evidence from Animal and Human Studies"
         page: 2
     status: validated
     validated_at: '2026-12-08'
@@ -377,7 +377,7 @@ questions:
     expected_tool: guides
     expected_references:
       - source_id: imi-2025-role-of-light
-        section: 'Myopia: Evidence from Animal and Human Studies'
+        section: "IMI: The Role of Light in Refractive Development and Myopia: Evidence from Animal and Human Studies"
         page_start: 3
         page_end: 3
     key_facts:
@@ -386,7 +386,7 @@ questions:
           experimental myopia, whereas pharmacological blockade of the dopamine
           system in chickens reduced or abolished this protection.
         source_id: imi-2025-role-of-light
-        section: 'Myopia: Evidence from Animal and Human Studies'
+        section: "IMI: The Role of Light in Refractive Development and Myopia: Evidence from Animal and Human Studies"
         page: 3
       - fact: >-
           Because light intensity alone cannot encode whether an image is focused
@@ -394,7 +394,7 @@ questions:
           thought to serve as a regulatory brake inhibiting excessive axial
           elongation.
         source_id: imi-2025-role-of-light
-        section: 'Myopia: Evidence from Animal and Human Studies'
+        section: "IMI: The Role of Light in Refractive Development and Myopia: Evidence from Animal and Human Studies"
         page: 3
     status: validated
     validated_at: '2026-12-08'

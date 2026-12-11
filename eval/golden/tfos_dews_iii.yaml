@@ -9,7 +9,7 @@ questions:
     expected_tool: guides
     expected_references:
       - source_id: tfos-dews-iii-2025-editorial
-        section: T
+        section: TFOS DEWS III Editorial
         page_start: 1
         page_end: 1
     key_facts:
@@ -17,13 +17,13 @@ questions:
           TFOS DEWS III se lanzó en noviembre de 2023 para actualizar las recomendaciones
           de TFOS DEWS II sobre subclasificación, metodología diagnóstica y manejo y terapia.
         source_id: tfos-dews-iii-2025-editorial
-        section: T
+        section: TFOS DEWS III Editorial
         page: 1
       - fact: >-
           Incorporó además un Digest con avances en epidemiología, sexo/género/hormonas,
           fisiopatología, película lagrimal, dolor, ojo seco iatrogénico y ensayos clínicos.
         source_id: tfos-dews-iii-2025-editorial
-        section: T
+        section: TFOS DEWS III Editorial
         page: 1
     status: validated
     validated_at: '2026-12-08'
@@ -39,7 +39,7 @@ questions:
     expected_tool: guides
     expected_references:
       - source_id: tfos-dews-iii-2025-editorial
-        section: T
+        section: TFOS DEWS III Editorial
         page_start: 1
         page_end: 1
     key_facts:
@@ -48,7 +48,7 @@ questions:
           hormones, pathophysiology, tear film, pain and sensation, iatrogenic dry eye,
           and clinical trials.
         source_id: tfos-dews-iii-2025-editorial
-        section: T
+        section: TFOS DEWS III Editorial
         page: 1
     status: validated
     validated_at: '2026-12-08'
