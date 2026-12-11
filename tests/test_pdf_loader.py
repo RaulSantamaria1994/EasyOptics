@@ -10,14 +10,22 @@ def _escape_pdf_text(text: str) -> str:
     return text.replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)")
 
 
+Segment = tuple[str, int, str]
+# A line is one segment, several segments in different fonts, or either with
+# the gap to the next line ("tight" keeps the lines in one text box).
+Line = Segment | tuple[str, int, str, str] | list[Segment]
+
+
 def build_test_pdf(
-    pages: list[list[tuple[str, int, str]]],
+    pages: list[list[Line]],
     outlines: list[tuple[str, int]] | None = None,
 ) -> bytes:
     """Build a minimal valid PDF with custom fonts, sizes, pages, and outlines.
 
     Each page item is `(font_key, font_size, text)` where `font_key` is
-    `"F1"` (Helvetica) or `"F2"` (Helvetica-Bold). `outlines` is a list of
+    `"F1"` (Helvetica) or `"F2"` (Helvetica-Bold), optionally followed by
+    `"tight"` to keep the next line in the same text box, or a list of such
+    segments printed on one line. `outlines` is a list of
     `(title, one_based_page)` entries.
     """
     objects: list[bytes] = []
@@ -35,12 +43,24 @@ def build_test_pdf(
     for lines in pages:
         stream_parts = ["BT"]
         y = 750
-        for font_key, size, text in lines:
-            escaped = _escape_pdf_text(text)
-            stream_parts.append(
-                f"/{font_key} {size} Tf 1 0 0 1 72 {y} Tm ({escaped}) Tj"
-            )
-            y -= max(size + 6, 16)
+        previous: tuple[int, bool] | None = None  # size and tightness
+        for line in lines:
+            segments = line if isinstance(line, list) else [line[:3]]
+            size = max(segment[1] for segment in segments)
+            if previous is not None:
+                previous_size, tight = previous
+                y -= (
+                    previous_size + 2
+                    if tight
+                    else size + 12
+                    if size > previous_size
+                    else max(previous_size + 6, 16)
+                )
+            stream_parts.append(f"1 0 0 1 72 {y} Tm")
+            for font_key, font_size, text in segments:
+                escaped = _escape_pdf_text(text)
+                stream_parts.append(f"/{font_key} {font_size} Tf ({escaped}) Tj")
+            previous = (size, not isinstance(line, list) and len(line) == 4)
         stream_parts.append("ET")
         stream_bytes = "\n".join(stream_parts).encode("latin-1")
         content_id = add_obj(
@@ -117,6 +137,16 @@ def load_with_port(loader: PdfLoader, path: Path) -> ExtractedDocument:
     return loader.load(path)
 
 
+def body(lines: int, size: int = 11) -> list[Line]:
+    """Body text, so that heading styles are as rare as in a real document."""
+    sentence = "Dry eye disease affects the tear film and the ocular surface."
+    return [("F1", size, sentence) for _ in range(lines)]
+
+
+def paths(doc: ExtractedDocument) -> list[tuple[str, ...]]:
+    return [section.section_path for section in doc.sections]
+
+
 def test_loader_extracts_heading_hierarchy_and_page_ranges(tmp_path: Path) -> None:
     pdf_path = tmp_path / "structured.pdf"
     pdf_path.write_bytes(
@@ -127,6 +157,7 @@ def test_loader_extracts_heading_hierarchy_and_page_ranges(tmp_path: Path) -> No
                     ("F1", 11, "Dry eye disease affects the ocular surface."),
                     ("F2", 14, "1.1 Epidemiology"),
                     ("F1", 11, "Prevalence increases with age."),
+                    *body(20),
                 ],
                 [
                     ("F1", 11, "Continued epidemiological findings across cohorts."),
@@ -134,6 +165,7 @@ def test_loader_extracts_heading_hierarchy_and_page_ranges(tmp_path: Path) -> No
                     ("F1", 11, "Meibomian gland dysfunction is common."),
                     ("F2", 11, "Modifiable factors"),
                     ("F1", 11, "Environmental humidity and screen time."),
+                    *body(20),
                 ],
             ]
         )
@@ -249,3 +281,194 @@ def test_loader_extracts_the_same_text_twice(tmp_path: Path) -> None:
     loader = PdfMinerLoader()
 
     assert loader.load(pdf_path) == loader.load(pdf_path)
+
+
+def test_title_is_the_root_and_front_matter_is_not_a_heading(tmp_path: Path) -> None:
+    """The journal name and the authors are not headings (#205)."""
+    pdf_path = tmp_path / "front.pdf"
+    pdf_path.write_bytes(
+        build_test_pdf(
+            [
+                [
+                    ("F1", 14, "Contact Lens and Anterior Eye"),
+                    ("F1", 9, "journal homepage: www.example.org/clae"),
+                    ("F2", 13, "BCLA CLEAR Presbyopia: Evaluation and diagnosis"),
+                    ("F1", 11, "Karen Walsh j, Jill Woods f, Fabrizio Zeri k, a"),
+                    ("F1", 9, "a School of Optometry, Aston University, UK"),
+                    *body(12),
+                    ("F2", 11, "1. Overall purpose"),
+                    *body(12),
+                ]
+            ]
+        )
+    )
+
+    doc = PdfMinerLoader().load(pdf_path)
+
+    title = "BCLA CLEAR Presbyopia: Evaluation and diagnosis"
+    assert paths(doc) == [(), (title,), (title, "1. Overall purpose")]
+    assert "Contact Lens and Anterior Eye" in doc.sections[0].text
+    assert "Karen Walsh j" in doc.sections[1].text
+
+
+def test_title_split_over_two_lines_is_one_heading(tmp_path: Path) -> None:
+    pdf_path = tmp_path / "split.pdf"
+    pdf_path.write_bytes(
+        build_test_pdf(
+            [
+                [
+                    ("F2", 18, "IMI Prevention of Myopia"),
+                    ("F2", 18, "and Its Progression"),
+                    ("F1", 12, "Christine F. Wildsoet,1 Ian Morgan2"),
+                    *body(20),
+                ]
+            ]
+        )
+    )
+
+    doc = PdfMinerLoader().load(pdf_path)
+
+    assert paths(doc) == [("IMI Prevention of Myopia and Its Progression",)]
+
+
+def test_running_headers_page_numbers_and_letters_are_not_headings(
+    tmp_path: Path,
+) -> None:
+    """Cases of #205: a running header, a page number and a drop capital."""
+    header = ("F2", 12, "IMI Pathologic Myopia")
+    pdf_path = tmp_path / "running.pdf"
+    pdf_path.write_bytes(
+        build_test_pdf(
+            [
+                [header, ("F2", 20, "T"), *body(30)],
+                [header, ("F2", 12, "Genetics"), *body(30), ("F2", 12, "138")],
+                [header, *body(30)],
+            ]
+        )
+    )
+
+    doc = PdfMinerLoader().load(pdf_path)
+
+    assert paths(doc) == [(), ("Genetics",)]
+    assert "IMI Pathologic Myopia" in doc.sections[1].text
+
+
+def test_paragraphs_and_sentences_in_a_heading_style_are_not_headings(
+    tmp_path: Path,
+) -> None:
+    """A paragraph, a sentence or a caption in bold is still text (#205)."""
+    pdf_path = tmp_path / "paragraphs.pdf"
+    pdf_path.write_bytes(
+        build_test_pdf(
+            [
+                [
+                    ("F2", 11, "Results"),
+                    *body(20),
+                    (
+                        "F2",
+                        11,
+                        "This report provides an evidence-based review of",
+                        "tight",
+                    ),
+                    (
+                        "F2",
+                        11,
+                        "current strategies to manage dry eye disease and",
+                        "tight",
+                    ),
+                    ("F2", 11, "its many causes in clinical practice."),
+                    *body(10),
+                    ("F2", 11, "vision [4]."),
+                    ("F2", 11, "Table 1"),
+                    *body(10),
+                ],
+                body(40),
+                body(40),
+            ]
+        )
+    )
+
+    doc = PdfMinerLoader().load(pdf_path)
+
+    assert paths(doc) == [("Results",)]
+
+
+def test_run_in_heading_starts_a_section_and_stays_in_the_text(
+    tmp_path: Path,
+) -> None:
+    pdf_path = tmp_path / "run_in.pdf"
+    pdf_path.write_bytes(
+        build_test_pdf(
+            [
+                [
+                    ("F2", 13, "Genetics"),
+                    *body(20),
+                    [
+                        ("F2", 11, "Genetic or Acquired."),
+                        ("F1", 11, " There are two types of myopia in children"),
+                    ],
+                    ("F1", 11, "with different causes and outcomes.", "tight"),
+                    *body(20),
+                ]
+            ]
+        )
+    )
+
+    doc = PdfMinerLoader().load(pdf_path)
+
+    assert paths(doc) == [("Genetics",), ("Genetics", "Genetic or Acquired")]
+    assert doc.sections[1].text.startswith("Genetic or Acquired. There are")
+
+
+def test_numbered_items_out_of_sequence_are_not_headings(tmp_path: Path) -> None:
+    """List items and references restart the numbering; sections do not."""
+    pdf_path = tmp_path / "numbers.pdf"
+    pdf_path.write_bytes(
+        build_test_pdf(
+            [
+                [
+                    ("F2", 11, "1. Introduction"),
+                    *body(15),
+                    ("F2", 11, "2. Treatment"),
+                    *body(5),
+                    ("F2", 11, "1. At-home treatments"),
+                    *body(15),
+                    ("F2", 11, "3. Conclusions"),
+                    *body(5),
+                    ("F2", 9, "2. Turnbull PR, Backhouse S. Eye growth in the squid"),
+                    *body(5),
+                ]
+            ]
+        )
+    )
+
+    doc = PdfMinerLoader().load(pdf_path)
+
+    assert paths(doc) == [("1. Introduction",), ("2. Treatment",), ("3. Conclusions",)]
+
+
+def test_numbered_run_in_heading_keeps_its_number(tmp_path: Path) -> None:
+    pdf_path = tmp_path / "numbered_run_in.pdf"
+    pdf_path.write_bytes(
+        build_test_pdf(
+            [
+                [
+                    ("F2", 11, "2.2.1. Acuity"),
+                    *body(20),
+                    [
+                        ("F2", 11, "2.2.1.2. Dynamic visual acuity."),
+                        ("F1", 11, " Dynamic visual acuity is the ability"),
+                    ],
+                    ("F1", 11, "to resolve a moving target.", "tight"),
+                    *body(20),
+                ]
+            ]
+        )
+    )
+
+    doc = PdfMinerLoader().load(pdf_path)
+
+    assert paths(doc) == [
+        ("2.2.1. Acuity",),
+        ("2.2.1. Acuity", "2.2.1.2. Dynamic visual acuity"),
+    ]

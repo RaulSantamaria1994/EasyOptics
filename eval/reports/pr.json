@@ -1,11 +1,11 @@
 {
   "report": "evaluation",
   "input_fingerprint": {
-    "commit": "223b5b292b30cd728da6e0a2c9df9fddacbddfd4",
+    "commit": "a92e544cb5eed553192e106f92c44c0af85f1bd9",
     "paths": {
-      "src/easyoptics": "35b6f42d48b2e863a847347698f399bc6282e0eb",
+      "src/easyoptics": "196f111f5f638c162a4670a9d485cebd751efe04",
       "migrations": "dca9b8d53405ae5add1c947b7740ba8ea1a0d1c8",
-      "eval/golden": "a126e4d00f23b5bfd958cdc59540cfe82d69de70",
+      "eval/golden": "66df3fcccda7735e68375da8eee2584d398958e5",
       "eval/adversarial": "99f051a86dab6611852a2751ae0a69a6f3baf46a",
       "data/sources.manifest.yaml": "63924959a785665b4a06555b0a673d280483cec2",
       "pyproject.toml": "cfa817fccd82b29a5dde539a9691f8f57d3a514c",
@@ -63,26 +63,26 @@
     "retrieval": {
       "total": {
         "question_count": 84,
-        "hit_count": 55,
-        "hit_rate": 0.6548
+        "hit_count": 58,
+        "hit_rate": 0.6905
       },
       "by_language": {
         "en": {
           "question_count": 42,
-          "hit_count": 25,
-          "hit_rate": 0.5952
+          "hit_count": 30,
+          "hit_rate": 0.7143
         },
         "es": {
           "question_count": 42,
-          "hit_count": 30,
-          "hit_rate": 0.7143
+          "hit_count": 28,
+          "hit_rate": 0.6667
         }
       },
       "by_category": {
         "guides": {
           "question_count": 84,
-          "hit_count": 55,
-          "hit_rate": 0.6548
+          "hit_count": 58,
+          "hit_rate": 0.6905
         }
       },
       "by_source": {
@@ -98,8 +98,8 @@
         },
         "bcla-clear-presbyopia-2024-definitions": {
           "question_count": 2,
-          "hit_count": 0,
-          "hit_rate": 0.0
+          "hit_count": 2,
+          "hit_rate": 1.0
         },
         "bcla-clear-presbyopia-2024-epidemiology-impact": {
           "question_count": 2,
@@ -108,13 +108,13 @@
         },
         "bcla-clear-presbyopia-2024-evaluation-diagnosis": {
           "question_count": 2,
-          "hit_count": 0,
-          "hit_rate": 0.0
+          "hit_count": 2,
+          "hit_rate": 1.0
         },
         "bcla-clear-presbyopia-2024-intraocular-lenses": {
           "question_count": 2,
-          "hit_count": 0,
-          "hit_rate": 0.0
+          "hit_count": 1,
+          "hit_rate": 0.5
         },
         "bcla-clear-presbyopia-2024-mechanism-optics": {
           "question_count": 2,
@@ -148,8 +148,8 @@
         },
         "imi-2019-industry-guidelines-ethics": {
           "question_count": 2,
-          "hit_count": 1,
-          "hit_rate": 0.5
+          "hit_count": 2,
+          "hit_rate": 1.0
         },
         "imi-2019-interventions-controlling-myopia": {
           "question_count": 2,
@@ -158,8 +158,8 @@
         },
         "imi-2019-myopia-genetics": {
           "question_count": 2,
-          "hit_count": 2,
-          "hit_rate": 1.0
+          "hit_count": 1,
+          "hit_rate": 0.5
         },
         "imi-2019-public-health-issue": {
           "question_count": 2,
@@ -188,8 +188,8 @@
         },
         "imi-2021-prevention-of-myopia": {
           "question_count": 2,
-          "hit_count": 1,
-          "hit_rate": 0.5
+          "hit_count": 0,
+          "hit_rate": 0.0
         },
         "imi-2021-reports-digest-reflections": {
           "question_count": 2,
@@ -198,8 +198,8 @@
         },
         "imi-2021-risk-factors-for-myopia": {
           "question_count": 2,
-          "hit_count": 0,
-          "hit_rate": 0.0
+          "hit_count": 2,
+          "hit_rate": 1.0
         },
         "imi-2021-yearly-digest": {
           "question_count": 2,
@@ -208,8 +208,8 @@
         },
         "imi-2023-digest": {
           "question_count": 2,
-          "hit_count": 2,
-          "hit_rate": 1.0
+          "hit_count": 1,
+          "hit_rate": 0.5
         },
         "imi-2023-dynamic-choroid": {
           "question_count": 2,
@@ -223,8 +223,8 @@
         },
         "imi-2023-global-trends-2022-update": {
           "question_count": 2,
-          "hit_count": 2,
-          "hit_rate": 1.0
+          "hit_count": 1,
+          "hit_rate": 0.5
         },
         "imi-2023-high-myopia-infants-children": {
           "question_count": 2,
@@ -238,13 +238,13 @@
         },
         "imi-2023-onset-progression-young-adults": {
           "question_count": 2,
-          "hit_count": 1,
-          "hit_rate": 0.5
+          "hit_count": 2,
+          "hit_rate": 1.0
         },
         "imi-2025-definitions-recommended-usage": {
           "question_count": 2,
-          "hit_count": 1,
-          "hit_rate": 0.5
+          "hit_count": 0,
+          "hit_rate": 0.0
         },
         "imi-2025-digest": {
           "question_count": 2,
@@ -268,8 +268,8 @@
         },
         "imi-2025-role-of-light": {
           "question_count": 2,
-          "hit_count": 0,
-          "hit_rate": 0.0
+          "hit_count": 2,
+          "hit_rate": 1.0
         },
         "tfos-dews-iii-2025-diagnostic-methodology": {
           "question_count": 2,
@@ -278,8 +278,8 @@
         },
         "tfos-dews-iii-2025-digest": {
           "question_count": 2,
-          "hit_count": 1,
-          "hit_rate": 0.5
+          "hit_count": 0,
+          "hit_rate": 0.0
         },
         "tfos-dews-iii-2025-editorial": {
           "question_count": 2,
@@ -293,32 +293,32 @@
         },
         "tfos-dews-iii-2026-executive-summary": {
           "question_count": 2,
-          "hit_count": 2,
-          "hit_rate": 1.0
+          "hit_count": 0,
+          "hit_rate": 0.0
         }
       }
     },
     "retrieval_latency": {
       "total": {
         "sample_count": 84,
-        "p95_ms_median": 24.953,
+        "p95_ms_median": 24.195,
         "p95_ms_runs": [
-          24.953
+          24.195
         ]
       },
       "by_language": {
         "en": {
           "sample_count": 42,
-          "p95_ms_median": 26.796,
+          "p95_ms_median": 23.881,
           "p95_ms_runs": [
-            26.796
+            23.881
           ]
         },
         "es": {
           "sample_count": 42,
-          "p95_ms_median": 24.9,
+          "p95_ms_median": 24.831,
           "p95_ms_runs": [
-            24.9
+            24.831
           ]
         }
       }
@@ -326,21 +326,21 @@
     "answers": {
       "total": {
         "citation_precision": {
-          "median": 0.5,
+          "median": 0.5417,
           "runs": [
-            0.5
+            0.5417
           ]
         },
         "citation_recall": {
-          "median": 0.4945,
+          "median": 0.6154,
           "runs": [
-            0.4945
+            0.6154
           ]
         },
         "faithfulness": {
-          "median": 0.9773,
+          "median": 1.0,
           "runs": [
-            0.9773
+            1.0
           ]
         },
         "judge_invalid_outputs": {
@@ -356,9 +356,9 @@
           ]
         },
         "false_abstention_rate": {
-          "median": 0.2381,
+          "median": 0.1667,
           "runs": [
-            0.2381
+            0.1667
           ]
         },
         "out_of_scope_accuracy": {
@@ -374,42 +374,42 @@
           ]
         },
         "query_latency_p95_ms": {
-          "median": 12778.204,
+          "median": 10947.363,
           "runs": [
-            12778.204
+            10947.363
           ]
         },
         "mean_total_tokens": {
-          "median": 2814.151,
+          "median": 2785.0,
           "runs": [
-            2814.151
+            2785.0
           ]
         },
         "p95_total_tokens": {
-          "median": 3374.0,
+          "median": 3586.0,
           "runs": [
-            3374.0
+            3586.0
           ]
         }
       },
       "by_language": {
         "en": {
           "citation_precision": {
-            "median": 0.4561,
+            "median": 0.5167,
             "runs": [
-              0.4561
+              0.5167
             ]
           },
           "citation_recall": {
-            "median": 0.4667,
+            "median": 0.6222,
             "runs": [
-              0.4667
+              0.6222
             ]
           },
           "faithfulness": {
-            "median": 0.9903,
+            "median": 1.0,
             "runs": [
-              0.9903
+              1.0
             ]
           },
           "judge_invalid_outputs": {
@@ -425,9 +425,9 @@
             ]
           },
           "false_abstention_rate": {
-            "median": 0.2381,
+            "median": 0.1429,
             "runs": [
-              0.2381
+              0.1429
             ]
           },
           "out_of_scope_accuracy": {
@@ -443,41 +443,41 @@
             ]
           },
           "query_latency_p95_ms": {
-            "median": 9269.638,
+            "median": 9854.703,
             "runs": [
-              9269.638
+              9854.703
             ]
           },
           "mean_total_tokens": {
-            "median": 2783.698,
+            "median": 2797.175,
             "runs": [
-              2783.698
+              2797.175
             ]
           },
           "p95_total_tokens": {
-            "median": 3332.0,
+            "median": 3523.0,
             "runs": [
-              3332.0
+              3523.0
             ]
           }
         },
         "es": {
           "citation_precision": {
-            "median": 0.551,
+            "median": 0.5667,
             "runs": [
-              0.551
+              0.5667
             ]
           },
           "citation_recall": {
-            "median": 0.5217,
+            "median": 0.6087,
             "runs": [
-              0.5217
+              0.6087
             ]
           },
           "faithfulness": {
-            "median": 0.9658,
+            "median": 1.0,
             "runs": [
-              0.9658
+              1.0
             ]
           },
           "judge_invalid_outputs": {
@@ -493,9 +493,9 @@
             ]
           },
           "false_abstention_rate": {
-            "median": 0.2381,
+            "median": 0.1905,
             "runs": [
-              0.2381
+              0.1905
             ]
           },
           "out_of_scope_accuracy": {
@@ -511,21 +511,21 @@
             ]
           },
           "query_latency_p95_ms": {
-            "median": 14986.154,
+            "median": 10947.363,
             "runs": [
-              14986.154
+              10947.363
             ]
           },
           "mean_total_tokens": {
-            "median": 2844.603,
+            "median": 2772.825,
             "runs": [
-              2844.603
+              2772.825
             ]
           },
           "p95_total_tokens": {
-            "median": 3374.0,
+            "median": 3586.0,
             "runs": [
-              3374.0
+              3586.0
             ]
           }
         }

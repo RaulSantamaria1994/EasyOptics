@@ -69,7 +69,7 @@ erDiagram
 
 | Entidad | Contenido principal |
 |---|---|
-| **Versión de documento** (`document_version`) | Fuente, sha256, huella del texto extraído (`content_sha256`), idioma, mercado si aplica, fecha de ingesta y estado. Un mismo PDF tiene una versión nueva cuando cambia su texto extraído (#206). |
+| **Versión de documento** (`document_version`) | Fuente, sha256, huella del texto extraído y de sus secciones (`content_sha256`), idioma, mercado si aplica, fecha de ingesta y estado. Un mismo PDF tiene una versión nueva cuando cambia su texto extraído (#206) o la ruta de sección de algún fragmento (#205). |
 | **Fragmento** (`chunk`) | Identificador estable, versión de documento, ruta de encabezados de la sección, páginas de inicio y fin, texto, hash del contenido, vector de búsqueda léxica (`tsvector`) y estado ([ADR 0002](adr/0002-section-based-chunking.md)). |
 | **Modelo de embeddings** (`embedding_model`) | Proveedor, nombre, versión, dimensión y estado (`active`, `building` o `retired`) ([ADR 0010](adr/0010-embedding-versioning.md)). |
 | **Embedding de fragmento** (`chunk_embedding`) | Fragmento, modelo, vector, hash del contenido usado y fecha de generación. |

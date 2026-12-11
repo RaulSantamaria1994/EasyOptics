@@ -144,7 +144,7 @@ questions:
     expected_tool: guides
     expected_references:
       - source_id: bcla-clear-presbyopia-2024-definitions
-        section: Contact Lens and Anterior Eye
+        section: "BCLA CLEAR Presbyopia: Definitions"
         page_start: 2
         page_end: 2
     key_facts:
@@ -154,14 +154,14 @@ questions:
           refractiva ocular, gracias a la profundidad de foco y no a acomodación
           activa.
         source_id: bcla-clear-presbyopia-2024-definitions
-        section: Contact Lens and Anterior Eye
+        section: "BCLA CLEAR Presbyopia: Definitions"
         page: 2
       - fact: >-
           Suele explicar la capacidad lectora en ojos con LIO monofocal y puede
           deberse a una pupila muy pequeña (que aumenta la profundidad de campo) o
           a aberración esférica o astigmatismo inducido por incisiones corneales.
         source_id: bcla-clear-presbyopia-2024-definitions
-        section: Contact Lens and Anterior Eye
+        section: "BCLA CLEAR Presbyopia: Definitions"
         page: 2
     status: validated
     validated_at: '2026-12-08'
@@ -177,7 +177,7 @@ questions:
     expected_tool: guides
     expected_references:
       - source_id: bcla-clear-presbyopia-2024-definitions
-        section: Contact Lens and Anterior Eye
+        section: "BCLA CLEAR Presbyopia: Definitions"
         page_start: 6
         page_end: 6
     key_facts:
@@ -185,7 +185,7 @@ questions:
           Partial monovision refers to reducing the reading addition in the near
           eye in order to decrease the magnitude of anisometropia.
         source_id: bcla-clear-presbyopia-2024-definitions
-        section: Contact Lens and Anterior Eye
+        section: "BCLA CLEAR Presbyopia: Definitions"
         page: 6
       - fact: >-
           Modified monovision (rarely also called enhanced monovision) involves
@@ -193,7 +193,7 @@ questions:
           different near additions, or fitting multifocal lenses with differing
           focal planes.
         source_id: bcla-clear-presbyopia-2024-definitions
-        section: Contact Lens and Anterior Eye
+        section: "BCLA CLEAR Presbyopia: Definitions"
         page: 6
     status: validated
     validated_at: '2026-12-08'
@@ -210,7 +210,7 @@ questions:
     expected_tool: guides
     expected_references:
       - source_id: bcla-clear-presbyopia-2024-epidemiology-impact
-        section: Contact Lens and Anterior Eye
+        section: "BCLA CLEAR Presbyopia: Epidemiology and impact"
         page_start: 5
         page_end: 5
     key_facts:
@@ -220,7 +220,7 @@ questions:
           quienes tienen AV cercana sin corregir peor que N6 pero alcanzan >= N6
           con sus gafas de cerca.
         source_id: bcla-clear-presbyopia-2024-epidemiology-impact
-        section: Contact Lens and Anterior Eye
+        section: "BCLA CLEAR Presbyopia: Epidemiology and impact"
         page: 5
       - fact: >-
           La necesidad infracubierta (b) incluye a quienes con AV lejana mejor
@@ -228,7 +228,7 @@ questions:
           cubierta (c), a quienes tienen AV lejana >= 6/12 y cercana sin corregir
           peor que N6 sin corrección cercana.
         source_id: bcla-clear-presbyopia-2024-epidemiology-impact
-        section: Contact Lens and Anterior Eye
+        section: "BCLA CLEAR Presbyopia: Epidemiology and impact"
         page: 5
     status: validated
     validated_at: '2026-12-08'
@@ -244,7 +244,7 @@ questions:
     expected_tool: guides
     expected_references:
       - source_id: bcla-clear-presbyopia-2024-epidemiology-impact
-        section: Contact Lens and Anterior Eye
+        section: "BCLA CLEAR Presbyopia: Epidemiology and impact"
         page_start: 6
         page_end: 6
     key_facts:
@@ -253,14 +253,14 @@ questions:
           (derived from phenothiazines) block muscarinic neurotransmission and can
           induce atropine-like anticholinergic side effects.
         source_id: bcla-clear-presbyopia-2024-epidemiology-impact
-        section: Contact Lens and Anterior Eye
+        section: "BCLA CLEAR Presbyopia: Epidemiology and impact"
         page: 6
       - fact: >-
           Tricyclic antidepressants and selective serotonin reuptake inhibitors
           (through muscarinic receptor antagonism) are also listed among drugs
           with potential anticholinergic effects.
         source_id: bcla-clear-presbyopia-2024-epidemiology-impact
-        section: Contact Lens and Anterior Eye
+        section: "BCLA CLEAR Presbyopia: Epidemiology and impact"
         page: 6
     status: validated
     validated_at: '2026-12-08'
@@ -277,7 +277,7 @@ questions:
     expected_tool: guides
     expected_references:
       - source_id: bcla-clear-presbyopia-2024-evaluation-diagnosis
-        section: Contact Lens and Anterior Eye
+        section: "BCLA CLEAR Presbyopia: Evaluation and diagnosis"
         page_start: 5
         page_end: 6
     key_facts:
@@ -287,7 +287,7 @@ questions:
           las mediciones aisladas a distintas distancias y aporta mayor detalle
           que 2 o 3 medidas discretas.
         source_id: bcla-clear-presbyopia-2024-evaluation-diagnosis
-        section: Contact Lens and Anterior Eye
+        section: "BCLA CLEAR Presbyopia: Evaluation and diagnosis"
         page: 5
       - fact: >-
           El área bajo la curva resume en un valor único el rendimiento en un
@@ -295,7 +295,7 @@ questions:
           los resultados funcionales y subjetivos que comparar pasos dióptricos
           concretos.
         source_id: bcla-clear-presbyopia-2024-evaluation-diagnosis
-        section: Contact Lens and Anterior Eye
+        section: "BCLA CLEAR Presbyopia: Evaluation and diagnosis"
         page: 6
     status: validated
     validated_at: '2026-12-08'
@@ -311,7 +311,7 @@ questions:
     expected_tool: guides
     expected_references:
       - source_id: bcla-clear-presbyopia-2024-evaluation-diagnosis
-        section: Contact Lens and Anterior Eye
+        section: "BCLA CLEAR Presbyopia: Evaluation and diagnosis"
         page_start: 7
         page_end: 7
     key_facts:
@@ -321,14 +321,14 @@ questions:
           than high-contrast visual acuity, even when traditional acuity remains
           normal.
         source_id: bcla-clear-presbyopia-2024-evaluation-diagnosis
-        section: Contact Lens and Anterior Eye
+        section: "BCLA CLEAR Presbyopia: Evaluation and diagnosis"
         page: 7
       - fact: >-
           Reduced spatial contrast sensitivity is a key age-related visual
           change and is more pronounced under scotopic and mesopic lighting
           conditions.
         source_id: bcla-clear-presbyopia-2024-evaluation-diagnosis
-        section: Contact Lens and Anterior Eye
+        section: "BCLA CLEAR Presbyopia: Evaluation and diagnosis"
         page: 7
     status: validated
     validated_at: '2026-12-08'
@@ -344,7 +344,7 @@ questions:
     expected_tool: guides
     expected_references:
       - source_id: bcla-clear-presbyopia-2024-intraocular-lenses
-        section: Contact Lens and Anterior Eye
+        section: "BCLA CLEAR presbyopia: Management with intraocular lenses"
         page_start: 4
         page_end: 4
     key_facts:
@@ -354,7 +354,7 @@ questions:
           ocular) y funcionales (como la fiabilidad del seguimiento de la
           enfermedad).
         source_id: bcla-clear-presbyopia-2024-intraocular-lenses
-        section: Contact Lens and Anterior Eye
+        section: "BCLA CLEAR presbyopia: Management with intraocular lenses"
         page: 4
       - fact: >-
           En ojos con patología macular o retiniana detectada en OCT son más
@@ -362,7 +362,7 @@ questions:
           LIO EDOF también pueden lograr buenos resultados en alteraciones
           retinianas leves.
         source_id: bcla-clear-presbyopia-2024-intraocular-lenses
-        section: Contact Lens and Anterior Eye
+        section: "BCLA CLEAR presbyopia: Management with intraocular lenses"
         page: 4
     status: validated
     validated_at: '2026-12-08'
@@ -378,11 +378,11 @@ questions:
     expected_tool: guides
     expected_references:
       - source_id: bcla-clear-presbyopia-2024-intraocular-lenses
-        section: Contact Lens and Anterior Eye
+        section: "BCLA CLEAR presbyopia: Management with intraocular lenses"
         page_start: 2
         page_end: 2
       - source_id: bcla-clear-presbyopia-2024-intraocular-lenses
-        section: Contact Lens and Anterior Eye
+        section: "BCLA CLEAR presbyopia: Management with intraocular lenses"
         page_start: 6
         page_end: 6
     key_facts:
@@ -391,7 +391,7 @@ questions:
           common in the United States, with roughly 34% of patients receiving
           bilateral monofocal IOLs with a myopic offset in one eye.
         source_id: bcla-clear-presbyopia-2024-intraocular-lenses
-        section: Contact Lens and Anterior Eye
+        section: "BCLA CLEAR presbyopia: Management with intraocular lenses"
         page: 2
       - fact: >-
           Combining a multifocal IOL in one eye with a distinct IOL design such
@@ -399,7 +399,7 @@ questions:
           intermediate performance and functional near vision while lowering glare
           and halos.
         source_id: bcla-clear-presbyopia-2024-intraocular-lenses
-        section: Contact Lens and Anterior Eye
+        section: "BCLA CLEAR presbyopia: Management with intraocular lenses"
         page: 6
     status: validated
     validated_at: '2026-12-08'

@@ -50,7 +50,7 @@ Los parámetros elegidos coinciden con los valores provisionales definidos en [`
 ### Consecuencias
 
 - **Bueno:** las citas de sección y página salen directamente de los metadatos del fragmento recuperado; el tamaño de `1500` caracteres entra con holgura dentro de los `8192` tokens de ventana del modelo elegido en el [ADR 0003](0003-multilingual-embedding-model.md) y mantiene latencia de consulta contenida (`p95 = 291.34 ms` en memoria); además no exige cambiar los valores por defecto ya implementados en código.
-- **Malo:** depende de la detección de encabezados en cada PDF (riesgo R7, mitigado mapeando los `section_path` reales en el dataset dorado y revisable en F5 si se incorpora un extractor específico de tablas).
+- **Malo:** depende de la detección de encabezados en cada PDF (riesgo R7, mitigado mapeando los `section_path` reales en el dataset dorado y revisable en F5 si se incorpora un extractor específico de tablas). En #205 la detección pasó a usar el estilo y la disposición de cada línea, no solo el tamaño de letra, y dejó de tomar como encabezados las líneas de autores, revistas y frases sueltas.
 
 ### Confirmación
 

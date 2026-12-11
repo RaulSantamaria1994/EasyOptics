@@ -1,15 +1,34 @@
-"""PDF structure extraction adapter using `pdfminer.six` (HU-002-03, ADR 0002)."""
+"""PDF structure extraction adapter using `pdfminer.six` (HU-002-03, ADR 0002).
 
+Headings are found by layout and style, not by font size alone (#205):
+
+- The title is the largest text on page 1 that is followed by its author line.
+  It is the root of every section path. What comes before it (journal name,
+  issue) and after it (authors, affiliations) is text, not headings.
+- Another heading stands alone in its text box, or opens a paragraph in its own
+  style and ends with a period (a run-in heading, which stays in the text).
+- Its style is not the body text style, covers little of the document, and is
+  at least nearly as large as the body text.
+- It is not a running header or footer, an author or affiliation line, a
+  caption, a reference, a lone number or letter, or a sentence fragment.
+- A numbered heading ("2.1. Methods") must follow the numbering of the
+  previous one; its depth gives its level. Other heading styles rank below,
+  capitals first, then by size.
+- Consecutive heading lines in the same style are one heading.
+"""
+
+import re
 from collections import Counter
-from collections.abc import Iterable, Iterator
+from collections.abc import Iterable, Iterator, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import Any, Protocol
 
 from pdfminer.layout import (
     LAParams,
     LTChar,
     LTComponent,
+    LTTextBox,
     LTTextContainer,
     LTTextLine,
 )
@@ -24,11 +43,47 @@ from easyoptics.infrastructure.pdf_layout import extract_pages
 _NO_HEADINGS_WARNING = (
     "No headings detected in PDF document; text extracted without section hierarchy."
 )
-_HEADING_SIZE_RATIO = 1.15
-_BOLD_HEADING_MAX_CHARS = 100
 _HEADING_MAX_CHARS = 160
 _HEADING_MAX_WORDS = 20
-_BOLD_FONT_TOKENS = ("bold", "black", "heavy", "semibold", "demi")
+# A heading style covers at most this share of the document's characters.
+_HEADING_STYLE_MAX_SHARE = 0.03
+# A heading is at least this fraction of the body text size.
+_HEADING_MIN_SIZE_RATIO = 0.9
+# The title is at least this many times the body text size.
+_TITLE_MIN_SIZE_RATIO = 1.15
+# Running headers and footers sit in these top and bottom page bands and repeat
+# on at least this many pages.
+_RUNNING_BAND = 0.1
+_RUNNING_MIN_PAGES = 3
+# The title is followed by its author line within this many lines, and is on
+# one of the first pages (some PDFs open with a repository cover page).
+_TITLE_AUTHOR_WINDOW = 2
+_TITLE_MAX_PAGE = 3
+_TITLE_MIN_WORDS = 3
+_NUMBER_MAX_DEPTH = 5
+_NUMBER_MAX_VALUE = 30
+
+_BOLD_STYLE = re.compile(r"bold|black|heavy|semibold|demi|(?:^|[-_,])bd", re.I)
+_NUMBERED = re.compile(r"^(\d+(?:\.\d+)*)\.?\s+\S")
+_WORD = re.compile(r"[^\W\d_]{3,}")
+_CAPTION = re.compile(r"(?:Table|Figure|Fig\.|Box)\s*\d", re.I)
+_AFFILIATION = re.compile(
+    r"\b(?:Universit|Universidad|Department|Institute|School of|Hospital|College"
+    r"|Faculty|Centre|Center|Laboratory)|@|\(cid:\d+\)",
+    re.I,
+)
+# A name followed by superscript affiliation marks: "Wolffsohn13",
+# "Ian Morgan,7,8", "Zeri k, a" or "Wolffsohn a, *".
+_AUTHOR_MARK = re.compile(
+    r"[A-Z][\w'’-]+(?:,?\d[\d,–-]*\b|\s[a-z](?:\s?,\s?(?:[a-z]|\*))*(?:,|$)|\s?,\s?\*)"
+)
+_REFERENCES_HEADING = re.compile(r"(?:\d+\.?\s+)?(?:references|bibliography)", re.I)
+# A full stop that ends a sentence inside the line, not a section number's.
+_SENTENCE_BREAK = re.compile(r"(?<![\d.])\.\s+[A-Z][a-z]")
+# The journal issue line: "IOVS | Special Issue | Vol. 60 | No. 3".
+_ISSUE_LINE = re.compile(r"\|| j |\bVol\.\s?\d|\bNo\.\s?\d")
+# A reference entry: a surname followed by its initials ("Turnbull PR,").
+_REFERENCE = re.compile(r"\b[A-Z][\w'’¨-]+ [A-Z]{1,3}[,.]")
 
 
 @dataclass(frozen=True, slots=True)
@@ -36,8 +91,19 @@ class _TextLine:
     page: int
     text: str
     font_size: float
-    is_bold: bool
+    font_name: str
     char_count: int
+    box_id: int
+    box_lines: int
+    index_in_box: int
+    top: float  # Top of the line as a fraction of the page height.
+    bottom: float
+    lead_text: str  # The opening run of characters in one style.
+    lead_style: tuple[str, float]
+
+    @property
+    def style(self) -> tuple[str, float]:
+        return self.font_name, self.font_size
 
 
 @dataclass(slots=True)
@@ -69,6 +135,32 @@ class _SectionAccumulator:
         )
 
 
+@dataclass(frozen=True, slots=True)
+class _Heading:
+    first: int  # Index of the first line of the heading.
+    last: int  # Index of its last line; a split heading spans several lines.
+    text: str
+    level: int
+    in_text: bool = False  # A run-in heading also stays in the section text.
+    number: tuple[int, ...] | None = None
+
+
+class _StyleCheck(Protocol):
+    def __call__(self, style: tuple[str, float], *, numbered: bool) -> bool: ...
+
+
+@dataclass(frozen=True, slots=True)
+class _Candidate:
+    first: int
+    last: int
+    text: str
+    style: tuple[str, float]
+    number: tuple[int, ...] | None
+    kind: str  # "title", "outline", "numbered" or "styled"
+    outline_level: int = 0
+    in_text: bool = False
+
+
 def _iter_text_lines(component: LTComponent) -> Iterator[LTTextLine]:
     if isinstance(component, LTTextLine):
         yield component
@@ -77,26 +169,42 @@ def _iter_text_lines(component: LTComponent) -> Iterator[LTTextLine]:
             yield from _iter_text_lines(child)
 
 
-def _extract_line_metrics(line: LTTextLine) -> tuple[float, bool, int]:
-    """Compute weighted font size, boldness, and non-space character count."""
-    sizes: list[float] = []
-    bold_chars = 0
-    total_chars = 0
+def _font_style(fontname: str) -> str:
+    """Return the font name without its subset prefix ("ABCDEF+Name")."""
+    return fontname.split("+", 1)[-1]
+
+
+def _line_styles(
+    line: LTTextLine,
+) -> tuple[tuple[str, float], int, str, tuple[str, float]]:
+    """Return the dominant style, character count and opening run of a line."""
+    styles: Counter[tuple[str, float]] = Counter()
+    lead: list[str] = []
+    lead_style: tuple[str, float] | None = None
+    lead_open = True
     for child in line:
-        if isinstance(child, LTChar):
-            text = child.get_text()
-            if not text.strip():
-                continue
-            total_chars += 1
-            sizes.append(round(float(child.size), 2))
-            fontname = str(child.fontname).lower()
-            if any(token in fontname for token in _BOLD_FONT_TOKENS):
-                bold_chars += 1
-    if not sizes:
-        return 0.0, False, 0
-    dominant_size = Counter(sizes).most_common(1)[0][0]
-    is_bold = bold_chars * 2 >= total_chars
-    return dominant_size, is_bold, total_chars
+        if not isinstance(child, LTChar):
+            if lead_open and lead:
+                lead.append(child.get_text())
+            continue
+        text = child.get_text()
+        style = (_font_style(str(child.fontname)), round(float(child.size), 2))
+        if text.strip():
+            styles[style] += 1
+            if lead_style is None:
+                lead_style = style
+            elif style != lead_style:
+                lead_open = False
+        if lead_open and (lead or text.strip()):
+            lead.append(text)
+    if not styles or lead_style is None:
+        return ("", 0.0), 0, "", ("", 0.0)
+    return (
+        styles.most_common(1)[0][0],
+        sum(styles.values()),
+        _normalize_title("".join(lead)),
+        lead_style,
+    )
 
 
 def _normalize_title(text: str) -> str:
@@ -138,55 +246,394 @@ def _resolve_outline_page(dest: Any, page_id_to_number: dict[int, int]) -> int |
     return None
 
 
-def _estimate_body_font_size(lines: list[_TextLine]) -> float:
-    """Estimate the body text font size weighted by character count."""
-    weights: Counter[float] = Counter()
-    for line in lines:
-        if line.font_size > 0 and line.char_count > 0:
-            weights[line.font_size] += line.char_count
-    if not weights:
-        return 0.0
-    return weights.most_common(1)[0][0]
+def _read_lines(path: Path, laparams: LAParams) -> tuple[list[_TextLine], int]:
+    """Return every non-empty line in reading order, with its text box."""
+    lines: list[_TextLine] = []
+    page_count = 0
+    box_id = 0
+    for page_num, page in enumerate(extract_pages(path, laparams), start=1):
+        page_count = page_num
+        height = float(page.height) or 1.0
+        for element in page:
+            raw_lines = [
+                line
+                for line in _iter_text_lines(element)
+                if _normalize_title(line.get_text())
+            ]
+            if not raw_lines:
+                continue
+            box_id += 1
+            in_box = len(raw_lines) if isinstance(element, LTTextBox) else 1
+            for index, raw_line in enumerate(raw_lines):
+                style, char_count, lead_text, lead_style = _line_styles(raw_line)
+                lines.append(
+                    _TextLine(
+                        page=page_num,
+                        text=_normalize_title(raw_line.get_text()),
+                        font_size=style[1],
+                        font_name=style[0],
+                        char_count=char_count,
+                        box_id=box_id,
+                        box_lines=in_box,
+                        index_in_box=index if in_box > 1 else 0,
+                        top=float(raw_line.y1) / height,
+                        bottom=float(raw_line.y0) / height,
+                        lead_text=lead_text,
+                        lead_style=lead_style,
+                    )
+                )
+    return lines, page_count
 
 
-def _is_heading_text(text: str, *, allow_terminal_period: bool) -> bool:
+def _running_lines(lines: Sequence[_TextLine]) -> set[int]:
+    """Indexes of running headers and footers: same text and style at the edge."""
+    pages_by_key: dict[tuple[str, tuple[str, float]], set[int]] = {}
+    keys: dict[int, tuple[str, tuple[str, float]]] = {}
+    for index, line in enumerate(lines):
+        if line.top >= 1 - _RUNNING_BAND or line.bottom <= _RUNNING_BAND:
+            key = (re.sub(r"\d+", "#", line.text.casefold()), line.style)
+            keys[index] = key
+            pages_by_key.setdefault(key, set()).add(line.page)
+    return {
+        index
+        for index, key in keys.items()
+        if len(pages_by_key[key]) >= _RUNNING_MIN_PAGES
+    }
+
+
+def _is_author_or_affiliation(text: str) -> bool:
+    return bool(
+        _AFFILIATION.search(text)
+        or _AUTHOR_MARK.search(text)
+        or _REFERENCE.search(text)
+    )
+
+
+def _is_heading_text(text: str) -> bool:
+    """Shape of a heading: short, has a real word, not a sentence or caption."""
     if not text or len(text) > _HEADING_MAX_CHARS:
         return False
-    if len(text.split()) > _HEADING_MAX_WORDS:
+    if len(text.split()) > _HEADING_MAX_WORDS or not _WORD.search(text):
         return False
-    if text.endswith((",", ";")):
+    if not (text[0].isupper() or text[0].isdigit()):
         return False
-    if not allow_terminal_period and text.endswith("."):
+    if text.endswith((",", ";", ".", ":")) or _CAPTION.match(text):
         return False
-    return True
+    if ";" in text or _ISSUE_LINE.search(text) or _SENTENCE_BREAK.search(text):
+        return False
+    return not _is_author_or_affiliation(text)
 
 
-def _detect_heading_level(
-    line: _TextLine,
-    body_size: float,
-    size_to_level: dict[float, int],
-    outlines: dict[tuple[int, str], int],
-) -> int | None:
-    normalized = _normalize_title(line.text)
-    outline_level = outlines.get((line.page, normalized.casefold()))
-    if outline_level is not None:
-        return outline_level
+def _section_number(text: str) -> tuple[int, ...] | None:
+    """The section number of `text` ("2.1. Methods" -> (2, 1)), or `None`."""
+    match = _NUMBERED.match(text)
+    if match is None:
+        return None
+    rest = text[match.end(1) :].lstrip(". ")
+    parts = tuple(int(part) for part in match.group(1).split("."))
+    if not rest[:1].isupper() or len(parts) > _NUMBER_MAX_DEPTH:
+        return None
+    if any(part > _NUMBER_MAX_VALUE for part in parts):
+        return None
+    return parts
 
-    if line.font_size in size_to_level and _is_heading_text(
-        normalized, allow_terminal_period=True
-    ):
-        return size_to_level[line.font_size]
 
-    if (
-        line.is_bold
-        and body_size > 0
-        and line.font_size >= body_size * 0.98
-        and len(normalized) <= _BOLD_HEADING_MAX_CHARS
-        and _is_heading_text(normalized, allow_terminal_period=False)
-    ):
-        return (max(size_to_level.values()) + 1) if size_to_level else 1
+def _follows(number: tuple[int, ...], previous: tuple[int, ...] | None) -> bool:
+    """A section number comes after `previous` without skipping a chapter."""
+    if previous is None:
+        return number[0] <= 2
+    return number > previous and number[0] - previous[0] <= 1
 
-    return None
+
+def _find_title(
+    lines: Sequence[_TextLine], body_size: float, excluded: set[int]
+) -> tuple[int, int] | None:
+    """Return the first and last line of the title, if any.
+
+    The title is the largest text of the first pages that is followed by its
+    author line; without an author line, the largest text of page 1.
+    """
+    first_page = [
+        i
+        for i, line in enumerate(lines)
+        if line.page <= _TITLE_MAX_PAGE
+        and i not in excluded
+        and _WORD.search(line.text)
+        and not _is_author_or_affiliation(line.text)
+    ]
+    sizes = sorted(
+        {
+            lines[i].font_size
+            for i in first_page
+            if lines[i].font_size >= body_size * _TITLE_MIN_SIZE_RATIO
+        },
+        reverse=True,
+    )
+    candidates: list[tuple[int, int]] = []
+    for size in sizes:
+        for start in (i for i in first_page if lines[i].font_size == size):
+            end = start
+            while (
+                end + 1 < len(lines)
+                and lines[end + 1].page == lines[start].page
+                and lines[end + 1].style == lines[start].style
+                and not _is_author_or_affiliation(lines[end + 1].text)
+            ):
+                end += 1
+            text = _join([lines[i].text for i in range(start, end + 1)])
+            words = len(re.findall(r"[^\W_]+", text))
+            if words < _TITLE_MIN_WORDS or _section_number(text) is not None:
+                continue
+            if lines[start].page == 1:
+                candidates.append((start, end))
+            window = lines[end + 1 : end + 1 + _TITLE_AUTHOR_WINDOW]
+            if any(_AUTHOR_MARK.search(line.text) for line in window):
+                return start, end
+    return candidates[0] if candidates else None
+
+
+def _join(texts: Sequence[str]) -> str:
+    """Join the lines of a heading, mending words split with a hyphen."""
+    joined = texts[0]
+    for text in texts[1:]:
+        if joined.endswith(text):
+            continue  # the same title, or its end, printed twice
+        if joined.endswith("-") and text[:1].islower():
+            joined = joined[:-1] + text
+        else:
+            joined = f"{joined} {text}"
+    return joined
+
+
+def _find_headings(
+    lines: Sequence[_TextLine], outlines: dict[tuple[int, str], int]
+) -> list[_Heading]:
+    """Return the headings of the document in reading order."""
+    style_chars: Counter[tuple[str, float]] = Counter()
+    for line in lines:
+        if line.char_count:
+            style_chars[line.style] += line.char_count
+    total_chars = sum(style_chars.values())
+    if not total_chars:
+        return []
+    body_style = style_chars.most_common(1)[0][0]
+    body_size = body_style[1]
+
+    def heading_style(style: tuple[str, float], *, numbered: bool) -> bool:
+        """A numbered heading needs only a style of its own; others a rare one."""
+        return (
+            style != body_style
+            and style[1] >= body_size * _HEADING_MIN_SIZE_RATIO
+            and (
+                numbered or style_chars[style] <= total_chars * _HEADING_STYLE_MAX_SHARE
+            )
+        )
+
+    excluded = _running_lines(lines)
+    found: list[_Candidate] = []
+    title = _find_title(lines, body_size, excluded)
+    if title is not None:
+        start, end = title
+        found.append(
+            _Candidate(
+                first=start,
+                last=end,
+                text=_join([lines[i].text for i in range(start, end + 1)]),
+                style=lines[start].style,
+                number=None,
+                kind="title",
+            )
+        )
+        excluded |= set(range(end + 1))
+
+    last_number: tuple[int, ...] | None = None
+    references_style: tuple[str, float] | None = None
+    index = 0
+    while index < len(lines):
+        line = lines[index]
+        if index in excluded:
+            index += 1
+            continue
+        outline_level = outlines.get((line.page, line.text.casefold()))
+        if outline_level is not None:
+            found.append(
+                _Candidate(
+                    first=index,
+                    last=index,
+                    text=line.text,
+                    style=line.style,
+                    number=None,
+                    kind="outline",
+                    outline_level=outline_level,
+                )
+            )
+            index += 1
+            continue
+        candidate = _run_in_heading(index, lines, heading_style) or _whole_heading(
+            index, lines, excluded, heading_style
+        )
+        if (
+            candidate is not None
+            and references_style is not None
+            and candidate.style != references_style
+        ):
+            candidate = None  # reference entries after "References"
+        if candidate is not None and candidate.number is not None:
+            if _follows(candidate.number, last_number):
+                last_number = candidate.number
+            else:
+                candidate = None
+        if candidate is None:
+            index += 1
+            continue
+        if _REFERENCES_HEADING.fullmatch(candidate.text):
+            references_style = candidate.style
+        found.append(candidate)
+        index = candidate.last + 1
+    return _assign_levels(found)
+
+
+def _run_in_heading(
+    index: int,
+    lines: Sequence[_TextLine],
+    heading_style: _StyleCheck,
+) -> _Candidate | None:
+    """A paragraph that opens with its heading: "Genetics. Several studies…"."""
+    line = lines[index]
+    lead = line.lead_text
+    if line.index_in_box != 0 or not lead.endswith(".") or lead == line.text:
+        return None
+    text = lead.rstrip(".").rstrip()
+    number = _section_number(text)
+    if not heading_style(line.lead_style, numbered=number is not None):
+        return None
+    if not _is_heading_text(text):
+        return None
+    return _Candidate(
+        first=index,
+        last=index,
+        text=text,
+        style=line.lead_style,
+        number=number,
+        kind="numbered" if number else "styled",
+        in_text=True,
+    )
+
+
+def _whole_heading(
+    index: int,
+    lines: Sequence[_TextLine],
+    excluded: set[int],
+    heading_style: _StyleCheck,
+) -> _Candidate | None:
+    """A heading that is its whole text box, possibly over several lines."""
+    line = lines[index]
+    box = lines[index : index + line.box_lines] if line.index_in_box == 0 else []
+    alone = line.box_lines == 1 or (
+        len(box) > 1
+        and (
+            box[1].style != line.style
+            or (
+                all(other.style == line.style for other in box)
+                and _is_heading_text(_join([other.text for other in box]))
+            )
+        )
+    )
+    numbered = _section_number(line.text) is not None
+    if not alone or not heading_style(line.style, numbered=numbered):
+        return None
+    if not _is_heading_text(line.text):
+        return None
+    end = index
+    while end + 1 < len(lines):
+        following = lines[end + 1]
+        same_box = following.box_id == lines[end].box_id
+        if (
+            following.page != line.page
+            or following.style != line.style
+            or end + 1 in excluded
+            or not (same_box or following.box_lines == 1)
+            or _section_number(following.text) is not None
+            or not following.text[:1].isalpha()
+            or _is_author_or_affiliation(following.text)
+            or not _is_heading_text(
+                _join([lines[i].text for i in range(index, end + 2)])
+            )
+        ):
+            break
+        end += 1
+    text = _join([lines[i].text for i in range(index, end + 1)])
+    number = _section_number(text)
+    return _Candidate(
+        first=index,
+        last=end,
+        text=text,
+        style=line.style,
+        number=number,
+        kind="numbered" if number else "styled",
+    )
+
+
+def _is_capitals(text: str) -> bool:
+    letters = [char for char in text if char.isalpha()]
+    return (
+        bool(letters) and sum(char.isupper() for char in letters) > len(letters) * 0.8
+    )
+
+
+def _assign_levels(found: Sequence[_Candidate]) -> list[_Heading]:
+    """Level 1 is the title; numbers give depth; other styles rank below."""
+    root = 1 if any(c.kind == "title" for c in found) else 0
+    numbered_levels: dict[tuple[str, float], Counter[int]] = {}
+    max_numbered = root
+    for candidate in found:
+        if candidate.number is not None:
+            level = root + len(candidate.number)
+            numbered_levels.setdefault(candidate.style, Counter())[level] += 1
+            max_numbered = max(max_numbered, level)
+    styled = [c for c in found if c.kind == "styled"]
+    capitals = Counter(c.style for c in styled if _is_capitals(c.text))
+    totals = Counter(c.style for c in styled)
+    other_styles = sorted(
+        {c.style for c in styled if c.style not in numbered_levels},
+        key=lambda style: (
+            capitals[style] * 2 <= totals[style],
+            -style[1],
+            not _BOLD_STYLE.search(style[0]),
+            style[0],
+        ),
+    )
+    rank = {style: position for position, style in enumerate(other_styles)}
+    headings: list[_Heading] = []
+    for candidate in found:
+        if candidate.kind == "title":
+            level = 1
+        elif candidate.kind == "outline":
+            level = root + candidate.outline_level
+        elif candidate.number is not None:
+            level = root + len(candidate.number)
+        elif candidate.style in numbered_levels:
+            level = numbered_levels[candidate.style].most_common(1)[0][0]
+        else:
+            level = max_numbered + 1 + rank[candidate.style]
+        headings.append(
+            _Heading(
+                first=candidate.first,
+                last=candidate.last,
+                text=candidate.text,
+                level=level,
+                in_text=candidate.in_text,
+                number=candidate.number,
+            )
+        )
+    return headings
+
+
+def _not_parent(parent: tuple[int, ...] | None, number: tuple[int, ...] | None) -> bool:
+    """A numbered section is not the parent of a section of another chapter."""
+    if parent is None or number is None:
+        return False
+    return number[: len(parent)] != parent
 
 
 class PdfMinerLoader:
@@ -202,66 +649,44 @@ class PdfMinerLoader:
             raise FileNotFoundError(f"PDF file not found: {path}")
 
         outlines = _extract_outlines(path)
-        lines: list[_TextLine] = []
-        page_count = 0
+        lines, page_count = _read_lines(path, self._laparams)
+        headings = _find_headings(lines, outlines)
+        heading_at = {heading.first: heading for heading in headings}
+        inside_heading = {
+            index
+            for heading in headings
+            for index in range(heading.first + 1, heading.last + 1)
+        }
 
-        for page_num, page in enumerate(extract_pages(path, self._laparams), start=1):
-            page_count = page_num
-            for element in page:
-                for raw_line in _iter_text_lines(element):
-                    text = _normalize_title(raw_line.get_text())
-                    if not text:
-                        continue
-                    font_size, is_bold, char_count = _extract_line_metrics(raw_line)
-                    lines.append(
-                        _TextLine(
-                            page=page_num,
-                            text=text,
-                            font_size=font_size,
-                            is_bold=is_bold,
-                            char_count=char_count,
-                        )
-                    )
-
-        body_size = _estimate_body_font_size(lines)
-        larger_sizes = sorted(
-            {
-                line.font_size
-                for line in lines
-                if body_size > 0
-                and line.font_size >= body_size * _HEADING_SIZE_RATIO
-                and _is_heading_text(line.text, allow_terminal_period=True)
-            },
-            reverse=True,
-        )
-        size_to_level = {size: idx for idx, size in enumerate(larger_sizes, start=1)}
-
-        heading_stack: list[tuple[int, str]] = []
+        heading_stack: list[tuple[int, str, tuple[int, ...] | None]] = []
         sections: list[_SectionAccumulator] = []
         current: _SectionAccumulator | None = None
-        has_headings = False
 
-        for line in lines:
-            level = _detect_heading_level(line, body_size, size_to_level, outlines)
-            if level is not None:
-                has_headings = True
-                while heading_stack and heading_stack[-1][0] >= level:
+        for index, line in enumerate(lines):
+            if index in inside_heading:
+                continue  # a later line of a heading split over lines
+            heading = heading_at.get(index)
+            if heading is not None:
+                while heading_stack and (
+                    heading_stack[-1][0] >= heading.level
+                    or _not_parent(heading_stack[-1][2], heading.number)
+                ):
                     heading_stack.pop()
-                heading_stack.append((level, line.text))
-                new_path = tuple(title for _, title in heading_stack)
+                heading_stack.append((heading.level, heading.text, heading.number))
                 if current is not None and current.lines:
                     sections.append(current)
                 current = _SectionAccumulator(
-                    section_path=new_path,
+                    section_path=tuple(title for _, title, _ in heading_stack),
                     page_start=line.page,
                     page_end=line.page,
                     lines=[],
                 )
-                continue
+                if not heading.in_text:
+                    continue
 
             if current is None:
                 current = _SectionAccumulator(
-                    section_path=tuple(title for _, title in heading_stack),
+                    section_path=tuple(title for _, title, _ in heading_stack),
                     page_start=line.page,
                     page_end=line.page,
                     lines=[],
@@ -271,6 +696,7 @@ class PdfMinerLoader:
         if current is not None and (current.lines or current.section_path):
             sections.append(current)
 
+        has_headings = bool(headings)
         warnings: tuple[str, ...] = () if has_headings else (_NO_HEADINGS_WARNING,)
 
         return ExtractedDocument(

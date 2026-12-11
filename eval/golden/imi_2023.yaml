@@ -77,11 +77,11 @@ questions:
     expected_tool: guides
     expected_references:
       - source_id: imi-2023-dynamic-choroid
-        section: and Potential Significance for Human Myopia
+        section: "IMI—The Dynamic Choroid: New Insights, Challenges, and Potential Significance for Human Myopia"
         page_start: 2
         page_end: 2
       - source_id: imi-2023-dynamic-choroid
-        section: and Potential Significance for Human Myopia
+        section: "IMI—The Dynamic Choroid: New Insights, Challenges, and Potential Significance for Human Myopia"
         page_start: 7
         page_end: 7
     key_facts:
@@ -90,14 +90,14 @@ questions:
           30 µm (aproximadamente entre el 2 % y el 3 % del grosor medio de la
           coroides humana), lo que dificulta su cuantificación precisa.
         source_id: imi-2023-dynamic-choroid
-        section: and Potential Significance for Human Myopia
+        section: "IMI—The Dynamic Choroid: New Insights, Challenges, and Potential Significance for Human Myopia"
         page: 2
       - fact: >-
           Para aumentar la precisión se recomienda estandarizar los protocolos de
           imagen OCT, capturar y promediar múltiples mediciones en una misma sesión
           y emplear seguimiento ocular en visitas sucesivas.
         source_id: imi-2023-dynamic-choroid
-        section: and Potential Significance for Human Myopia
+        section: "IMI—The Dynamic Choroid: New Insights, Challenges, and Potential Significance for Human Myopia"
         page: 7
     status: validated
     validated_at: '2026-12-08'
@@ -114,7 +114,7 @@ questions:
     expected_tool: guides
     expected_references:
       - source_id: imi-2023-dynamic-choroid
-        section: and Potential Significance for Human Myopia
+        section: "IMI—The Dynamic Choroid: New Insights, Challenges, and Potential Significance for Human Myopia"
         page_start: 8
         page_end: 8
     key_facts:
@@ -123,13 +123,13 @@ questions:
           thinning associated with longer axial length reflects reductions in
           vascular luminal area rather than stromal area.
         source_id: imi-2023-dynamic-choroid
-        section: and Potential Significance for Human Myopia
+        section: "IMI—The Dynamic Choroid: New Insights, Challenges, and Potential Significance for Human Myopia"
         page: 8
       - fact: >-
           Several studies report relatively greater thinning in Sattler's and
           Haller's layers compared with the choriocapillaris.
         source_id: imi-2023-dynamic-choroid
-        section: and Potential Significance for Human Myopia
+        section: "IMI—The Dynamic Choroid: New Insights, Challenges, and Potential Significance for Human Myopia"
         page: 8
     status: validated
     validated_at: '2026-12-08'
@@ -208,7 +208,7 @@ questions:
     expected_tool: guides
     expected_references:
       - source_id: imi-2023-global-trends-2022-update
-        section: Strategies in Clinical Practice—2022 Update
+        section: IMI—Global Trends in Myopia Management Attitudes and Strategies in Clinical Practice—2022 Update
         page_start: 2
         page_end: 3
     key_facts:
@@ -218,13 +218,13 @@ questions:
           asociaciones profesionales generales a optometristas, oftalmólogos y
           ópticos.
         source_id: imi-2023-global-trends-2022-update
-        section: Strategies in Clinical Practice—2022 Update
+        section: IMI—Global Trends in Myopia Management Attitudes and Strategies in Clinical Practice—2022 Update
         page: 2
       - fact: >-
           Los datos se agruparon por continente y se analizaron comparaciones entre
           países cuando un país aportaba una muestra mínima de 30 respuestas.
         source_id: imi-2023-global-trends-2022-update
-        section: Strategies in Clinical Practice—2022 Update
+        section: IMI—Global Trends in Myopia Management Attitudes and Strategies in Clinical Practice—2022 Update
         page: 3
     status: validated
     validated_at: '2026-12-08'
@@ -241,7 +241,7 @@ questions:
     expected_tool: guides
     expected_references:
       - source_id: imi-2023-global-trends-2022-update
-        section: Strategies in Clinical Practice—2022 Update
+        section: IMI—Global Trends in Myopia Management Attitudes and Strategies in Clinical Practice—2022 Update
         page_start: 8
         page_end: 8
     key_facts:
@@ -251,13 +251,13 @@ questions:
           -0.75 D in other continents (lower in China and the USA than regional
           peers, and higher in Spain than the rest of Europe).
         source_id: imi-2023-global-trends-2022-update
-        section: Strategies in Clinical Practice—2022 Update
+        section: IMI—Global Trends in Myopia Management Attitudes and Strategies in Clinical Practice—2022 Update
         page: 8
       - fact: >-
           Undercorrection is rarely used as a myopia control strategy worldwide
           (83.1% never, 14.4% sometimes, dropping to 1% sometimes in Australasia).
         source_id: imi-2023-global-trends-2022-update
-        section: Strategies in Clinical Practice—2022 Update
+        section: IMI—Global Trends in Myopia Management Attitudes and Strategies in Clinical Practice—2022 Update
         page: 8
     status: validated
     validated_at: '2026-12-08'
@@ -273,7 +273,7 @@ questions:
     expected_tool: guides
     expected_references:
       - source_id: imi-2023-high-myopia-infants-children
-        section: Infants and Young Children
+        section: IMI—Management and Investigation of High Myopia in Infants and Young Children
         page_start: 2
         page_end: 2
     key_facts:
@@ -281,7 +281,7 @@ questions:
           Los tratamientos habituales de control de la miopía se han evaluado sobre
           todo en niños de 6 a 16 años con debut tras los 5-6 años.
         source_id: imi-2023-high-myopia-infants-children
-        section: Infants and Young Children
+        section: IMI—Management and Investigation of High Myopia in Infants and Young Children
         page: 2
       - fact: >-
           Cuando la alta miopía (que suele alcanzar <= -6,0 D) aparece en
@@ -289,7 +289,7 @@ questions:
           y visual puede tener mayor prioridad clínica inicial que tratar la
           progresión.
         source_id: imi-2023-high-myopia-infants-children
-        section: Infants and Young Children
+        section: IMI—Management and Investigation of High Myopia in Infants and Young Children
         page: 2
     status: validated
     validated_at: '2026-12-08'
@@ -305,7 +305,7 @@ questions:
     expected_tool: guides
     expected_references:
       - source_id: imi-2023-high-myopia-infants-children
-        section: Infants and Young Children
+        section: IMI—Management and Investigation of High Myopia in Infants and Young Children
         page_start: 6
         page_end: 7
     key_facts:
@@ -315,14 +315,14 @@ questions:
           retinal imaging, electrophysiology, and clinical genetics or pediatric
           involvement when systemic conditions are suspected.
         source_id: imi-2023-high-myopia-infants-children
-        section: Infants and Young Children
+        section: IMI—Management and Investigation of High Myopia in Infants and Young Children
         page: 6
       - fact: >-
           Full-field electroretinography (ERG) remains the single most useful
           electrophysiological test, supplemented when available by pattern,
           multifocal, on-off, S-cone ERG, or EOG.
         source_id: imi-2023-high-myopia-infants-children
-        section: Infants and Young Children
+        section: IMI—Management and Investigation of High Myopia in Infants and Young Children
         page: 7
     status: validated
     validated_at: '2026-12-08'
@@ -338,11 +338,11 @@ questions:
     expected_tool: guides
     expected_references:
       - source_id: imi-2023-nonpathological-tissue-changes
-        section: With Axial Myopia
+        section: IMI—Nonpathological Human Ocular Tissue Changes With Axial Myopia
         page_start: 3
         page_end: 3
       - source_id: imi-2023-nonpathological-tissue-changes
-        section: With Axial Myopia
+        section: IMI—Nonpathological Human Ocular Tissue Changes With Axial Myopia
         page_start: 5
         page_end: 5
     key_facts:
@@ -351,7 +351,7 @@ questions:
           por las zonas gamma y delta aplana la excavación óptica y dificulta
           delimitar el anillo neurorretiniano en el disco óptico altamente miope.
         source_id: imi-2023-nonpathological-tissue-changes
-        section: With Axial Myopia
+        section: IMI—Nonpathological Human Ocular Tissue Changes With Axial Myopia
         page: 3
       - fact: >-
           Un gradiente de presión translaminar más pronunciado y la elongación de la
@@ -359,7 +359,7 @@ questions:
           Zinn-Haller y la lámina cribosa— podrían elevar el riesgo de neuropatía
           glaucomatosa o similar al glaucoma.
         source_id: imi-2023-nonpathological-tissue-changes
-        section: With Axial Myopia
+        section: IMI—Nonpathological Human Ocular Tissue Changes With Axial Myopia
         page: 5
     status: validated
     validated_at: '2026-12-08'
@@ -375,7 +375,7 @@ questions:
     expected_tool: guides
     expected_references:
       - source_id: imi-2023-nonpathological-tissue-changes
-        section: With Axial Myopia
+        section: IMI—Nonpathological Human Ocular Tissue Changes With Axial Myopia
         page_start: 6
         page_end: 8
     key_facts:
@@ -386,7 +386,7 @@ questions:
           independent of axial length because disc-fovea lengthening arises from
           gamma zone enlargement.
         source_id: imi-2023-nonpathological-tissue-changes
-        section: With Axial Myopia
+        section: IMI—Nonpathological Human Ocular Tissue Changes With Axial Myopia
         page: 7
       - fact: >-
           Scleral thickness decreases with longer axial length—most markedly at the
@@ -394,7 +394,7 @@ questions:
           scleral cross-sectional area and volume remain uncorrelated with axial
           length.
         source_id: imi-2023-nonpathological-tissue-changes
-        section: With Axial Myopia
+        section: IMI—Nonpathological Human Ocular Tissue Changes With Axial Myopia
         page: 8
     status: validated
     validated_at: '2026-12-08'

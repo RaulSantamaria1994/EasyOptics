@@ -75,7 +75,7 @@ questions:
     expected_tool: guides
     expected_references:
       - source_id: imi-2019-clinical-trials-instrumentation
-        section: Report
+        section: IMI – Clinical Myopia Control Trials and Instrumentation Report
         page_start: 2
         page_end: 2
     key_facts:
@@ -84,14 +84,14 @@ questions:
           seguir acumulándose en años sucesivos, como ocurrió en el ensayo COMET
           con lentes progresivas y en estudios de bifocales y ortoqueratología.
         source_id: imi-2019-clinical-trials-instrumentation
-        section: Report
+        section: IMI – Clinical Myopia Control Trials and Instrumentation Report
         page: 2
       - fact: >-
           Extrapolar una eficacia de un año a varios años puede llevar a conclusiones
           erróneas, por lo que los ensayos plurianuales son necesarios para respaldar
           la práctica clínica y decidir cuándo cambiar de modalidad.
         source_id: imi-2019-clinical-trials-instrumentation
-        section: Report
+        section: IMI – Clinical Myopia Control Trials and Instrumentation Report
         page: 2
     status: validated
     validated_at: '2026-12-08'
@@ -107,7 +107,7 @@ questions:
     expected_tool: guides
     expected_references:
       - source_id: imi-2019-clinical-trials-instrumentation
-        section: Report
+        section: IMI – Clinical Myopia Control Trials and Instrumentation Report
         page_start: 5
         page_end: 5
     key_facts:
@@ -115,14 +115,14 @@ questions:
           Cycloplegia should be used when measuring primary outcomes in myopia
           progression trials to minimize measurement variability.
         source_id: imi-2019-clinical-trials-instrumentation
-        section: Report
+        section: IMI – Clinical Myopia Control Trials and Instrumentation Report
         page: 5
       - fact: >-
           The recommended regimen used across multiple trials is two drops of 1%
           tropicamide instilled 5 minutes apart, commencing primary outcome
           measurements 30 minutes after the first drop.
         source_id: imi-2019-clinical-trials-instrumentation
-        section: Report
+        section: IMI – Clinical Myopia Control Trials and Instrumentation Report
         page: 5
     status: validated
     validated_at: '2026-12-08'
@@ -138,7 +138,7 @@ questions:
     expected_tool: guides
     expected_references:
       - source_id: imi-2019-defining-classifying-myopia
-        section: Standards for Clinical and Epidemiologic Studies
+        section: "IMI – Deﬁning and Classifying Myopia: A Proposed Set of Standards for Clinical and Epidemiologic Studies"
         page_start: 3
         page_end: 3
     key_facts:
@@ -148,7 +148,7 @@ questions:
           posterior, maculopatía miópica y neuropatía óptica asociada a alta miopía)
           con posible pérdida de agudeza visual mejor corregida.
         source_id: imi-2019-defining-classifying-myopia
-        section: Standards for Clinical and Epidemiologic Studies
+        section: "IMI – Deﬁning and Classifying Myopia: A Proposed Set of Standards for Clinical and Epidemiologic Studies"
         page: 3
       - fact: >-
           La degeneración macular miópica se divide en categorías 0 (sin lesión
@@ -157,7 +157,7 @@ questions:
           macular), además de signos plus como estrías lacriformes, neovascularización
           coroidea miópica y mancha de Fuchs.
         source_id: imi-2019-defining-classifying-myopia
-        section: Standards for Clinical and Epidemiologic Studies
+        section: "IMI – Deﬁning and Classifying Myopia: A Proposed Set of Standards for Clinical and Epidemiologic Studies"
         page: 3
     status: validated
     validated_at: '2026-12-08'
@@ -174,7 +174,7 @@ questions:
     expected_tool: guides
     expected_references:
       - source_id: imi-2019-defining-classifying-myopia
-        section: Standards for Clinical and Epidemiologic Studies
+        section: "IMI – Deﬁning and Classifying Myopia: A Proposed Set of Standards for Clinical and Epidemiologic Studies"
         page_start: 4
         page_end: 4
     key_facts:
@@ -183,14 +183,14 @@ questions:
           primary driver of myopic progression, with intervention effects on
           refraction closely linked to changes in axial length.
         source_id: imi-2019-defining-classifying-myopia
-        section: Standards for Clinical and Epidemiologic Studies
+        section: "IMI – Deﬁning and Classifying Myopia: A Proposed Set of Standards for Clinical and Epidemiologic Studies"
         page: 4
       - fact: >-
           Recruiting axial myopes while excluding refractive myopia caused by
           anterior segment changes in the cornea or lens ensures more homogeneous
           trial populations, often aided by requiring documented prior progression.
         source_id: imi-2019-defining-classifying-myopia
-        section: Standards for Clinical and Epidemiologic Studies
+        section: "IMI – Deﬁning and Classifying Myopia: A Proposed Set of Standards for Clinical and Epidemiologic Studies"
         page: 4
     status: validated
     validated_at: '2026-12-08'
@@ -206,7 +206,7 @@ questions:
     expected_tool: guides
     expected_references:
       - source_id: imi-2019-experimental-models
-        section: and Myopia
+        section: IMI – Report on Experimental Models of Emmetropization and Myopia
         page_start: 7
         page_end: 8
     key_facts:
@@ -215,14 +215,14 @@ questions:
           palpebral quirúrgico en monos jóvenes) induce miopía axial y dio lugar
           a los primeros modelos animales útiles de miopía.
         source_id: imi-2019-experimental-models
-        section: and Myopia
+        section: IMI – Report on Experimental Models of Emmetropization and Myopia
         page: 7
       - fact: >-
           La aparición de FDM en numerosas especies demuestra que los mecanismos
           dependientes de la visión que regulan el crecimiento ocular y alteran la
           retina, la coroides y la esclerótica están conservados evolutivamente.
         source_id: imi-2019-experimental-models
-        section: and Myopia
+        section: IMI – Report on Experimental Models of Emmetropization and Myopia
         page: 8
     status: validated
     validated_at: '2026-12-08'
@@ -238,7 +238,7 @@ questions:
     expected_tool: guides
     expected_references:
       - source_id: imi-2019-experimental-models
-        section: and Myopia
+        section: IMI – Report on Experimental Models of Emmetropization and Myopia
         page_start: 4
         page_end: 4
     key_facts:
@@ -247,7 +247,7 @@ questions:
           nicotinic acetylcholine receptors, so inducing cycloplegia requires
           nicotinic antagonists rather than muscarinic antagonists.
         source_id: imi-2019-experimental-models
-        section: and Myopia
+        section: IMI – Report on Experimental Models of Emmetropization and Myopia
         page: 4
       - fact: >-
           Chicks possess both a cartilaginous and a fibrous sclera with anterior
@@ -255,7 +255,7 @@ questions:
           refractive development more sensitive to altered light cycles such as
           constant light.
         source_id: imi-2019-experimental-models
-        section: and Myopia
+        section: IMI – Report on Experimental Models of Emmetropization and Myopia
         page: 4
     status: validated
     validated_at: '2026-12-08'
@@ -271,7 +271,7 @@ questions:
     expected_tool: guides
     expected_references:
       - source_id: imi-2019-industry-guidelines-ethics
-        section: Myopia Control Report
+        section: IMI – Industry Guidelines and Ethical Considerations for Myopia Control Report
         page_start: 3
         page_end: 3
     key_facts:
@@ -280,7 +280,7 @@ questions:
           pero puede introducir sesgos y exige transparencia e integridad para que
           el bienestar del paciente siga siendo prioritario.
         source_id: imi-2019-industry-guidelines-ethics
-        section: Myopia Control Report
+        section: IMI – Industry Guidelines and Ethical Considerations for Myopia Control Report
         page: 3
       - fact: >-
           Se generan conflictos de interés cuando los profesionales aceptan
@@ -288,7 +288,7 @@ questions:
           promocionales para empresas, o tienen intereses financieros en compañías
           cuyos productos prescriben o recomiendan.
         source_id: imi-2019-industry-guidelines-ethics
-        section: Myopia Control Report
+        section: IMI – Industry Guidelines and Ethical Considerations for Myopia Control Report
         page: 3
     status: validated
     validated_at: '2026-12-08'
@@ -304,7 +304,7 @@ questions:
     expected_tool: guides
     expected_references:
       - source_id: imi-2019-industry-guidelines-ethics
-        section: Myopia Control Report
+        section: IMI – Industry Guidelines and Ethical Considerations for Myopia Control Report
         page_start: 4
         page_end: 4
     key_facts:
@@ -314,14 +314,14 @@ questions:
           recent progression, refraction, and visual environment) and the risk of
           untreated ocular pathology.
         source_id: imi-2019-industry-guidelines-ethics
-        section: Myopia Control Report
+        section: IMI – Industry Guidelines and Ethical Considerations for Myopia Control Report
         page: 4
       - fact: >-
           Expensive interventions with clinically insignificant or narrow subgroup
           benefit are not cost effective, and myopia control should not be advised
           once progression has ceased if cost exceeds standard vision correction.
         source_id: imi-2019-industry-guidelines-ethics
-        section: Myopia Control Report
+        section: IMI – Industry Guidelines and Ethical Considerations for Myopia Control Report
         page: 4
     status: validated
     validated_at: '2026-12-08'
@@ -338,7 +338,7 @@ questions:
     expected_tool: guides
     expected_references:
       - source_id: imi-2019-interventions-controlling-myopia
-        section: Progression Report
+        section: IMI – Interventions for Controlling Myopia Onset and Progression Report
         page_start: 2
         page_end: 2
     key_facts:
@@ -346,13 +346,13 @@ questions:
           Los estudios en modelos animales, demostrados inicialmente en pollos
           jóvenes, evidenciaron que el desenfoque óptico regula el crecimiento ocular.
         source_id: imi-2019-interventions-controlling-myopia
-        section: Progression Report
+        section: IMI – Interventions for Controlling Myopia Onset and Progression Report
         page: 2
       - fact: >-
           Imponer un desenfoque miópico ralentiza el crecimiento del ojo, mientras
           que el desenfoque hipermetrópico lo acelera.
         source_id: imi-2019-interventions-controlling-myopia
-        section: Progression Report
+        section: IMI – Interventions for Controlling Myopia Onset and Progression Report
         page: 2
     status: validated
     validated_at: '2026-12-08'
@@ -368,7 +368,7 @@ questions:
     expected_tool: guides
     expected_references:
       - source_id: imi-2019-interventions-controlling-myopia
-        section: Progression Report
+        section: IMI – Interventions for Controlling Myopia Onset and Progression Report
         page_start: 7
         page_end: 7
     key_facts:
@@ -377,14 +377,14 @@ questions:
           cornea primarily by redistributing corneal epithelial cells following
           initial compression.
         source_id: imi-2019-interventions-controlling-myopia
-        section: Progression Report
+        section: IMI – Interventions for Controlling Myopia Onset and Progression Report
         page: 7
       - fact: >-
           Orthokeratology induces relative myopic shifts in peripheral refraction
           across all meridians, the main hypothesized mechanism for slowing myopia
           progression, though higher-order aberrations may also contribute.
         source_id: imi-2019-interventions-controlling-myopia
-        section: Progression Report
+        section: IMI – Interventions for Controlling Myopia Onset and Progression Report
         page: 7
     status: validated
     validated_at: '2026-12-08'
