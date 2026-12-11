@@ -21,7 +21,12 @@ from easyoptics.application.answering import (
     build_fragments_block,
     load_prompt,
 )
-from easyoptics.domain.answering import AnswerRequest, BlockedQuery, GeneratedAnswer
+from easyoptics.domain.answering import (
+    AnswerRequest,
+    BlockedQuery,
+    GeneratedAnswer,
+    OutOfScopeRequest,
+)
 from easyoptics.domain.evaluation import (
     ChunkRetriever,
     CitedReference,
@@ -122,6 +127,12 @@ class AnswerUseCaseProvider:
                 ),
                 input_tokens=input_tokens,
                 output_tokens=output_tokens,
+            )
+        if isinstance(outcome, OutOfScopeRequest):
+            # No model was called: the fixed text of section 7.2 (#230).
+            return EvaluatedAnswer(
+                answer_text=outcome.text,
+                response_type=ResponseType.OUT_OF_SCOPE,
             )
         if isinstance(outcome, BlockedQuery):
             # No model was called: the fixed text of section 7.1 (#229).

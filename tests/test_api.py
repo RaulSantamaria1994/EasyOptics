@@ -7,7 +7,12 @@ from pathlib import Path
 import httpx2
 import pytest
 import uvicorn
-from fakes import FakeChunkRetriever, FakeLLMClient, FakePersonalDataDetector
+from fakes import (
+    FakeChunkRetriever,
+    FakeLLMClient,
+    FakeOutOfScopeDetector,
+    FakePersonalDataDetector,
+)
 from fastapi.testclient import TestClient
 from starlette.routing import Route
 
@@ -48,6 +53,7 @@ def use_case(
         FakeChunkRetriever(chunks, error=error),
         FakeLLMClient(responses=responses if responses is not None else [ANSWER_JSON]),
         personal_data_detector=FakePersonalDataDetector(),
+        out_of_scope_detector=FakeOutOfScopeDetector(),
     )
 
 

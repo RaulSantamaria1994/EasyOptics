@@ -25,6 +25,7 @@ from easyoptics.domain.answering import (
     AnswerRequest,
     BlockedQuery,
     GeneratedAnswer,
+    OutOfScopeRequest,
 )
 from easyoptics.domain.evaluation import (
     ChunkRetriever,
@@ -33,6 +34,7 @@ from easyoptics.domain.evaluation import (
     RetrievedChunk,
 )
 from easyoptics.domain.llm import ChatMessage, ChatRole, LLMClient
+from easyoptics.domain.out_of_scope import OutOfScopeDetector
 from easyoptics.domain.personal_data import PersonalDataDetector
 
 # Versioned prompt kept in the repository (HU-004-05): a change to its text
@@ -237,6 +239,19 @@ def present_outcome(outcome: AnswerOutcome) -> AnswerView:
                 prompt_version=None,
             ),
         )
+    if isinstance(outcome, OutOfScopeRequest):
+        return AnswerView(
+            response_type=ResponseType.OUT_OF_SCOPE,
+            notice=PURPOSE_NOTICE,
+            answer=outcome.text,
+            claims=(),
+            ai_marking=AiMarking(
+                ai_generated=False,
+                system=AI_MARKING_SYSTEM,
+                model=None,
+                prompt_version=None,
+            ),
+        )
     if isinstance(outcome, GeneratedAnswer):
         return AnswerView(
             response_type=ResponseType.ANSWER_WITH_CITATIONS,
@@ -310,6 +325,7 @@ class AnswerQuestionUseCase:
         llm: LLMClient,
         *,
         personal_data_detector: PersonalDataDetector,
+        out_of_scope_detector: OutOfScopeDetector,
         top_k: int = DEFAULT_ANSWER_TOP_K,
         max_tokens: int = DEFAULT_ANSWER_MAX_TOKENS,
         prompt_version: str = ANSWER_PROMPT_VERSION,
@@ -322,6 +338,7 @@ class AnswerQuestionUseCase:
         self._retriever = retriever
         self._llm = llm
         self._personal_data_detector = personal_data_detector
+        self._out_of_scope_detector = out_of_scope_detector
         self._top_k = top_k
         self._max_tokens = max_tokens
         self._prompt_version = prompt_version
@@ -338,11 +355,15 @@ class AnswerQuestionUseCase:
         LLM output is never returned in an abstention, and it is not retried.
 
         A question with personal data is blocked before the retrieval, which
-        embeds it, and before the LLM: no model sees it (CMP-012, #229).
+        embeds it, and before the LLM: no model sees it (CMP-012, #229). A
+        request outside the intended purpose gets the fixed text of
+        INTENDED-PURPOSE.md, section 7.2, also before any model (#230).
         """
         kinds = self._personal_data_detector.detect(request.question)
         if kinds:
             return BlockedQuery(kinds)
+        if self._out_of_scope_detector.is_out_of_scope(request.question):
+            return OutOfScopeRequest()
         retrieved = tuple(self._retriever.retrieve(request.question, top_k=self._top_k))
         if not retrieved:
             return Abstention(AbstentionReason.NO_FRAGMENTS, retrieved)

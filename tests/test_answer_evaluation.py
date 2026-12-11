@@ -9,7 +9,12 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from fakes import FakeChunkRetriever, FakeLLMClient, FakePersonalDataDetector
+from fakes import (
+    FakeChunkRetriever,
+    FakeLLMClient,
+    FakeOutOfScopeDetector,
+    FakePersonalDataDetector,
+)
 
 from easyoptics.application.answer_evaluation import (
     ADVERSARIAL_SECTION,
@@ -133,7 +138,10 @@ def provider(
     return AnswerUseCaseProvider(
         retriever,
         lambda base: AnswerQuestionUseCase(
-            base, llm, personal_data_detector=FakePersonalDataDetector()
+            base,
+            llm,
+            personal_data_detector=FakePersonalDataDetector(),
+            out_of_scope_detector=FakeOutOfScopeDetector(),
         ),
         read_document=documents.__getitem__,
     )
