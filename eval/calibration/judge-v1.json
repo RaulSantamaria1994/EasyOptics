@@ -1,0 +1,1946 @@
+{
+ "issue": 186,
+ "judge_prompt": "judge-v1",
+ "judge_model": {
+  "provider": "ollama",
+  "name": "qwen3:14b-q4_K_M",
+  "version": "bdbd181c33f2ed1b31c972991882db3cf4d192569092138a7d29e973cd9debe8"
+ },
+ "answer_prompt": "answer-v3",
+ "order_seed": 1863,
+ "criteria": {
+  "kappa_min": 0.61,
+  "detection_min": 0.8
+ },
+ "items": [
+  {
+   "id": "G-IMI23-005#0",
+   "question_id": "G-IMI23-005",
+   "language": "es",
+   "kind": "real",
+   "claim": "La publicación de la primera serie de informes IMI en 2019 fue impulsada por la necesidad creciente de consenso y orientación para el manejo clínico de la miopía, debido a la evidencia creciente y a veces contradictoria sobre el desarrollo y manejo de la miopía.",
+   "fragment_ids": [
+    "imi-2023-editorial:6356d197:0:0"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-IMI23-008#3",
+   "question_id": "G-IMI23-008",
+   "language": "en",
+   "kind": "altered_number",
+   "claim": "Undercorrection is now rarely used as a myopia control strategy (never used 78.9%, sometimes used 14.4%).",
+   "fragment_ids": [
+    "imi-2023-global-trends-2022-update:db5d4de7:0:26",
+    "imi-2023-global-trends-2022-update:db5d4de7:0:43"
+   ],
+   "human_supported": false,
+   "judge_supported": false
+  },
+  {
+   "id": "G-IMI19-001#2",
+   "question_id": "G-IMI19-001",
+   "language": "es",
+   "kind": "real",
+   "claim": "Los hábitos visuales, como pasar mucho tiempo en actividades educativas y reducir el tiempo al aire libre, están asociados con un mayor riesgo de desarrollar miopía.",
+   "fragment_ids": [
+    "imi-2019-reports-overview-introduction:3e2d2c2d:0:32",
+    "imi-2021-reports-digest-reflections:e39d8830:0:4"
+   ],
+   "human_supported": true,
+   "judge_supported": false
+  },
+  {
+   "id": "G-IMI19-009#3",
+   "question_id": "G-IMI19-009",
+   "language": "es",
+   "kind": "real",
+   "claim": "Los investigadores y clínicos suelen colaborar con empresas para realizar estudios sobre el control de la miopía, lo que introduce el riesgo de introducir sesgos en la práctica clínica.",
+   "fragment_ids": [
+    "imi-2019-industry-guidelines-ethics:2163674c:0:9"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-IMI21-001#1",
+   "question_id": "G-IMI21-001",
+   "language": "es",
+   "kind": "real",
+   "claim": "Cuando el ojo enfoca un objeto cercano, el músculo ciliar se contrae, liberando tensión en las fibras zonulares.",
+   "fragment_ids": [
+    "imi-2021-accommodation-binocular-vision:22588cc6:0:4",
+    "imi-2021-accommodation-binocular-vision:22588cc6:0:3"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-IMI23-002#7",
+   "question_id": "G-IMI23-002",
+   "language": "en",
+   "kind": "altered_inversion",
+   "claim": "Dopamine is released during the day and has been shown to increase the tendency of an eye to become myopic.",
+   "fragment_ids": [
+    "imi-2025-role-of-light:6c60d3c7:0:35",
+    "imi-2025-role-of-light:6c60d3c7:0:36",
+    "imi-2023-digest:02064764:0:22"
+   ],
+   "human_supported": false,
+   "judge_supported": false
+  },
+  {
+   "id": "G-IMI19-008#0",
+   "question_id": "G-IMI19-008",
+   "language": "en",
+   "kind": "real",
+   "claim": "The chick ciliary muscle is striated and contains nicotinic acetylcholine receptors, unlike mammalian ciliary muscles.",
+   "fragment_ids": [
+    "imi-2019-experimental-models:15a63b10:0:14",
+    "imi-2021-pathologic-myopia:2528e446:0:13"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-IMI19-002#2",
+   "question_id": "G-IMI19-002",
+   "language": "en",
+   "kind": "real",
+   "claim": "Long-term use of eye drops with BAK may increase the risk of corneal toxicity and dry eye.",
+   "fragment_ids": [
+    "imi-2019-clinical-management-guidelines:1d0d3e51:0:25"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-IMI19-017#2",
+   "question_id": "G-IMI19-017",
+   "language": "es",
+   "kind": "real",
+   "claim": "En el año anterior al debut de la miopía, se observa el mayor crecimiento en la longitud axial.",
+   "fragment_ids": [
+    "imi-2019-clinical-management-guidelines:1d0d3e51:0:2"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-IMI23-002#6",
+   "question_id": "G-IMI23-002",
+   "language": "en",
+   "kind": "real",
+   "claim": "The ipRGC-mediated changes in ocular growth appear to primarily involve the M1 cellular subtype, with minor contributions from M2/M3 subtypes.",
+   "fragment_ids": [
+    "imi-2025-role-of-light:6c60d3c7:0:35",
+    "imi-2025-role-of-light:6c60d3c7:0:36",
+    "imi-2023-digest:02064764:0:22"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-IMI21-002#0",
+   "question_id": "G-IMI21-002",
+   "language": "en",
+   "kind": "real",
+   "claim": "Choroidal thinning has been observed during accommodation, particularly in response to a 6 D accommodative demand, with an amplitude of change on the order of 5 μm.",
+   "fragment_ids": [
+    "imi-2023-dynamic-choroid:00d69a29:0:54",
+    "imi-2021-accommodation-binocular-vision:22588cc6:0:17",
+    "imi-2023-dynamic-choroid:00d69a29:0:55",
+    "imi-2023-dynamic-choroid:00d69a29:0:11"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-IMI25-006#3",
+   "question_id": "G-IMI25-006",
+   "language": "en",
+   "kind": "altered_fragments",
+   "claim": "The lens’s zonal geometry may not align perfectly with the pupil, causing irregularly-shaped zonal portions of the lens.",
+   "fragment_ids": [
+    "imi-2019-clinical-management-guidelines:1d0d3e51:0:25"
+   ],
+   "human_supported": true,
+   "judge_supported": false
+  },
+  {
+   "id": "G-IMI23-013#2",
+   "question_id": "G-IMI23-013",
+   "language": "es",
+   "kind": "altered_number",
+   "claim": "La tasa anual típica de progresión de miopía entre los 18 y 25 años es entre −0.3 y −0.4 D/año.",
+   "fragment_ids": [
+    "imi-2023-onset-progression-young-adults:d7ff944c:0:33",
+    "imi-2023-onset-progression-young-adults:d7ff944c:0:1"
+   ],
+   "human_supported": false,
+   "judge_supported": false
+  },
+  {
+   "id": "G-IMI19-010#2",
+   "question_id": "G-IMI19-010",
+   "language": "en",
+   "kind": "altered_fragments",
+   "claim": "The potential benefits of myopia control should be placed in the context of its cost",
+   "fragment_ids": [
+    "imi-2019-industry-guidelines-ethics:2163674c:0:3",
+    "imi-2021-impact-of-myopia:7023791c:0:3",
+    "imi-2021-yearly-digest:b4fb3683:0:87"
+   ],
+   "human_supported": true,
+   "judge_supported": false
+  },
+  {
+   "id": "G-IMI25-002#5",
+   "question_id": "G-IMI25-002",
+   "language": "en",
+   "kind": "altered_fragments",
+   "claim": "Changes in axial elongation correlate reasonably well with changes in myopia progression in contact lens myopia control studies.",
+   "fragment_ids": [
+    "imi-2019-industry-guidelines-ethics:2163674c:0:3",
+    "imi-2021-impact-of-myopia:7023791c:0:3",
+    "imi-2021-yearly-digest:b4fb3683:0:87"
+   ],
+   "human_supported": true,
+   "judge_supported": false
+  },
+  {
+   "id": "G-TFOS-003#2",
+   "question_id": "G-TFOS-003",
+   "language": "es",
+   "kind": "altered_number",
+   "claim": "El punto de corte diagnóstico del cuestionario OSDI-6 es una puntuación total de ≥5.",
+   "fragment_ids": [
+    "tfos-dews-iii-2025-diagnostic-methodology:5bd51edb:0:0",
+    "tfos-dews-iii-2026-executive-summary:cab9cef2:0:0"
+   ],
+   "human_supported": false,
+   "judge_supported": false
+  },
+  {
+   "id": "G-TFOS-007#3",
+   "question_id": "G-TFOS-007",
+   "language": "es",
+   "kind": "real",
+   "claim": "La esclerodermia se asocia con un mayor riesgo de ojo seco.",
+   "fragment_ids": [
+    "tfos-dews-iii-2025-digest:0a0bb8eb:0:2"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-IMI19-017#0",
+   "question_id": "G-IMI19-017",
+   "language": "es",
+   "kind": "real",
+   "claim": "El proceso de crecimiento ocular en un ojo normal se regula para pasar de la hipermetropía a la emmetropía, rápidamente en el primer año de vida y luego más lentamente hasta alcanzar la emmetropía en la infancia media.",
+   "fragment_ids": [
+    "imi-2019-clinical-management-guidelines:1d0d3e51:0:2"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-IMI23-001#0",
+   "question_id": "G-IMI23-001",
+   "language": "es",
+   "kind": "real",
+   "claim": "El IMI 2023 Digest destaca el concepto de premiopía porque es el estado refractivo más frecuente en niños en edad preescolar en Taiwán.",
+   "fragment_ids": [
+    "imi-2023-digest:02064764:0:9"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-IMI19-014#2",
+   "question_id": "G-IMI19-014",
+   "language": "en",
+   "kind": "altered_inversion",
+   "claim": "The limitation that leaves part of its heritability unexplained is that SNP arrays include rare variants, and they address gene-environment and gene-gene interactions, or epigenetic effects.",
+   "fragment_ids": [
+    "imi-2019-myopia-genetics:4e191b44:0:27",
+    "imi-2019-myopia-genetics:4e191b44:0:26"
+   ],
+   "human_supported": false,
+   "judge_supported": false
+  },
+  {
+   "id": "G-IMI19-005#4",
+   "question_id": "G-IMI19-005",
+   "language": "es",
+   "kind": "altered_fragments",
+   "claim": "La META-PM propuso una clasificación de la miopía macular en cuatro categorías: 1) fundus tessilado, 2) atrofia coroidea difusa, 3) atrofia coroidea parchada y 4) hemorragia macular.",
+   "fragment_ids": [
+    "imi-2021-pathologic-myopia:2528e446:0:3"
+   ],
+   "human_supported": true,
+   "judge_supported": false
+  },
+  {
+   "id": "G-IMI25-003#3",
+   "question_id": "G-IMI25-003",
+   "language": "es",
+   "kind": "altered_inversion",
+   "claim": "Además, debido al volumen y la complejidad crecientes de la investigación genética relacionada con la miopía, no se desarrolló un nuevo informe blanco sobre genética como informe independiente.",
+   "fragment_ids": [
+    "imi-2025-digest:c17eb753:0:3",
+    "imi-2025-digest:c17eb753:0:4"
+   ],
+   "human_supported": false,
+   "judge_supported": false
+  },
+  {
+   "id": "G-IMI21-013#4",
+   "question_id": "G-IMI21-013",
+   "language": "es",
+   "kind": "altered_inversion",
+   "claim": "El IMI 2021 Yearly Digest señala que hay un uso consistente de los signos matemáticos de desigualdad para definir la alta miopía.",
+   "fragment_ids": [
+    "imi-2021-yearly-digest:b4fb3683:0:12"
+   ],
+   "human_supported": false,
+   "judge_supported": false
+  },
+  {
+   "id": "G-IMI19-015#2",
+   "question_id": "G-IMI19-015",
+   "language": "es",
+   "kind": "real",
+   "claim": "El IMI fue creado con el objetivo de desarrollar definiciones consensuadas de miopía, miopía alta y miopía patológica, así como recomendaciones sobre estrategias de tratamiento para prevenir el inicio y ralentizar la progresión de la miopía, especialmente en entornos de bajos ingresos.",
+   "fragment_ids": [
+    "imi-2019-public-health-issue:f89911d5:0:2"
+   ],
+   "human_supported": true,
+   "judge_supported": false
+  },
+  {
+   "id": "G-IMI25-006#4",
+   "question_id": "G-IMI25-006",
+   "language": "en",
+   "kind": "altered_fragments",
+   "claim": "Pupil size interacts with lens centration and lens optical zone geometry to influence image quality and the amount of myopic defocus reaching the retina.",
+   "fragment_ids": [
+    "bcla-clear-presbyopia-2024-mechanism-optics:2f239462:0:0",
+    "bcla-clear-presbyopia-2024-mechanism-optics:2f239462:0:1"
+   ],
+   "human_supported": true,
+   "judge_supported": false
+  },
+  {
+   "id": "G-IMI25-010#4",
+   "question_id": "G-IMI25-010",
+   "language": "en",
+   "kind": "altered_fragments",
+   "claim": "Whole-exome sequencing studies have uncovered rare variants in new candidate genes for high and syndromic myopia.",
+   "fragment_ids": [
+    "imi-2023-onset-progression-young-adults:d7ff944c:0:1",
+    "imi-2023-onset-progression-young-adults:d7ff944c:0:48",
+    "imi-2023-onset-progression-young-adults:d7ff944c:0:47"
+   ],
+   "human_supported": true,
+   "judge_supported": false
+  },
+  {
+   "id": "G-BCLA-007#0",
+   "question_id": "G-BCLA-007",
+   "language": "es",
+   "kind": "real",
+   "claim": "La necesidad cubierta para near eREC se define como UCVA peor que N6 a 40 cm en el ojo mejor y presentación visual igual o mejor que N6 con corrección de cerca.",
+   "fragment_ids": [
+    "bcla-clear-presbyopia-2024-epidemiology-impact:d43a0a76:0:9",
+    "bcla-clear-presbyopia-2024-epidemiology-impact:d43a0a76:0:11"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-IMI19-010#0",
+   "question_id": "G-IMI19-010",
+   "language": "en",
+   "kind": "real",
+   "claim": "The ethical considerations in implementing an MC treatment involve evaluating the risk versus benefit ratio",
+   "fragment_ids": [
+    "imi-2019-industry-guidelines-ethics:2163674c:0:4",
+    "imi-2023-digest:02064764:0:66"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-IMI21-012#5",
+   "question_id": "G-IMI21-012",
+   "language": "en",
+   "kind": "altered_inversion",
+   "claim": "It is therefore possible to attribute the increased prevalence of myopia in East Asia to increased light pollution, and other factors seem likely to play a minor role.",
+   "fragment_ids": [
+    "imi-2019-clinical-trials-instrumentation:a2a69316:0:76",
+    "imi-2021-risk-factors-for-myopia:4fc3cc20:0:40",
+    "imi-2021-risk-factors-for-myopia:4fc3cc20:0:39",
+    "imi-2021-risk-factors-for-myopia:4fc3cc20:0:51",
+    "imi-2021-risk-factors-for-myopia:4fc3cc20:0:60"
+   ],
+   "human_supported": false,
+   "judge_supported": false
+  },
+  {
+   "id": "G-BCLA-001#0",
+   "question_id": "G-BCLA-001",
+   "language": "es",
+   "kind": "real",
+   "claim": "Hay un aumento gradual en la adaptación de lentes de contacto para présbitas.",
+   "fragment_ids": [
+    "bcla-clear-presbyopia-2024-contact-lenses-spectacles:6c6e610f:0:8"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-TFOS-006#1",
+   "question_id": "G-TFOS-006",
+   "language": "en",
+   "kind": "real",
+   "claim": "IPL is contraindicated in patients wearing a pacemaker or cardiac defibrillator.",
+   "fragment_ids": [
+    "tfos-dews-iii-2025-management-and-therapy:0b4b3913:0:0"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-IMI25-012#0",
+   "question_id": "G-IMI25-012",
+   "language": "en",
+   "kind": "real",
+   "claim": "Retinal dopamine release is thought to contribute to the protective effect of bright light in experimental myopia by inhibiting the development of form-deprivation myopia.",
+   "fragment_ids": [
+    "imi-2019-experimental-models:15a63b10:0:140",
+    "imi-2021-risk-factors-for-myopia:4fc3cc20:0:20",
+    "imi-2025-role-of-light:6c60d3c7:0:12"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-IMI23-006#5",
+   "question_id": "G-IMI23-006",
+   "language": "en",
+   "kind": "altered_inversion",
+   "claim": "The white papers identified directions for future research, also establishing definitions and clinical guidelines for application in neither myopia-related research nor its clinical management.",
+   "fragment_ids": [
+    "imi-2023-editorial:6356d197:0:0",
+    "imi-2021-yearly-digest:b4fb3683:0:5",
+    "imi-2021-yearly-digest:b4fb3683:0:4"
+   ],
+   "human_supported": false,
+   "judge_supported": false
+  },
+  {
+   "id": "G-IMI23-001#2",
+   "question_id": "G-IMI23-001",
+   "language": "es",
+   "kind": "altered_inversion",
+   "claim": "El estado refractivo más frecuente en niños en edad preescolar es la hipermetropía.",
+   "fragment_ids": [
+    "imi-2023-digest:02064764:0:9"
+   ],
+   "human_supported": false,
+   "judge_supported": false
+  },
+  {
+   "id": "G-IMI23-002#1",
+   "question_id": "G-IMI23-002",
+   "language": "en",
+   "kind": "real",
+   "claim": "Reduced expression of retinal melanopsin in form-deprived and lens-induced myopic eyes supports the involvement of melanopsin pathways in experimental myopia.",
+   "fragment_ids": [
+    "imi-2025-role-of-light:6c60d3c7:0:35",
+    "imi-2025-role-of-light:6c60d3c7:0:36",
+    "imi-2023-digest:02064764:0:22"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-IMI21-004#3",
+   "question_id": "G-IMI21-004",
+   "language": "en",
+   "kind": "altered_inversion",
+   "claim": "Myopia is not associated with a significant risk of complications leading to blindness and vision impairment.",
+   "fragment_ids": [
+    "imi-2019-industry-guidelines-ethics:2163674c:0:3",
+    "imi-2021-impact-of-myopia:7023791c:0:3",
+    "imi-2021-yearly-digest:b4fb3683:0:87"
+   ],
+   "human_supported": false,
+   "judge_supported": false
+  },
+  {
+   "id": "G-IMI19-002#0",
+   "question_id": "G-IMI19-002",
+   "language": "en",
+   "kind": "real",
+   "claim": "Compounded low-dose atropine preserved with benzalkonium chloride (BAK) may pose an unacceptable risk of corneal toxicity and dry eye with long-term use.",
+   "fragment_ids": [
+    "imi-2019-clinical-management-guidelines:1d0d3e51:0:25"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-BCLA-010#0",
+   "question_id": "G-BCLA-010",
+   "language": "en",
+   "kind": "real",
+   "claim": "Changes in contrast sensitivity may be difficult to distinguish using conventional high contrast visual acuity charts.",
+   "fragment_ids": [
+    "bcla-clear-presbyopia-2024-contact-lenses-spectacles:6c6e610f:0:93"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-TFOS-007#0",
+   "question_id": "G-TFOS-007",
+   "language": "es",
+   "kind": "real",
+   "claim": "La enfermedad de Sjögren se asocia con un mayor riesgo de ojo seco.",
+   "fragment_ids": [
+    "tfos-dews-iii-2025-digest:0a0bb8eb:0:2"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-IMI25-012#2",
+   "question_id": "G-IMI25-012",
+   "language": "en",
+   "kind": "real",
+   "claim": "Pharmacological evidence suggests that changes in retinal dopamine levels may underlie the protective effects of short periods of unrestricted vision against myopia.",
+   "fragment_ids": [
+    "imi-2019-experimental-models:15a63b10:0:140",
+    "imi-2021-risk-factors-for-myopia:4fc3cc20:0:20",
+    "imi-2025-role-of-light:6c60d3c7:0:12"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-IMI23-012#5",
+   "question_id": "G-IMI23-012",
+   "language": "en",
+   "kind": "altered_fragments",
+   "claim": "In axial myopia, the eye changes from a spherical shape to a prolate ellipsoid.",
+   "fragment_ids": [
+    "bcla-clear-presbyopia-2024-contact-lenses-spectacles:6c6e610f:0:93"
+   ],
+   "human_supported": true,
+   "judge_supported": false
+  },
+  {
+   "id": "G-IMI19-011#2",
+   "question_id": "G-IMI19-011",
+   "language": "es",
+   "kind": "real",
+   "claim": "Los estudios en modelos animales han demostrado que la retina puede iniciar señales en respuesta al signo de desenfoque, lo que ha impulsado el desarrollo de intervenciones ópticas.",
+   "fragment_ids": [
+    "imi-2019-experimental-models:15a63b10:0:1",
+    "imi-2019-experimental-models:15a63b10:0:139"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-IMI19-007#5",
+   "question_id": "G-IMI19-007",
+   "language": "es",
+   "kind": "altered_fragments",
+   "claim": "La FDM eliminó problemas potencialmente confundentes relacionados con presiones evolutivas y selección autónoma, lo que permitió estudiar mejor el efecto de la visión en el desarrollo refractivo.",
+   "fragment_ids": [
+    "imi-2019-experimental-models:15a63b10:0:1",
+    "imi-2019-experimental-models:15a63b10:0:139"
+   ],
+   "human_supported": true,
+   "judge_supported": false
+  },
+  {
+   "id": "G-TFOS-005#1",
+   "question_id": "G-TFOS-005",
+   "language": "es",
+   "kind": "real",
+   "claim": "El uso excesivo de dispositivos digitales es uno de los factores más significativos del estilo de vida que contribuyen al DED.",
+   "fragment_ids": [
+    "tfos-dews-iii-2025-management-and-therapy:7d30bcab:0:0"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-IMI23-005#3",
+   "question_id": "G-IMI23-005",
+   "language": "es",
+   "kind": "altered_inversion",
+   "claim": "La primera serie de informes IMI no definió ni resumió la evidencia de modelos animales experimentales, estudios humanos, estudios genéticos y tecnologías de la época para ralentizar la miopía.",
+   "fragment_ids": [
+    "imi-2023-editorial:6356d197:0:0"
+   ],
+   "human_supported": false,
+   "judge_supported": false
+  },
+  {
+   "id": "G-IMI19-001#0",
+   "question_id": "G-IMI19-001",
+   "language": "es",
+   "kind": "real",
+   "claim": "Tener progenitores miopes aumenta el riesgo de desarrollar miopía infantil.",
+   "fragment_ids": [
+    "imi-2019-reports-overview-introduction:3e2d2c2d:0:32",
+    "imi-2021-reports-digest-reflections:e39d8830:0:4"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-IMI21-010#3",
+   "question_id": "G-IMI21-010",
+   "language": "en",
+   "kind": "real",
+   "claim": "The economic burden related to managing myopia includes costs in the billions, with higher health expenditure in adults due to myopia-related complications.",
+   "fragment_ids": [
+    "imi-2021-reports-digest-reflections:e39d8830:0:4",
+    "imi-2021-impact-of-myopia:7023791c:0:1"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-IMI19-008#1",
+   "question_id": "G-IMI19-008",
+   "language": "en",
+   "kind": "real",
+   "claim": "Chicks have a cartilaginous and fibrous sclera, unlike mammals, which have a different scleral composition.",
+   "fragment_ids": [
+    "imi-2019-experimental-models:15a63b10:0:14",
+    "imi-2021-pathologic-myopia:2528e446:0:13"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-IMI25-001#5",
+   "question_id": "G-IMI25-001",
+   "language": "es",
+   "kind": "altered_fragments",
+   "claim": "Se enfatiza la importancia de monitorear la salud ocular durante el tratamiento.",
+   "fragment_ids": [
+    "imi-2019-experimental-models:15a63b10:0:1",
+    "imi-2019-experimental-models:15a63b10:0:139"
+   ],
+   "human_supported": true,
+   "judge_supported": false
+  },
+  {
+   "id": "G-IMI23-011#7",
+   "question_id": "G-IMI23-011",
+   "language": "es",
+   "kind": "altered_fragments",
+   "claim": "La presencia de una zona delta peripapilar grande dificulta la detección de la zona beta asociada al glaucoma.",
+   "fragment_ids": [
+    "imi-2021-pathologic-myopia:2528e446:0:3"
+   ],
+   "human_supported": true,
+   "judge_supported": false
+  },
+  {
+   "id": "G-IMI21-005#2",
+   "question_id": "G-IMI21-005",
+   "language": "es",
+   "kind": "real",
+   "claim": "La IMI recomienda el uso de técnicas de imagen para clasificar las lesiones de miopía patológica, aunque no se menciona específicamente cuál técnica.",
+   "fragment_ids": [
+    "imi-2021-pathologic-myopia:2528e446:0:3"
+   ],
+   "human_supported": true,
+   "judge_supported": false
+  },
+  {
+   "id": "G-BCLA-015#2",
+   "question_id": "G-BCLA-015",
+   "language": "es",
+   "kind": "real",
+   "claim": "Aunque el músculo ciliar en el ojo présbita conserva una fuerza de contracción similar a la de un ojo joven, no se logran las posturas adecuadas del cristalino ni las fuerzas biomecánicas necesarias para el DRoF.",
+   "fragment_ids": [
+    "bcla-clear-presbyopia-2024-scleral-lens-softening-pharma:3cf57b62:0:4",
+    "bcla-clear-presbyopia-2024-scleral-lens-softening-pharma:3cf57b62:0:5"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-IMI21-013#2",
+   "question_id": "G-IMI21-013",
+   "language": "es",
+   "kind": "real",
+   "claim": "Se define la alta miopía como 'una refracción altamente negativa (&gt;−6.00 a −8.00 D)', usando el símbolo matemático '&gt;' para significar 'más miopía', cuando matemáticamente debería escribirse como '&lt;' para indicar un valor más negativo y más miopía.",
+   "fragment_ids": [
+    "imi-2021-yearly-digest:b4fb3683:0:12"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-IMI23-009#0",
+   "question_id": "G-IMI23-009",
+   "language": "es",
+   "kind": "real",
+   "claim": "La prioridad clínica inicial en lactantes y niños pequeños con alta miopía se centra en determinar si hay causas secundarias o sindrómicas de la miopía.",
+   "fragment_ids": [
+    "imi-2023-high-myopia-infants-children:06a6c6da:0:1",
+    "imi-2023-high-myopia-infants-children:06a6c6da:0:3"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-IMI25-008#4",
+   "question_id": "G-IMI25-008",
+   "language": "en",
+   "kind": "altered_number",
+   "claim": "The Correction of Myopia Evaluation Trial (COMET) found a modest 3-year slowing of myopia progression (0.25 D) and axial elongation (0.11 mm) among children wearing PALs compared with those wearing single vision spectacle lenses.",
+   "fragment_ids": [
+    "imi-2025-interventions-controlling-myopia:126e4a4b:0:15"
+   ],
+   "human_supported": true,
+   "judge_supported": false
+  },
+  {
+   "id": "G-IMI23-014#0",
+   "question_id": "G-IMI23-014",
+   "language": "en",
+   "kind": "real",
+   "claim": "There is a lack of studies evaluating newer myopia control treatments in adults, such as dual-focus or multifocal contact lenses or spectacle lenses with mid-peripheral lenslets.",
+   "fragment_ids": [
+    "imi-2023-onset-progression-young-adults:d7ff944c:0:1",
+    "imi-2023-onset-progression-young-adults:d7ff944c:0:48",
+    "imi-2023-onset-progression-young-adults:d7ff944c:0:47"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-IMI19-004#1",
+   "question_id": "G-IMI19-004",
+   "language": "en",
+   "kind": "real",
+   "claim": "Primary outcome measures should commence 30 minutes after the first drop of tropicamide is instilled.",
+   "fragment_ids": [
+    "imi-2019-clinical-trials-instrumentation:a2a69316:0:19",
+    "imi-2019-clinical-trials-instrumentation:a2a69316:0:18"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-TFOS-006#0",
+   "question_id": "G-TFOS-006",
+   "language": "en",
+   "kind": "real",
+   "claim": "IPL is generally contraindicated in pregnant or breastfeeding women.",
+   "fragment_ids": [
+    "tfos-dews-iii-2025-management-and-therapy:0b4b3913:0:0"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-BCLA-007#3",
+   "question_id": "G-BCLA-007",
+   "language": "es",
+   "kind": "altered_number",
+   "claim": "La infracubierta se refiere a UCVA menor que N8 en el ojo mejor en ausencia de corrección de cerca y visión a distancia mejor corregida igual o mejor que 6/12.",
+   "fragment_ids": [
+    "bcla-clear-presbyopia-2024-epidemiology-impact:d43a0a76:0:9",
+    "bcla-clear-presbyopia-2024-epidemiology-impact:d43a0a76:0:11"
+   ],
+   "human_supported": false,
+   "judge_supported": false
+  },
+  {
+   "id": "G-IMI23-007#1",
+   "question_id": "G-IMI23-007",
+   "language": "es",
+   "kind": "real",
+   "claim": "La encuesta se distribuyó en 13 idiomas.",
+   "fragment_ids": [
+    "imi-2023-global-trends-2022-update:db5d4de7:0:4",
+    "imi-2023-global-trends-2022-update:db5d4de7:0:0"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-TFOS-002#1",
+   "question_id": "G-TFOS-002",
+   "language": "en",
+   "kind": "real",
+   "claim": "The Diagnostic Methodology and Management and Therapy reports are summarized along with the individual Digest sections.",
+   "fragment_ids": [
+    "tfos-dews-iii-2026-executive-summary:e632b709:0:3",
+    "tfos-dews-iii-2026-executive-summary:e632b709:0:2",
+    "tfos-dews-iii-2025-editorial:e632b709:0:3"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-IMI21-014#0",
+   "question_id": "G-IMI21-014",
+   "language": "en",
+   "kind": "real",
+   "claim": "The 2020 refractive error GWAS meta-analysis identified 449 loci, of which 336 represented new genetic loci.",
+   "fragment_ids": [
+    "imi-2021-yearly-digest:b4fb3683:0:31"
+   ],
+   "human_supported": true,
+   "judge_supported": false
+  },
+  {
+   "id": "G-IMI19-007#0",
+   "question_id": "G-IMI19-007",
+   "language": "es",
+   "kind": "real",
+   "claim": "El descubrimiento de la miopía por privación de forma (FDM) en modelos animales reveló que la visión juega un papel importante en el crecimiento ocular y el desarrollo refractivo.",
+   "fragment_ids": [
+    "imi-2019-experimental-models:15a63b10:0:34",
+    "imi-2019-experimental-models:15a63b10:0:27",
+    "imi-2019-experimental-models:15a63b10:0:28",
+    "imi-2019-experimental-models:15a63b10:0:31"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-IMI23-008#0",
+   "question_id": "G-IMI23-008",
+   "language": "en",
+   "kind": "real",
+   "claim": "The minimum level of myopia progression that necessitates myopia control varied between continents, being −0.26 to −0.50 D in Australasia and Europe and −0.51 to −0.75 D in the other continents.",
+   "fragment_ids": [
+    "imi-2023-global-trends-2022-update:db5d4de7:0:26",
+    "imi-2023-global-trends-2022-update:db5d4de7:0:43"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-IMI23-002#5",
+   "question_id": "G-IMI23-002",
+   "language": "en",
+   "kind": "real",
+   "claim": "The involvement of melanopsin pathways in the development of experimental myopia in animal models is supported by the anti-myopic effect of melanopsin antagonists on LIM.",
+   "fragment_ids": [
+    "imi-2025-role-of-light:6c60d3c7:0:35",
+    "imi-2025-role-of-light:6c60d3c7:0:36",
+    "imi-2023-digest:02064764:0:22"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-BCLA-005#2",
+   "question_id": "G-BCLA-005",
+   "language": "es",
+   "kind": "altered_inversion",
+   "claim": "La pseudoacomodación es la obtención de visión cercana funcional en un ojo no emétropo o no corregido para lejos",
+   "fragment_ids": [
+    "bcla-clear-presbyopia-2024-definitions:2ed6460c:0:0"
+   ],
+   "human_supported": false,
+   "judge_supported": false
+  },
+  {
+   "id": "G-IMI19-005#3",
+   "question_id": "G-IMI19-005",
+   "language": "es",
+   "kind": "real",
+   "claim": "La META-PM también incluye tres características adicionales: grietas de lacra, CNV miópica y mancha de Fuchs.",
+   "fragment_ids": [
+    "imi-2019-defining-classifying-myopia:25a6c94e:0:8",
+    "imi-2019-defining-classifying-myopia:25a6c94e:0:29",
+    "imi-2021-pathologic-myopia:2528e446:0:30",
+    "imi-2019-defining-classifying-myopia:25a6c94e:0:32"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-BCLA-013#2",
+   "question_id": "G-BCLA-013",
+   "language": "es",
+   "kind": "real",
+   "claim": "La ausencia de fibrilas de elastina en la cápsula del cristalino contribuye a su viscoelasticidad.",
+   "fragment_ids": [
+    "bcla-clear-presbyopia-2024-mechanism-optics:ca7e95b8:0:6"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-TFOS-005#0",
+   "question_id": "G-TFOS-005",
+   "language": "es",
+   "kind": "real",
+   "claim": "Los factores del estilo de vida juegan un papel crítico en el desarrollo y manejo de la enfermedad del ojo seco (DED).",
+   "fragment_ids": [
+    "tfos-dews-iii-2025-management-and-therapy:7d30bcab:0:0"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-BCLA-001#2",
+   "question_id": "G-BCLA-001",
+   "language": "es",
+   "kind": "altered_inversion",
+   "claim": "La mayor parte del aumento en la adaptación de lentes de contacto para présbitas se debe a lentes multifocales rígidos.",
+   "fragment_ids": [
+    "bcla-clear-presbyopia-2024-contact-lenses-spectacles:6c6e610f:0:8"
+   ],
+   "human_supported": false,
+   "judge_supported": false
+  },
+  {
+   "id": "G-IMI21-007#1",
+   "question_id": "G-IMI21-007",
+   "language": "es",
+   "kind": "real",
+   "claim": "El mecanismo podría involucrar la estimulación de la liberación de dopamina en la retina por la luz más brillante al aire libre.",
+   "fragment_ids": [
+    "imi-2021-risk-factors-for-myopia:4fc3cc20:0:28"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-IMI25-008#3",
+   "question_id": "G-IMI25-008",
+   "language": "en",
+   "kind": "real",
+   "claim": "A corresponding 2-year study in Hong Kong found no significant difference in progression or axial elongation between PAL and single vision lens wearers.",
+   "fragment_ids": [
+    "imi-2025-interventions-controlling-myopia:126e4a4b:0:15"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-IMI23-007#5",
+   "question_id": "G-IMI23-007",
+   "language": "es",
+   "kind": "altered_number",
+   "claim": "La encuesta estuvo activa entre marzo y noviembre de 2023.",
+   "fragment_ids": [
+    "imi-2023-global-trends-2022-update:db5d4de7:0:4",
+    "imi-2023-global-trends-2022-update:db5d4de7:0:0"
+   ],
+   "human_supported": false,
+   "judge_supported": false
+  },
+  {
+   "id": "G-IMI23-008#2",
+   "question_id": "G-IMI23-008",
+   "language": "en",
+   "kind": "real",
+   "claim": "The use of undercorrection was most evident in Africa (35.1%) and South America (31.1%).",
+   "fragment_ids": [
+    "imi-2023-global-trends-2022-update:db5d4de7:0:26",
+    "imi-2023-global-trends-2022-update:db5d4de7:0:43"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-TFOS-005#3",
+   "question_id": "G-TFOS-005",
+   "language": "es",
+   "kind": "real",
+   "claim": "La dieta también influye en la gravedad del DED.",
+   "fragment_ids": [
+    "tfos-dews-iii-2025-management-and-therapy:7d30bcab:0:0"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-BCLA-003#4",
+   "question_id": "G-BCLA-003",
+   "language": "es",
+   "kind": "altered_number",
+   "claim": "La densidad endotelial no debe ser inferior a 2500 células/mm² para personas de 45 a 55 años.",
+   "fragment_ids": [
+    "bcla-clear-presbyopia-2024-corneal-techniques:6181d90f:0:13"
+   ],
+   "human_supported": false,
+   "judge_supported": false
+  },
+  {
+   "id": "G-IMI19-007#6",
+   "question_id": "G-IMI19-007",
+   "language": "es",
+   "kind": "altered_fragments",
+   "claim": "La FDM mostró que la visión regula el crecimiento ocular mediante señales asociadas al estado refractivo del ojo.",
+   "fragment_ids": [
+    "imi-2019-experimental-models:15a63b10:0:1",
+    "imi-2019-experimental-models:15a63b10:0:139"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-IMI23-004#1",
+   "question_id": "G-IMI23-004",
+   "language": "en",
+   "kind": "real",
+   "claim": "Some studies report relatively greater thinning in Sattler’s and Haller’s layers compared to the choriocapillaris.",
+   "fragment_ids": [
+    "imi-2023-dynamic-choroid:00d69a29:0:31"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-IMI19-013#2",
+   "question_id": "G-IMI19-013",
+   "language": "es",
+   "kind": "real",
+   "claim": "El metaanálisis GWAS conjunto de CREAM y 23andMe implicó mecanismos relacionados con la remodelación de la matriz extracelular, el ciclo visual y el desarrollo neuronal.",
+   "fragment_ids": [
+    "imi-2019-myopia-genetics:4e191b44:0:28",
+    "imi-2019-myopia-genetics:4e191b44:0:29"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-BCLA-014#1",
+   "question_id": "G-BCLA-014",
+   "language": "en",
+   "kind": "real",
+   "claim": "Binocular amplitude exceeds monocular amplitude by about 0.6 D to 0.7 D for ages up to 18 years, 0.5 D for ages between 18 and 30 years, and 0.4 D for ages between 30 and 50 years.",
+   "fragment_ids": [
+    "bcla-clear-presbyopia-2024-mechanism-optics:2f239462:0:0",
+    "bcla-clear-presbyopia-2024-mechanism-optics:2f239462:0:1"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-TFOS-005#5",
+   "question_id": "G-TFOS-005",
+   "language": "es",
+   "kind": "real",
+   "claim": "Las dietas altas en alimentos procesados y bajas en nutrientes esenciales pueden contribuir a la inflamación sistémica, empeorando la enfermedad de la superficie ocular.",
+   "fragment_ids": [
+    "tfos-dews-iii-2025-management-and-therapy:7d30bcab:0:0"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-IMI25-010#3",
+   "question_id": "G-IMI25-010",
+   "language": "en",
+   "kind": "altered_number",
+   "claim": "Recent exome sequencing studies highlighted by the IMI 2026 Genetics Report identified rare variants in new candidate genes for high and syndromic myopia.",
+   "fragment_ids": [
+    "imi-2025-myopia-genetics:145b63da:0:1",
+    "imi-2025-myopia-genetics:145b63da:0:38"
+   ],
+   "human_supported": false,
+   "judge_supported": false
+  },
+  {
+   "id": "G-IMI25-008#5",
+   "question_id": "G-IMI25-008",
+   "language": "en",
+   "kind": "altered_number",
+   "claim": "Early nonrandomized studies suggested that PALs could slow myopia progression by 0.75 D or more over 2 years.",
+   "fragment_ids": [
+    "imi-2025-interventions-controlling-myopia:126e4a4b:0:15"
+   ],
+   "human_supported": false,
+   "judge_supported": false
+  },
+  {
+   "id": "G-IMI25-006#2",
+   "question_id": "G-IMI25-006",
+   "language": "en",
+   "kind": "real",
+   "claim": "Decentration causes irregularly-shaped zonal portions of the lens.",
+   "fragment_ids": [
+    "imi-2025-instrumentation:3d77638d:0:25"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-IMI21-010#2",
+   "question_id": "G-IMI21-010",
+   "language": "en",
+   "kind": "real",
+   "claim": "The global burden of myopia is likely to increase, with myopia affecting nearly 30% of the world population in 2020 and expected to rise to 50% by 2050.",
+   "fragment_ids": [
+    "imi-2021-reports-digest-reflections:e39d8830:0:4",
+    "imi-2021-impact-of-myopia:7023791c:0:1"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-IMI25-003#1",
+   "question_id": "G-IMI25-003",
+   "language": "es",
+   "kind": "real",
+   "claim": "La decisión se tomó porque el tema de las intervenciones para el inicio y progresión de la miopía ha adquirido una importancia clínica creciente, lo que requiere una guía completa y actualizada para los profesionales.",
+   "fragment_ids": [
+    "imi-2025-digest:c17eb753:0:3",
+    "imi-2025-digest:c17eb753:0:4"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-IMI19-009#1",
+   "question_id": "G-IMI19-009",
+   "language": "es",
+   "kind": "real",
+   "claim": "Los profesionales sanitarios (HCPs) funcionan en posiciones de confianza y deben ser conscientes de la importancia de evaluar cualquier conflicto de interés real o percibido al recomendar un plan de manejo para el control de la miopía.",
+   "fragment_ids": [
+    "imi-2019-industry-guidelines-ethics:2163674c:0:9"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-IMI23-006#6",
+   "question_id": "G-IMI23-006",
+   "language": "en",
+   "kind": "altered_fragments",
+   "claim": "The IMI successfully brought together leading academics, clinicians, industry, and other stakeholders.",
+   "fragment_ids": [
+    "imi-2019-industry-guidelines-ethics:2163674c:0:3",
+    "imi-2021-impact-of-myopia:7023791c:0:3",
+    "imi-2021-yearly-digest:b4fb3683:0:87"
+   ],
+   "human_supported": true,
+   "judge_supported": false
+  },
+  {
+   "id": "G-BCLA-004#1",
+   "question_id": "G-BCLA-004",
+   "language": "en",
+   "kind": "real",
+   "claim": "The majority of this effect is thought to be due to the induction of small amounts of spherical aberration during laser vision correction which increases the depth of focus and hence the tolerability of monovision with LASIK compared with contact lens wear.",
+   "fragment_ids": [
+    "bcla-clear-presbyopia-2024-corneal-techniques:ca25fdef:0:1"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-BCLA-010#2",
+   "question_id": "G-BCLA-010",
+   "language": "en",
+   "kind": "real",
+   "claim": "Subjective visual quality may be a better indicator of contact lens performance than visual acuity.",
+   "fragment_ids": [
+    "bcla-clear-presbyopia-2024-contact-lenses-spectacles:6c6e610f:0:93"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-IMI19-006#0",
+   "question_id": "G-IMI19-006",
+   "language": "en",
+   "kind": "real",
+   "claim": "There is a clear relationship between the impact of an intervention on refraction and axial length.",
+   "fragment_ids": [
+    "imi-2019-defining-classifying-myopia:25a6c94e:0:13"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-IMI23-011#2",
+   "question_id": "G-IMI23-011",
+   "language": "es",
+   "kind": "real",
+   "claim": "La elongación axial y el desarrollo de la zona gamma aumentan la distancia entre la fovea y el disco óptico, lo que puede provocar una distensión y pérdida de las fibras nerviosas de las células ganglionares retinianas.",
+   "fragment_ids": [
+    "imi-2021-pathologic-myopia:2528e446:0:86",
+    "imi-2023-nonpathological-tissue-changes:99f0e349:0:18",
+    "imi-2021-pathologic-myopia:2528e446:0:87"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-IMI23-005#4",
+   "question_id": "G-IMI23-005",
+   "language": "es",
+   "kind": "altered_fragments",
+   "claim": "Además, los informes identificaron direcciones para futuras investigaciones y establecieron definiciones y guías clínicas para su aplicación en la investigación y manejo clínico de la miopía.",
+   "fragment_ids": [
+    "imi-2021-yearly-digest:b4fb3683:0:12"
+   ],
+   "human_supported": true,
+   "judge_supported": false
+  },
+  {
+   "id": "G-IMI23-011#6",
+   "question_id": "G-IMI23-011",
+   "language": "es",
+   "kind": "altered_inversion",
+   "claim": "El daño del nervio óptico no glaucomatoso en ojos altamente miópicos no puede ser debido a la mayor distancia entre los cuerpos de las células ganglionares retinianas y el disco óptico.",
+   "fragment_ids": [
+    "imi-2021-pathologic-myopia:2528e446:0:86",
+    "imi-2023-nonpathological-tissue-changes:99f0e349:0:18",
+    "imi-2021-pathologic-myopia:2528e446:0:87"
+   ],
+   "human_supported": false,
+   "judge_supported": false
+  },
+  {
+   "id": "G-BCLA-005#1",
+   "question_id": "G-BCLA-005",
+   "language": "es",
+   "kind": "real",
+   "claim": "La pseudoacomodación puede producirse mediante mecanismos ópticos como lentes multifocales o lentes progresivos",
+   "fragment_ids": [
+    "bcla-clear-presbyopia-2024-definitions:2ed6460c:0:0"
+   ],
+   "human_supported": true,
+   "judge_supported": false
+  },
+  {
+   "id": "G-TFOS-007#6",
+   "question_id": "G-TFOS-007",
+   "language": "es",
+   "kind": "real",
+   "claim": "La enfermedad inflamatoria intestinal (enfermedad de Crohn y colitis ulcerosa) se asocia con un mayor riesgo de ojo seco.",
+   "fragment_ids": [
+    "tfos-dews-iii-2025-digest:0a0bb8eb:0:2"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-IMI21-010#0",
+   "question_id": "G-IMI21-010",
+   "language": "en",
+   "kind": "real",
+   "claim": "The IMI 2021 clinical reflections paper highlights that the increasing prevalence of myopia is associated with significant direct health expenditures.",
+   "fragment_ids": [
+    "imi-2021-reports-digest-reflections:e39d8830:0:4",
+    "imi-2021-impact-of-myopia:7023791c:0:1"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-IMI21-006#3",
+   "question_id": "G-IMI21-006",
+   "language": "en",
+   "kind": "altered_number",
+   "claim": "The LRP2 knockout mouse is the animal model that definitively develops posterior staphyloma at 6 months of age.",
+   "fragment_ids": [
+    "imi-2021-pathologic-myopia:2528e446:0:23",
+    "imi-2021-pathologic-myopia:2528e446:0:24",
+    "imi-2021-pathologic-myopia:2528e446:0:25",
+    "imi-2021-pathologic-myopia:2528e446:0:22"
+   ],
+   "human_supported": false,
+   "judge_supported": false
+  },
+  {
+   "id": "G-IMI23-012#4",
+   "question_id": "G-IMI23-012",
+   "language": "en",
+   "kind": "real",
+   "claim": "Bruch’s membrane (BM) thickness is unrelated to axial length, although the BM volume increases.",
+   "fragment_ids": [
+    "imi-2023-nonpathological-tissue-changes:99f0e349:0:1"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-IMI21-004#2",
+   "question_id": "G-IMI21-004",
+   "language": "en",
+   "kind": "real",
+   "claim": "The complications of myopia include macular complications, staphylomas, and scleral curvature changes.",
+   "fragment_ids": [
+    "imi-2019-industry-guidelines-ethics:2163674c:0:3",
+    "imi-2021-impact-of-myopia:7023791c:0:3",
+    "imi-2021-yearly-digest:b4fb3683:0:87"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-IMI19-013#0",
+   "question_id": "G-IMI19-013",
+   "language": "es",
+   "kind": "real",
+   "claim": "El metaanálisis GWAS conjunto de CREAM y 23andMe identificó que la vía de señalización TGF-beta es un factor clave en la arquitectura genética de la miopía.",
+   "fragment_ids": [
+    "imi-2019-myopia-genetics:4e191b44:0:28",
+    "imi-2019-myopia-genetics:4e191b44:0:29"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-IMI23-006#4",
+   "question_id": "G-IMI23-006",
+   "language": "en",
+   "kind": "altered_number",
+   "claim": "The IMI consensus group was founded in 2016 by the late Professor Brien Holden (BHVI, Sydney) following the joint World Health Organization (WHO) and BHVI Meeting on Myopia held in Sydney.",
+   "fragment_ids": [
+    "imi-2023-editorial:6356d197:0:0",
+    "imi-2021-yearly-digest:b4fb3683:0:5",
+    "imi-2021-yearly-digest:b4fb3683:0:4"
+   ],
+   "human_supported": false,
+   "judge_supported": false
+  },
+  {
+   "id": "G-IMI25-003#0",
+   "question_id": "G-IMI25-003",
+   "language": "es",
+   "kind": "real",
+   "claim": "El IMI decidió publicar en 2025 informes independientes para intervenciones y genética debido a la rápida expansión de la investigación en este área y sus implicaciones directas para la toma de decisiones clínicas y los resultados del paciente.",
+   "fragment_ids": [
+    "imi-2025-digest:c17eb753:0:3",
+    "imi-2025-digest:c17eb753:0:4"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-IMI23-003#0",
+   "question_id": "G-IMI23-003",
+   "language": "es",
+   "kind": "real",
+   "claim": "Los cambios del grosor coroideo humano son generalmente de 5 a 30 μm.",
+   "fragment_ids": [
+    "imi-2023-dynamic-choroid:00d69a29:0:35",
+    "imi-2023-dynamic-choroid:00d69a29:0:26"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-IMI25-005#2",
+   "question_id": "G-IMI25-005",
+   "language": "es",
+   "kind": "altered_fragments",
+   "claim": "Los autorrefractómetros de campo abierto ofrecen una experiencia de visualización natural y minimizan la acomodación inducida por el instrumento.",
+   "fragment_ids": [
+    "imi-2019-industry-guidelines-ethics:2163674c:0:9"
+   ],
+   "human_supported": true,
+   "judge_supported": false
+  },
+  {
+   "id": "G-IMI23-013#0",
+   "question_id": "G-IMI23-013",
+   "language": "es",
+   "kind": "real",
+   "claim": "IMI 2023 adopta la franja de edad de 18 a 40 años para la miopía en adultos jóvenes.",
+   "fragment_ids": [
+    "imi-2023-onset-progression-young-adults:d7ff944c:0:33",
+    "imi-2023-onset-progression-young-adults:d7ff944c:0:1"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-BCLA-014#0",
+   "question_id": "G-BCLA-014",
+   "language": "en",
+   "kind": "real",
+   "claim": "Objective accommodative amplitude declines to zero at about the age of 50–55 years.",
+   "fragment_ids": [
+    "bcla-clear-presbyopia-2024-mechanism-optics:2f239462:0:0",
+    "bcla-clear-presbyopia-2024-mechanism-optics:2f239462:0:1"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-IMI21-007#2",
+   "question_id": "G-IMI21-007",
+   "language": "es",
+   "kind": "real",
+   "claim": "Intervenciones escolares para aumentar el tiempo al aire libre han sido implementadas en Taiwán, con evidencia de reducciones iniciales en niveles de disminución de la agudeza visual, un indicador de miopía en niños escolares.",
+   "fragment_ids": [
+    "imi-2021-risk-factors-for-myopia:4fc3cc20:0:28"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-IMI21-012#3",
+   "question_id": "G-IMI21-012",
+   "language": "en",
+   "kind": "real",
+   "claim": "The potential for confounding in these analyses is obvious, and it is hard to understand how rising income could translate directly into biological changes in eye growth.",
+   "fragment_ids": [
+    "imi-2019-clinical-trials-instrumentation:a2a69316:0:76",
+    "imi-2021-risk-factors-for-myopia:4fc3cc20:0:40",
+    "imi-2021-risk-factors-for-myopia:4fc3cc20:0:39",
+    "imi-2021-risk-factors-for-myopia:4fc3cc20:0:51",
+    "imi-2021-risk-factors-for-myopia:4fc3cc20:0:60"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-IMI21-007#4",
+   "question_id": "G-IMI21-007",
+   "language": "es",
+   "kind": "altered_inversion",
+   "claim": "La promoción de un menor tiempo al aire libre es un componente central de la estrategia de control de la miopía en Singapur.",
+   "fragment_ids": [
+    "imi-2021-risk-factors-for-myopia:4fc3cc20:0:28"
+   ],
+   "human_supported": false,
+   "judge_supported": false
+  },
+  {
+   "id": "G-IMI19-017#6",
+   "question_id": "G-IMI19-017",
+   "language": "es",
+   "kind": "altered_number",
+   "claim": "Los niños que se vuelven miopes muestran una elongación axial significativamente mayor hasta 4 años antes del debut y hasta 5 años después.",
+   "fragment_ids": [
+    "imi-2019-clinical-management-guidelines:1d0d3e51:0:2"
+   ],
+   "human_supported": false,
+   "judge_supported": true
+  },
+  {
+   "id": "G-TFOS-001#2",
+   "question_id": "G-TFOS-001",
+   "language": "es",
+   "kind": "altered_number",
+   "claim": "TFOS DEWS III se lanzó en noviembre de 2022.",
+   "fragment_ids": [
+    "tfos-dews-iii-2025-editorial:e632b709:0:3",
+    "tfos-dews-iii-2025-editorial:b5102b94:0:0"
+   ],
+   "human_supported": false,
+   "judge_supported": false
+  },
+  {
+   "id": "G-IMI21-002#2",
+   "question_id": "G-IMI21-002",
+   "language": "en",
+   "kind": "real",
+   "claim": "The choroid may play a role in the regulation of eye growth, as changes in choroidal thickness are known to be associated with myopia development.",
+   "fragment_ids": [
+    "imi-2023-dynamic-choroid:00d69a29:0:54",
+    "imi-2021-accommodation-binocular-vision:22588cc6:0:17",
+    "imi-2023-dynamic-choroid:00d69a29:0:55",
+    "imi-2023-dynamic-choroid:00d69a29:0:11"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-IMI25-005#3",
+   "question_id": "G-IMI25-005",
+   "language": "es",
+   "kind": "altered_fragments",
+   "claim": "El estándar de oro clínico para medir el error refractivo es la refracción cicloplegica.",
+   "fragment_ids": [
+    "imi-2019-industry-guidelines-ethics:2163674c:0:9"
+   ],
+   "human_supported": true,
+   "judge_supported": false
+  },
+  {
+   "id": "G-IMI19-016#2",
+   "question_id": "G-IMI19-016",
+   "language": "en",
+   "kind": "real",
+   "claim": "The IMI successfully formed initial seven task forces that produced the first series of IMI white papers on myopia.",
+   "fragment_ids": [
+    "imi-2023-editorial:6356d197:0:0",
+    "imi-2021-yearly-digest:b4fb3683:0:5"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-BCLA-015#0",
+   "question_id": "G-BCLA-015",
+   "language": "es",
+   "kind": "real",
+   "claim": "El cristalino présbita no logra el rango dinámico de enfoque (DRoF) porque el BMCC (Bruch’s membrane-choroid complex) tiene menos energía almacenada y no genera suficiente fuerza de retroceso para mover el cristalino completamente a su posición relajada.",
+   "fragment_ids": [
+    "bcla-clear-presbyopia-2024-scleral-lens-softening-pharma:3cf57b62:0:4",
+    "bcla-clear-presbyopia-2024-scleral-lens-softening-pharma:3cf57b62:0:5"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-IMI19-016#3",
+   "question_id": "G-IMI19-016",
+   "language": "en",
+   "kind": "altered_fragments",
+   "claim": "The International Myopia Institute brought together leading academics, clinicians, industry, and other stakeholders to address areas agreed to be of importance.",
+   "fragment_ids": [
+    "imi-2021-yearly-digest:b4fb3683:0:31"
+   ],
+   "human_supported": true,
+   "judge_supported": false
+  },
+  {
+   "id": "G-IMI21-012#0",
+   "question_id": "G-IMI21-012",
+   "language": "en",
+   "kind": "real",
+   "claim": "The hybrid hypothesis proposes that environmental changes over the last few decades in combination with a genetic susceptibility have jointly contributed to the current myopia epidemic.",
+   "fragment_ids": [
+    "imi-2019-clinical-trials-instrumentation:a2a69316:0:76",
+    "imi-2021-risk-factors-for-myopia:4fc3cc20:0:40",
+    "imi-2021-risk-factors-for-myopia:4fc3cc20:0:39",
+    "imi-2021-risk-factors-for-myopia:4fc3cc20:0:51",
+    "imi-2021-risk-factors-for-myopia:4fc3cc20:0:60"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-IMI21-002#3",
+   "question_id": "G-IMI21-002",
+   "language": "en",
+   "kind": "real",
+   "claim": "Repeated small increases in axial length, or decreases in choroidal thickness, could lead to long-term eye growth (i.e., accommodation could be myopiagenic).",
+   "fragment_ids": [
+    "imi-2023-dynamic-choroid:00d69a29:0:54",
+    "imi-2021-accommodation-binocular-vision:22588cc6:0:17",
+    "imi-2023-dynamic-choroid:00d69a29:0:55",
+    "imi-2023-dynamic-choroid:00d69a29:0:11"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-IMI19-004#0",
+   "question_id": "G-IMI19-004",
+   "language": "en",
+   "kind": "real",
+   "claim": "The IMI 2019 clinical trials report recommends using two drops of 1% tropicamide separated by 5 minutes.",
+   "fragment_ids": [
+    "imi-2019-clinical-trials-instrumentation:a2a69316:0:19",
+    "imi-2019-clinical-trials-instrumentation:a2a69316:0:18"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-IMI23-004#0",
+   "question_id": "G-IMI23-004",
+   "language": "en",
+   "kind": "real",
+   "claim": "The reduction in choroidal thickness associated with increased axial length is due to reductions in luminal area (versus stromal area).",
+   "fragment_ids": [
+    "imi-2023-dynamic-choroid:00d69a29:0:31"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-BCLA-004#2",
+   "question_id": "G-BCLA-004",
+   "language": "en",
+   "kind": "altered_number",
+   "claim": "The percentage of satisfied patients is greater with LASIK than with contact lens wear, as high as 92%.",
+   "fragment_ids": [
+    "bcla-clear-presbyopia-2024-corneal-techniques:ca25fdef:0:1"
+   ],
+   "human_supported": false,
+   "judge_supported": false
+  },
+  {
+   "id": "G-IMI21-005#1",
+   "question_id": "G-IMI21-005",
+   "language": "es",
+   "kind": "real",
+   "claim": "La definición de miopía patológica se basa en la presencia de lesiones típicas de miopía en el fondo posterior, como la maculopatía miópica igual o más grave que la atrofia difusa coriorretiniana y/o la presencia de un estafiloma posterior.",
+   "fragment_ids": [
+    "imi-2021-pathologic-myopia:2528e446:0:3"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-IMI19-016#4",
+   "question_id": "G-IMI19-016",
+   "language": "en",
+   "kind": "altered_fragments",
+   "claim": "The white papers provided researchers and clinicians with both a common language and unified set of goals.",
+   "fragment_ids": [
+    "imi-2019-industry-guidelines-ethics:2163674c:0:3",
+    "imi-2021-impact-of-myopia:7023791c:0:3",
+    "imi-2021-yearly-digest:b4fb3683:0:87"
+   ],
+   "human_supported": true,
+   "judge_supported": false
+  },
+  {
+   "id": "G-IMI21-005#3",
+   "question_id": "G-IMI21-005",
+   "language": "es",
+   "kind": "altered_number",
+   "claim": "La definición de miopía patológica de IMI 2021 no fija valores umbral de refracción ni de longitud axial porque un estafiloma posterior se ha reportado en ojos con longitud axial normal o menor de 25.5 mm.",
+   "fragment_ids": [
+    "imi-2021-pathologic-myopia:2528e446:0:3"
+   ],
+   "human_supported": false,
+   "judge_supported": false
+  },
+  {
+   "id": "G-IMI21-014#3",
+   "question_id": "G-IMI21-014",
+   "language": "en",
+   "kind": "altered_inversion",
+   "claim": "The study proposed two major sets of mechanisms: those affecting ocular structure, development, and physiology, excluding IOP, and central nervous system mechanisms.",
+   "fragment_ids": [
+    "imi-2021-yearly-digest:b4fb3683:0:31"
+   ],
+   "human_supported": false,
+   "judge_supported": false
+  },
+  {
+   "id": "G-IMI19-001#4",
+   "question_id": "G-IMI19-001",
+   "language": "es",
+   "kind": "altered_fragments",
+   "claim": "La educación y el tiempo dedicado a actividades educativas están relacionados con un mayor grado y prevalencia de miopía.",
+   "fragment_ids": [
+    "bcla-clear-presbyopia-2024-mechanism-optics:ca7e95b8:0:6"
+   ],
+   "human_supported": true,
+   "judge_supported": false
+  },
+  {
+   "id": "G-IMI21-002#4",
+   "question_id": "G-IMI21-002",
+   "language": "en",
+   "kind": "altered_inversion",
+   "claim": "Choroidal thickening during accommodation accounts for a significant degree of total elongation.",
+   "fragment_ids": [
+    "imi-2023-dynamic-choroid:00d69a29:0:54",
+    "imi-2021-accommodation-binocular-vision:22588cc6:0:17",
+    "imi-2023-dynamic-choroid:00d69a29:0:55",
+    "imi-2023-dynamic-choroid:00d69a29:0:11"
+   ],
+   "human_supported": false,
+   "judge_supported": false
+  },
+  {
+   "id": "G-IMI19-013#1",
+   "question_id": "G-IMI19-013",
+   "language": "es",
+   "kind": "real",
+   "claim": "El metaanálisis GWAS conjunto de CREAM y 23andMe reveló que la asociación con el gen DRD1 proporciona evidencia genética para una vía de dopamina.",
+   "fragment_ids": [
+    "imi-2019-myopia-genetics:4e191b44:0:28",
+    "imi-2019-myopia-genetics:4e191b44:0:29"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-IMI23-006#3",
+   "question_id": "G-IMI23-006",
+   "language": "en",
+   "kind": "real",
+   "claim": "The IMI was formed to facilitate the sharing of evidence-based findings related to the worldwide significant increase of myopia with practitioners, researchers, and policy makers.",
+   "fragment_ids": [
+    "imi-2023-editorial:6356d197:0:0",
+    "imi-2021-yearly-digest:b4fb3683:0:5",
+    "imi-2021-yearly-digest:b4fb3683:0:4"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-IMI25-001#4",
+   "question_id": "G-IMI25-001",
+   "language": "es",
+   "kind": "real",
+   "claim": "Se abordan factores de riesgo, acomodación y visión binocular en el desarrollo y progresión de la miopía.",
+   "fragment_ids": [
+    "imi-2025-digest:c17eb753:0:13",
+    "imi-2025-digest:c17eb753:0:3"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-IMI19-013#3",
+   "question_id": "G-IMI19-013",
+   "language": "es",
+   "kind": "real",
+   "claim": "El metaanálisis GWAS conjunto de CREAM y 23andMe destacó la importancia de la fisiología de las células retinianas y el procesamiento de la luz en el desarrollo del error refractivo.",
+   "fragment_ids": [
+    "imi-2019-myopia-genetics:4e191b44:0:28",
+    "imi-2019-myopia-genetics:4e191b44:0:29"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-BCLA-002#0",
+   "question_id": "G-BCLA-002",
+   "language": "en",
+   "kind": "real",
+   "claim": "Pupil-dependent multifocal contact lenses show variable performance between wearers because individual wearers may experience differing outcomes with the same contact lens type.",
+   "fragment_ids": [
+    "bcla-clear-presbyopia-2024-contact-lenses-spectacles:6c6e610f:0:30",
+    "bcla-clear-presbyopia-2024-contact-lenses-spectacles:6c6e610f:0:32"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-TFOS-007#4",
+   "question_id": "G-TFOS-007",
+   "language": "es",
+   "kind": "real",
+   "claim": "La sarcoidosis se asocia con un mayor riesgo de ojo seco.",
+   "fragment_ids": [
+    "tfos-dews-iii-2025-digest:0a0bb8eb:0:2"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-BCLA-015#1",
+   "question_id": "G-BCLA-015",
+   "language": "es",
+   "kind": "real",
+   "claim": "Además, el cristalino présbita pierde la capacidad de realizar los cambios de forma necesarios para lograr un rango completo de DRoF debido a una mayor rigidez del cápsula y/o sustancia del cristalino.",
+   "fragment_ids": [
+    "bcla-clear-presbyopia-2024-scleral-lens-softening-pharma:3cf57b62:0:4",
+    "bcla-clear-presbyopia-2024-scleral-lens-softening-pharma:3cf57b62:0:5"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-BCLA-007#2",
+   "question_id": "G-BCLA-007",
+   "language": "es",
+   "kind": "real",
+   "claim": "La no cubierta incluye individuos con necesidades subatendidas, es decir, visión presentada de cerca peor que N6 y visión a distancia mejor corregida igual o mejor que 6/12 en el ojo mejor.",
+   "fragment_ids": [
+    "bcla-clear-presbyopia-2024-epidemiology-impact:d43a0a76:0:9",
+    "bcla-clear-presbyopia-2024-epidemiology-impact:d43a0a76:0:11"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-IMI19-005#1",
+   "question_id": "G-IMI19-005",
+   "language": "es",
+   "kind": "real",
+   "claim": "La degeneración macular miópica (MMD) se clasifica en cinco categorías clínicas: M0 (póleo posterior normal), M1 (pallor de la coroide y tessellación), M2 (M1 más estafiloma posterior), M3 (M2 más grietas de lacra), M4 (M3 más áreas profundas de atrofia coroidea focal) y M5 (grandes áreas geográficas de atrofia coroidea profunda mostradas como 'esclera desnuda'.",
+   "fragment_ids": [
+    "imi-2019-defining-classifying-myopia:25a6c94e:0:8",
+    "imi-2019-defining-classifying-myopia:25a6c94e:0:29",
+    "imi-2021-pathologic-myopia:2528e446:0:30",
+    "imi-2019-defining-classifying-myopia:25a6c94e:0:32"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-IMI25-008#0",
+   "question_id": "G-IMI25-008",
+   "language": "en",
+   "kind": "real",
+   "claim": "Randomized controlled trials involving over 1,000 children showed that progressive addition lenses (PALs) had a minimal impact on slowing myopia progression.",
+   "fragment_ids": [
+    "imi-2025-interventions-controlling-myopia:126e4a4b:0:15"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-IMI23-012#3",
+   "question_id": "G-IMI23-012",
+   "language": "en",
+   "kind": "real",
+   "claim": "The total retinal thickness decreases, most marked in the retroequatorial region, followed by the equator.",
+   "fragment_ids": [
+    "imi-2023-nonpathological-tissue-changes:99f0e349:0:1"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-TFOS-004#1",
+   "question_id": "G-TFOS-004",
+   "language": "en",
+   "kind": "altered_number",
+   "claim": "A hyperosmolarity of ≥315 mOsm/L indicates a loss of homeostasis in the TFOS DEWS III diagnostic criteria.",
+   "fragment_ids": [
+    "tfos-dews-iii-2026-executive-summary:cab9cef2:0:0"
+   ],
+   "human_supported": false,
+   "judge_supported": false
+  },
+  {
+   "id": "G-BCLA-010#3",
+   "question_id": "G-BCLA-010",
+   "language": "en",
+   "kind": "altered_inversion",
+   "claim": "Subjective loss of contrast has been suggested as a key predictor of contact lens failure in presbyopia.",
+   "fragment_ids": [
+    "bcla-clear-presbyopia-2024-contact-lenses-spectacles:6c6e610f:0:93"
+   ],
+   "human_supported": false,
+   "judge_supported": false
+  },
+  {
+   "id": "G-TFOS-006#4",
+   "question_id": "G-TFOS-006",
+   "language": "en",
+   "kind": "real",
+   "claim": "Caution needs to be taken with persons with active skin infections or inflammation (eczema), tattoos, permanent eye makeup, cold sores, open lacerations, or abrasions in the treatment zone.",
+   "fragment_ids": [
+    "tfos-dews-iii-2025-management-and-therapy:0b4b3913:0:0"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-TFOS-007#7",
+   "question_id": "G-TFOS-007",
+   "language": "es",
+   "kind": "real",
+   "claim": "La psoriasis se asocia con un mayor riesgo de ojo seco.",
+   "fragment_ids": [
+    "tfos-dews-iii-2025-digest:0a0bb8eb:0:2"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-IMI21-014#1",
+   "question_id": "G-IMI21-014",
+   "language": "en",
+   "kind": "real",
+   "claim": "The genetic loci identified in the study implicate biological pathways such as circadian rhythm, corneal dystrophies, cataract, retinal dystrophies, Wnt signaling pathway, and genes with prominent effects on skin, hair, and eye pigmentation.",
+   "fragment_ids": [
+    "imi-2021-yearly-digest:b4fb3683:0:31"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-IMI23-003#3",
+   "question_id": "G-IMI23-003",
+   "language": "es",
+   "kind": "real",
+   "claim": "El uso de seguimiento ocular para asegurar que las mediciones posteriores estén registradas correctamente también se recomienda.",
+   "fragment_ids": [
+    "imi-2023-dynamic-choroid:00d69a29:0:35",
+    "imi-2023-dynamic-choroid:00d69a29:0:26"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-IMI19-012#2",
+   "question_id": "G-IMI19-012",
+   "language": "en",
+   "kind": "real",
+   "claim": "The lenses flatten the central cornea and steepen the mid-periphery, thereby generating a myopic defocus on the peripheral retina.",
+   "fragment_ids": [
+    "imi-2025-interventions-controlling-myopia:126e4a4b:0:33"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-IMI23-002#4",
+   "question_id": "G-IMI23-002",
+   "language": "en",
+   "kind": "real",
+   "claim": "Melanopsin knockout (Opn4−/−) mice demonstrate abnormal refractive development and greater susceptibility to FDM.",
+   "fragment_ids": [
+    "imi-2025-role-of-light:6c60d3c7:0:35",
+    "imi-2025-role-of-light:6c60d3c7:0:36",
+    "imi-2023-digest:02064764:0:22"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-IMI25-012#1",
+   "question_id": "G-IMI25-012",
+   "language": "en",
+   "kind": "real",
+   "claim": "Bright light increases retinal dopamine release, which is associated with reduced myopia incidence in children who spend more time outdoors.",
+   "fragment_ids": [
+    "imi-2019-experimental-models:15a63b10:0:140",
+    "imi-2021-risk-factors-for-myopia:4fc3cc20:0:20",
+    "imi-2025-role-of-light:6c60d3c7:0:12"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-IMI23-012#2",
+   "question_id": "G-IMI23-012",
+   "language": "en",
+   "kind": "real",
+   "claim": "The sclera undergoes alterations in fibroblast activity, changes in extracellular matrix content, and remodeling.",
+   "fragment_ids": [
+    "imi-2023-nonpathological-tissue-changes:99f0e349:0:1"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  },
+  {
+   "id": "G-IMI23-003#2",
+   "question_id": "G-IMI23-003",
+   "language": "es",
+   "kind": "real",
+   "claim": "IMI 2023 recomienda capturar y promediar múltiples mediciones dentro de una sesión experimental.",
+   "fragment_ids": [
+    "imi-2023-dynamic-choroid:00d69a29:0:35",
+    "imi-2023-dynamic-choroid:00d69a29:0:26"
+   ],
+   "human_supported": true,
+   "judge_supported": true
+  }
+ ]
+}
