@@ -152,12 +152,13 @@ def create_app(answerer: QuestionAnswerer) -> FastAPI:
         """Answer a guideline question with citations, or abstain (article II).
 
         A failure of retrieval or of the LLM returns 503 without internal
-        details, and the question is not logged (#181, article VI).
+        details, and the question is not logged (#181, article VI). So does a
+        response that fails the output schema: its error would carry
+        generated text into uvicorn's log (#233, SEC-008).
         """
         try:
-            view = answerer.ask(body.question)
+            return _to_schema(answerer.ask(body.question))
         except Exception as exc:  # noqa: BLE001 - adapters raise their own errors
             raise HTTPException(status_code=503, detail="service unavailable") from exc
-        return _to_schema(view)
 
     return app

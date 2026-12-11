@@ -601,4 +601,4 @@ Con la API arrancada, en otra terminal (#185):
   | Código | Cuándo | Cuerpo |
   |---|---|---|
   | `422` | La pregunta falta, está vacía o en blanco, supera 1000 caracteres, o el cuerpo lleva campos de más | `detail` con el campo que falla, su tipo y un mensaje fijo: `la pregunta supera 1000 caracteres` o `invalid request`. No repite el cuerpo de la petición (#232) |
-  | `503` | Falla la recuperación o el modelo, por ejemplo con Ollama o la base de datos parados | `{"detail":"service unavailable"}`, sin detalles internos. La pregunta no se registra (artículo VI) |
+  | `503` | Falla la recuperación, el modelo o la validación de la respuesta, por ejemplo con Ollama o la base de datos parados | `{"detail":"service unavailable"}`, sin detalles internos. Ni la pregunta ni la traza se registran (artículo VI, #233) |
