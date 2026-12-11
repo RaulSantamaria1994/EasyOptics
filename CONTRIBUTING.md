@@ -16,11 +16,13 @@ staging ──┬──────────────┬──────
 
 ## Ciclo de una tarea
 
-1. **Issue.** Se abre con una de las plantillas: tarea o bug. Va al milestone de la fase actual y lleva la etiqueta de su tipo. La descripción es la spec: objetivo, alcance, criterios de aceptación y lo que queda fuera.
+Los agentes llevan el ciclo con el paquete [delivery-workflow](https://github.com/venturars/delivery-workflow) en team mode (ver [AGENTS.md](AGENTS.md)).
+
+1. **Issue.** Va al milestone de la fase actual y lleva la etiqueta de su tipo. La spec, el plan y las tareas van en la issue.
 2. **Rama.** Se crea desde `staging` actualizada (ver la convención más abajo).
-3. **Plan.** Se publica como comentario en la issue. El trabajo no empieza hasta que el humano da el visto bueno.
+3. **PR en borrador.** Se abre al empezar, contra `staging` y con `Closes #<número>`.
 4. **Commits.** Son pequeños y siguen Conventional Commits.
-5. **PR en borrador contra `staging`.** Se abre con `Closes #<número>` y la plantilla rellena.
+5. **Petición de revisión.** El PR sale de borrador con la plantilla rellena.
 6. **Revisión y fusión.** Solo el humano fusiona, en `staging`. `staging` y `main` están protegidas: el PR es obligatorio y no se admite push directo.
 7. **Paso a `main`.** Cuando el humano lo decide, se abre un PR de `staging` a `main` y lo fusiona el humano. Ninguna otra rama se fusiona en `main`.
 
@@ -96,6 +98,8 @@ Ejemplos:
 
 ## Añadir un agente de IA nuevo
 
+Solo se admiten los agentes que admite el paquete delivery-workflow: Claude Code, Cursor, Codex y opencode (artículo XII de la constitución).
+
 1. Comprueba si el agente lee `AGENTS.md` de forma nativa. Si lo hace, no hace falta nada más.
 2. Si no, crea su archivo de instrucciones (el adaptador) con una única remisión a `AGENTS.md`, usando la sintaxis de importación del agente si la tiene. El adaptador no lleva reglas propias, para que no se desincronice.
 3. Añádelo a la tabla de abajo en la misma issue `docs`.
@@ -103,8 +107,7 @@ Ejemplos:
 | Agente | Adaptador |
 |---|---|
 | Claude Code | `CLAUDE.md` (`@AGENTS.md`) |
-| Gemini CLI | `GEMINI.md` (`@./AGENTS.md`) |
-| GitHub Copilot | `.github/copilot-instructions.md` |
+| Cursor, Codex y opencode | Ninguno: leen `AGENTS.md` |
 
 ## Más información
 
