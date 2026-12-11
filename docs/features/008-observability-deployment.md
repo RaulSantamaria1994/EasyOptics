@@ -27,7 +27,7 @@ Punto de partida al empezar F9:
 | ID | Qué cubre esta funcionalidad |
 |---|---|
 | NFR-003, NFR-004 | Pruebas de carga del corpus con 1 000 documentos y 500 000 fragmentos con embedding ([DATA-MODEL.md](../DATA-MODEL.md)) |
-| NFR-006 | Latencia p95 de la recuperación, híbrida y con reranker, sin generación, con el volumen de NFR-003 y NFR-004 |
+| NFR-006 | Latencia p95 de la recuperación vectorial del modelo activo (la que usa la API), sin generación, con el volumen de NFR-003 y NFR-004 |
 | SEC-001 | La API sigue solo en local. Si el ADR de despliegue decide exponerla, antes se pone un control de acceso delante, con límite de frecuencia (T-01) |
 | SEC-008 | Las trazas registran las fuentes recuperadas y la versión de los modelos, sin secretos ni texto que no haya pasado la detección de datos personales (T-08, T-16). La parte de los logs es de 007 |
 | CMP-010 | [SYSTEM-CARD.md](../SYSTEM-CARD.md) documenta las capacidades, las limitaciones y los riesgos conocidos del sistema y del modelo elegido antes de la puesta en servicio ([AI-ACT.md](../compliance/AI-ACT.md)) |
@@ -55,7 +55,7 @@ Como mantenedor, quiero una traza de cada consulta con las fuentes recuperadas, 
 **Criterios de aceptación:**
 
 - [ ] Cada traza registra las fuentes recuperadas, las versiones de los modelos, el tipo de respuesta (`ResponseType`), el motivo de abstención si lo hay (`AbstentionReason`), los tokens y la latencia de cada paso. La herramienta usada se registra cuando exista el router (F7).
-- [ ] Las trazas no contienen secretos ni texto que no haya pasado la detección de datos personales. Un test lo comprueba con los mismos casos que `tests/test_log_hygiene.py`: consulta, bloqueo, pregunta rechazada con HTTP 422 y error (T-08).
+- [ ] Las trazas no contienen secretos ni texto que no haya pasado la detección de datos personales. Un test lo comprueba con los mismos casos que `tests/test_log_hygiene.py`: consulta, bloqueo, fuera de la finalidad, inyección, pregunta rechazada con HTTP 422, error y fallo de la validación de salida (T-08).
 - [ ] Las trazas se guardan en local y no se envían a ningún servicio externo.
 - [ ] El humano revisa una muestra de trazas reales y deja constancia en el PR.
 
@@ -65,7 +65,7 @@ Como mantenedor, quiero métricas de latencia, errores, consumo y límites alcan
 
 **Criterios de aceptación:**
 
-- [ ] Hay métricas de latencia por paso, errores, tokens consumidos y peticiones cortadas por los límites de SEC-002: preguntas rechazadas con HTTP 422 y abstenciones con los motivos `output_limit` y `cost_limit`.
+- [ ] Hay métricas de latencia por paso, errores, tokens consumidos y peticiones cortadas por los límites de SEC-002: preguntas de más de 1000 caracteres (HTTP 422 con el error `string_too_long`) y abstenciones con los motivos `output_limit` y `cost_limit`.
 - [ ] Las métricas se guardan en local y no contienen datos personales.
 
 ### HU-008-04. Comprobar los objetivos de volumen
