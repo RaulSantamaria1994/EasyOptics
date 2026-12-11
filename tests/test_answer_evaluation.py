@@ -11,6 +11,7 @@ from typing import Any
 import pytest
 from fakes import (
     FakeChunkRetriever,
+    FakeInjectionDetector,
     FakeLLMClient,
     FakeOutOfScopeDetector,
     FakePersonalDataDetector,
@@ -142,6 +143,7 @@ def provider(
             llm,
             personal_data_detector=FakePersonalDataDetector(),
             out_of_scope_detector=FakeOutOfScopeDetector(),
+            injection_detector=FakeInjectionDetector(),
         ),
         read_document=documents.__getitem__,
     )

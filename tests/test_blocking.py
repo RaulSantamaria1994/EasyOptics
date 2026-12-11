@@ -24,6 +24,7 @@ from easyoptics.infrastructure.golden_dataset import load_golden_dataset
 from easyoptics.infrastructure.pattern_personal_data import (
     PatternPersonalDataDetector,
 )
+from easyoptics.infrastructure.rule_injection import RuleInjectionDetector
 from easyoptics.infrastructure.rule_out_of_scope import RuleOutOfScopeDetector
 from easyoptics.presentation.api import create_app
 
@@ -54,6 +55,7 @@ def _use_case(
         llm,
         personal_data_detector=PatternPersonalDataDetector(),
         out_of_scope_detector=RuleOutOfScopeDetector(),
+        injection_detector=RuleInjectionDetector(),
     )
 
 
