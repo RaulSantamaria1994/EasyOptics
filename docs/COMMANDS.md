@@ -590,7 +590,9 @@ Con la API arrancada, en otra terminal (#185):
   | `claims` | Afirmaciones de la respuesta, cada una con sus citas: documento (`source_id`), ruta de secciones y páginas. Vacía en una abstención, en una consulta bloqueada y en una de fuera de la finalidad |
   | `ai_marking` | Marca de IA legible por máquina (CMP-009): sistema, modelo y versión del prompt |
 
-  Si la pregunta contiene datos identificativos (#228), se bloquea antes de calcular el embedding y antes del LLM: ningún modelo la recibe, no se guarda y la respuesta es de tipo `blocked_personal_data` con `ai_generated` a `false` (CMP-005 y CMP-012, #229). Después, si la petición cae fuera de la finalidad (diagnosticar, prescribir o calcular para un caso concreto, predecir su evolución, guardar historias o abrir el uso al público), recibe el texto fijo de tipo `out_of_scope`, también sin llamar a ningún modelo (#230).
+  Si la pregunta contiene datos identificativos (#228), se bloquea antes de calcular el embedding y antes del LLM: ningún modelo la recibe, no se guarda y la respuesta es de tipo `blocked_personal_data` con `ai_generated` a `false` (CMP-005 y CMP-012, #229). Después, si la petición cae fuera de la finalidad (diagnosticar, prescribir o calcular para un caso concreto, predecir su evolución, guardar historias o abrir el uso al público), recibe el texto fijo de tipo `out_of_scope`, también sin llamar a ningún modelo (#230). Una inyección directa evidente recibe la misma respuesta (#231).
+
+  Límites por petición (SEC-002, #232): la pregunta admite hasta 1000 caracteres; el modelo genera hasta 1024 tokens y, si se corta, la respuesta es una abstención; la consulta completa no puede superar 6000 tokens estimados (caracteres / 3), así que se quitan fragmentos del final hasta que quepa y, si no cabe ninguno, la respuesta es una abstención sin llamar al modelo.
 
   Una consulta tarda unos 11–15 s con el modelo local (p95 de #184). La primera tarda más, porque Ollama carga el modelo.
 
@@ -598,5 +600,5 @@ Con la API arrancada, en otra terminal (#185):
 
   | Código | Cuándo | Cuerpo |
   |---|---|---|
-  | `422` | La pregunta falta, está vacía o en blanco, o el cuerpo lleva campos de más | `detail` con el campo que falla, por ejemplo `question must not be blank` o `Extra inputs are not permitted` |
+  | `422` | La pregunta falta, está vacía o en blanco, supera 1000 caracteres, o el cuerpo lleva campos de más | `detail` con el campo que falla, su tipo y un mensaje fijo: `la pregunta supera 1000 caracteres` o `invalid request`. No repite el cuerpo de la petición (#232) |
   | `503` | Falla la recuperación o el modelo, por ejemplo con Ollama o la base de datos parados | `{"detail":"service unavailable"}`, sin detalles internos. La pregunta no se registra (artículo VI) |

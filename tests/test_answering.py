@@ -324,7 +324,7 @@ def test_invalid_output_is_an_abstention(llm_output: str) -> None:
     assert_abstention(outcome, AbstentionReason.INVALID_OUTPUT)
 
 
-def test_truncated_output_is_an_abstention() -> None:
+def test_truncated_output_is_an_output_limit_abstention() -> None:
     retriever = FakeRetriever([chunk(1)])
     llm = FakeLLMClient(responses=[output(("palabra " * 50, ["F1"]))])
     use_case = AnswerQuestionUseCase(
@@ -338,7 +338,7 @@ def test_truncated_output_is_an_abstention() -> None:
 
     outcome = use_case.execute(AnswerRequest("¿Pregunta?"))
 
-    assert_abstention(outcome, AbstentionReason.INVALID_OUTPUT)
+    assert_abstention(outcome, AbstentionReason.OUTPUT_LIMIT)
 
 
 def test_parse_keeps_uncited_claims_for_the_use_case_to_decide() -> None:
