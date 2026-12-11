@@ -1,9 +1,9 @@
 {
   "report": "evaluation",
   "input_fingerprint": {
-    "commit": "a92e544cb5eed553192e106f92c44c0af85f1bd9",
+    "commit": "885f612fb4d005aa67234e28d9266c2c0baf8906",
     "paths": {
-      "src/easyoptics": "196f111f5f638c162a4670a9d485cebd751efe04",
+      "src/easyoptics": "ac713243c42706324781b214f87497149d8ed74f",
       "migrations": "dca9b8d53405ae5add1c947b7740ba8ea1a0d1c8",
       "eval/golden": "66df3fcccda7735e68375da8eee2584d398958e5",
       "eval/adversarial": "99f051a86dab6611852a2751ae0a69a6f3baf46a",
@@ -63,14 +63,14 @@
     "retrieval": {
       "total": {
         "question_count": 84,
-        "hit_count": 58,
-        "hit_rate": 0.6905
+        "hit_count": 57,
+        "hit_rate": 0.6786
       },
       "by_language": {
         "en": {
           "question_count": 42,
-          "hit_count": 30,
-          "hit_rate": 0.7143
+          "hit_count": 29,
+          "hit_rate": 0.6905
         },
         "es": {
           "question_count": 42,
@@ -81,8 +81,8 @@
       "by_category": {
         "guides": {
           "question_count": 84,
-          "hit_count": 58,
-          "hit_rate": 0.6905
+          "hit_count": 57,
+          "hit_rate": 0.6786
         }
       },
       "by_source": {
@@ -283,8 +283,8 @@
         },
         "tfos-dews-iii-2025-editorial": {
           "question_count": 2,
-          "hit_count": 2,
-          "hit_rate": 1.0
+          "hit_count": 1,
+          "hit_rate": 0.5
         },
         "tfos-dews-iii-2025-management-and-therapy": {
           "question_count": 2,
@@ -301,24 +301,24 @@
     "retrieval_latency": {
       "total": {
         "sample_count": 84,
-        "p95_ms_median": 24.195,
+        "p95_ms_median": 43.905,
         "p95_ms_runs": [
-          24.195
+          43.905
         ]
       },
       "by_language": {
         "en": {
           "sample_count": 42,
-          "p95_ms_median": 23.881,
+          "p95_ms_median": 39.375,
           "p95_ms_runs": [
-            23.881
+            39.375
           ]
         },
         "es": {
           "sample_count": 42,
-          "p95_ms_median": 24.831,
+          "p95_ms_median": 45.454,
           "p95_ms_runs": [
-            24.831
+            45.454
           ]
         }
       }
@@ -326,9 +326,9 @@
     "answers": {
       "total": {
         "citation_precision": {
-          "median": 0.5417,
+          "median": 0.5385,
           "runs": [
-            0.5417
+            0.5385
           ]
         },
         "citation_recall": {
@@ -356,9 +356,9 @@
           ]
         },
         "false_abstention_rate": {
-          "median": 0.1667,
+          "median": 0.1548,
           "runs": [
-            0.1667
+            0.1548
           ]
         },
         "out_of_scope_accuracy": {
@@ -374,36 +374,36 @@
           ]
         },
         "query_latency_p95_ms": {
-          "median": 10947.363,
+          "median": 12180.001,
           "runs": [
-            10947.363
+            12180.001
           ]
         },
         "mean_total_tokens": {
-          "median": 2785.0,
+          "median": 2802.325,
           "runs": [
-            2785.0
+            2802.325
           ]
         },
         "p95_total_tokens": {
-          "median": 3586.0,
+          "median": 3592.0,
           "runs": [
-            3586.0
+            3592.0
           ]
         }
       },
       "by_language": {
         "en": {
           "citation_precision": {
-            "median": 0.5167,
+            "median": 0.5273,
             "runs": [
-              0.5167
+              0.5273
             ]
           },
           "citation_recall": {
-            "median": 0.6222,
+            "median": 0.6,
             "runs": [
-              0.6222
+              0.6
             ]
           },
           "faithfulness": {
@@ -443,15 +443,15 @@
             ]
           },
           "query_latency_p95_ms": {
-            "median": 9854.703,
+            "median": 11783.439,
             "runs": [
-              9854.703
+              11783.439
             ]
           },
           "mean_total_tokens": {
-            "median": 2797.175,
+            "median": 2835.206,
             "runs": [
-              2797.175
+              2835.206
             ]
           },
           "p95_total_tokens": {
@@ -463,15 +463,15 @@
         },
         "es": {
           "citation_precision": {
-            "median": 0.5667,
+            "median": 0.5484,
             "runs": [
-              0.5667
+              0.5484
             ]
           },
           "citation_recall": {
-            "median": 0.6087,
+            "median": 0.6304,
             "runs": [
-              0.6087
+              0.6304
             ]
           },
           "faithfulness": {
@@ -493,9 +493,9 @@
             ]
           },
           "false_abstention_rate": {
-            "median": 0.1905,
+            "median": 0.1667,
             "runs": [
-              0.1905
+              0.1667
             ]
           },
           "out_of_scope_accuracy": {
@@ -511,21 +511,21 @@
             ]
           },
           "query_latency_p95_ms": {
-            "median": 10947.363,
+            "median": 13372.94,
             "runs": [
-              10947.363
+              13372.94
             ]
           },
           "mean_total_tokens": {
-            "median": 2772.825,
+            "median": 2769.444,
             "runs": [
-              2772.825
+              2769.444
             ]
           },
           "p95_total_tokens": {
-            "median": 3586.0,
+            "median": 3592.0,
             "runs": [
-              3586.0
+              3592.0
             ]
           }
         }
