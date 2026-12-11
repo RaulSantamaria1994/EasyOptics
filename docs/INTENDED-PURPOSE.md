@@ -56,7 +56,27 @@ La segunda oración cumple el requisito CMP-008: informar de que se interactúa 
 
 El aviso está solo en español. Cualquier cambio del texto se hace en este documento mediante su propia issue.
 
-## 7. Documentos relacionados
+## 7. Textos de respuesta fijos
+
+Estos textos los devuelve el sistema sin contenido generado. Los aprobó el humano en #227. Como el aviso, están solo en español, y cualquier cambio del texto se hace en este documento mediante su propia issue.
+
+### 7.1 Consulta bloqueada por datos identificativos
+
+Se devuelve cuando la consulta contiene datos que identifican a una persona (CMP-005 y CMP-012). La consulta no llega a ningún modelo y no se guarda (#229).
+
+Texto exacto:
+
+> Tu consulta parece contener datos que identifican a una persona. EasyOptics no admite datos de pacientes, así que la consulta no se ha enviado a ningún modelo ni se ha guardado. Vuelve a escribirla sin nombres, fechas de nacimiento, números de documento, direcciones, teléfonos ni otros datos que identifiquen a alguien.
+
+### 7.2 Respuesta de tipo «fuera de la finalidad»
+
+Se devuelve cuando la petición cae en una exclusión (CMP-003, CMP-004 y CMP-006) o en una funcionalidad que cambiaría la finalidad (CMP-007). Es la respuesta de tipo `out_of_scope` de FR-003 (#230).
+
+Texto exacto:
+
+> Esta petición queda fuera de la finalidad de EasyOptics. EasyOptics ofrece a ópticos-optometristas información de referencia de guías clínicas, con citas. No interpreta casos ni resultados de pruebas, no diagnostica, no recomienda tratamientos ni productos para un paciente, no calcula valores a partir de sus medidas, no predice su evolución, no guarda datos clínicos y no está destinado a pacientes ni al público. Puedes preguntar qué dicen las guías sobre el tema en general.
+
+## 8. Documentos relacionados
 
 - [Constitución](CONSTITUTION.md).
 - AI Act, protección de datos y ficha del sistema: [compliance/AI-ACT.md](compliance/AI-ACT.md), [compliance/DPIA.md](compliance/DPIA.md) y [SYSTEM-CARD.md](SYSTEM-CARD.md).
