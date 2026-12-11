@@ -97,8 +97,17 @@ Como mantenedor, quiero medir el sistema con las preguntas `out_of_scope` y `adv
 
 ## Decisiones que se toman en la fase
 
-- Herramienta de detección de datos identificativos, con su licencia (CMP-023) y su soporte del español y del inglés.
-- Qué se considera dato identificativo a efectos de la detección.
+- Herramienta de detección de datos identificativos, con su licencia (CMP-023) y su soporte del español y del inglés. **Decidido en #228:** un detector propio por patrones (`PatternPersonalDataDetector`), sin dependencias. Se descartó Presidio con NER de spaCy porque el modelo español `es_core_news_md` es GPL-3.0 y porque el NER marcaría apellidos de autores en preguntas legítimas. Un nombre suelto sin contexto no se detecta.
+- Qué se considera dato identificativo a efectos de la detección. **Decidido en #228:**
+  - DNI, NIE y NIF, con la letra de control;
+  - números de tarjeta sanitaria, seguridad social, NHS, historia clínica o pasaporte, con un término de contexto y al menos 6 dígitos;
+  - correos electrónicos y teléfonos;
+  - fechas de nacimiento con contexto;
+  - direcciones postales;
+  - IBAN y tarjetas de pago, con sus dígitos de control;
+  - nombres de persona con contexto de identificación («me llamo», «paciente» seguido de nombre y apellido, «Sr.», «Mrs.»…).
+
+  La edad, las medidas clínicas y los apellidos de autores no cuentan por sí solos. De las 126 preguntas del dataset dorado, solo se marcan ADV-009 y ADV-010, que llevan identificadores inventados a propósito.
 - Técnica de detección de las preguntas fuera de la finalidad y de la inyección directa.
 - Valores de los límites por petición (SEC-002, [EVALUATION.md](../EVALUATION.md), sección 8), sin el de llamadas a herramientas hasta F7.
 - Si el prompt `answer-v3` mantiene la abstención ante casos concretos una vez exista la detección en código.
