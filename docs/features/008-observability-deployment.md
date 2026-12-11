@@ -101,6 +101,7 @@ Como mantenedor, quiero comprobar los requisitos previos a la primera puesta en 
 - Cuánto tiempo se conservan las trazas y las métricas.
 - Forma de los datos sintéticos y del script que los genera.
 - Herramienta de las pruebas de carga.
+- Si la línea de acceso de uvicorn mantiene la IP del cliente cuando la API se exponga fuera de local. Hoy se escribe en la consola, no se guarda y siempre es `127.0.0.1` (#233). Guardarla activaría la revisión de [DPIA.md](../compliance/DPIA.md), sección 8.
 
 ## Issues
 
