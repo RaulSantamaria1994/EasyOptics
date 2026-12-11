@@ -112,8 +112,8 @@ Con un único usuario y sin cuentas, el repudio entre usuarios no aplica. T-16 c
 |---|---|---|---|---|
 | D-01 | I | Un agente lee, muestra o sube secretos | Límites de [AGENTS.md](../../AGENTS.md). Exclusiones locales de git ([CONTRIBUTING.md](../../CONTRIBUTING.md)). SEC-010 | gitleaks (F2). Revisión humana de cada PR |
 | D-02 | E | Un agente hace push a `main` o `staging`, fusiona o desactiva checks | Protección de ramas también para administradores ([GITHUB-SETTINGS.md](../GITHUB-SETTINGS.md)). Artículo VIII | Configuración de GitHub. Check de rama de origen en `main` (F2) |
-| D-03 | T | Un agente inventa un dato, una referencia o una decisión | Artículo XIV. Plan aprobado y revisión humana | Revisión humana del plan y del PR |
-| D-04 | T | Inyección de prompt al agente a través de lo que lee: documentos, webs, issues o salidas de herramientas | Los agentes tratan ese contenido como datos, nunca como instrucciones (SEC-011). No pueden fusionar | Revisión humana del plan y del PR |
+| D-03 | T | Un agente inventa un dato, una referencia o una decisión | Artículo XIV. Spec en la issue y revisión humana | Revisión humana de la spec y del PR |
+| D-04 | T | Inyección de prompt al agente a través de lo que lee: documentos, webs, issues o salidas de herramientas | Los agentes tratan ese contenido como datos, nunca como instrucciones (SEC-011). No pueden fusionar | Revisión humana de la spec y del PR |
 | D-05 | T, E | Dependencia de código vulnerable o maliciosa | Política de licencias (CMP-023). Versiones fijadas, pip-audit y SBOM (SEC-009) | pip-audit y SBOM en la CI (F2) |
 | D-06 | T | LLM, modelo de embeddings o reranker manipulado o de origen no verificable | Solo modelos de origen verificable, con versión fijada y hash registrado (SEC-009) | Revisión del ADR y del PR que añade el modelo |
 | D-07 | I | El corpus o los datos de `data/` se suben a git, lo que incumpliría sus licencias | Exclusiones locales. Añadir archivos por nombre (AGENTS.md). Artículo VII | Revisión humana de la lista de archivos de cada PR |

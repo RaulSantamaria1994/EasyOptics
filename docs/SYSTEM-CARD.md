@@ -84,7 +84,7 @@ La calidad se mide antes de construir el RAG y en cada cambio. Las métricas son
 
 - **Uso:** EasyOptics no toma decisiones. El óptico-optometrista interpreta la información, comprueba las fuentes y decide.
 - **Datos:** cada documento y cada fila del catálogo pasa por la revisión del experto antes de publicarse ([ARCHITECTURE.md](ARCHITECTURE.md), flujo de ingesta).
-- **Desarrollo:** los agentes de IA trabajan con un plan aprobado y cada PR lo revisa y fusiona un humano (artículo VIII de la constitución).
+- **Desarrollo:** los agentes de IA trabajan con una spec escrita en la issue y cada PR lo revisa y fusiona un humano (artículo VIII de la constitución).
 
 ## 10. Transparencia y aviso
 

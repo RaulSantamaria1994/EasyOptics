@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Guía para cualquier agente de IA que trabaje en EasyOptics: Claude Code, Codex CLI, Gemini CLI, GitHub Copilot, Cursor, opencode u otros. Este archivo es la única fuente de reglas para agentes. Los archivos propios de cada herramienta solo remiten aquí.
+Guía para cualquier agente de IA que trabaje en EasyOptics: Claude Code, Cursor, Codex u opencode, los agentes que admite el paquete [delivery-workflow](https://github.com/venturars/delivery-workflow). Este archivo es la única fuente de reglas propias del proyecto, y el ciclo de entrega lo lleva ese paquete. Los archivos propios de cada herramienta solo remiten aquí.
 
 ## Orden de lectura
 
@@ -9,7 +9,7 @@ Antes de cualquier tarea, lee en este orden:
 1. `AGENTS.md` (este archivo).
 2. [docs/CONSTITUTION.md](docs/CONSTITUTION.md): principios no negociables.
 3. [ROADMAP.md](ROADMAP.md): fase actual y su estado.
-4. La issue de la tarea: spec, plan aprobado y comentarios.
+4. La issue de la tarea: spec, plan, tareas y comentarios.
 
 Si hay conflicto, manda la constitución. Si sigue habiendo dudas, pregunta.
 
@@ -33,19 +33,15 @@ Si hay conflicto, manda la constitución. Si sigue habiendo dudas, pregunta.
 
 ## Ciclo de una tarea
 
-1. **Issue con spec.** Créala con `gh issue create`:
-   - en el milestone de la fase;
-   - con un título en inglés que empiece por un verbo;
-   - con la etiqueta del tipo;
-   - con la spec en la descripción: objetivo, alcance, criterios de aceptación y lo que queda fuera.
-2. **Rama.** Desde `staging` actualizada (`git switch staging && git pull`), crea `<número de issue>-<tipo>-<descripción-corta>`, por ejemplo `12-feat-pdf-loader`.
-3. **Plan y visto bueno.** Publica tu plan como comentario en la issue, con las preguntas que tengas. **No empieces hasta que el humano dé el visto bueno.**
-4. **Commits.** Pequeños, en formato Conventional Commits y en inglés, por ejemplo `docs: add threat model`.
-5. **PR en borrador contra `staging`.** Sube la rama y abre un PR en borrador con base `staging` y `Closes #<número>`, rellenando la plantilla.
-6. **Revisión y fusión.** El humano revisa y fusiona en `staging`. Si pide cambios, hazlos en la misma rama.
-7. **Paso a `main`.** Solo cuando el humano lo pide, el agente puede abrir un PR de `staging` a `main`. Lo fusiona el humano.
+El ciclo lo lleva el paquete [delivery-workflow](https://github.com/venturars/delivery-workflow), con la versión fijada en el repositorio. Se llama con `/delivery-workflow` y sigue su documentación: issue, rama, PR en borrador, spec, plan y tareas en la issue, desarrollo por rondas y petición de revisión.
 
-Si no puedes ejecutar `gh`, deja la rama subida y entrega al humano el texto de la issue y del PR para que los cree él.
+Dentro del ciclo siguen valiendo las reglas de este archivo:
+
+- Se trabaja siempre en team mode. El simple mode sube commits a `staging` y está prohibido.
+- La issue va en el milestone de la fase actual, con un título en inglés que empieza por un verbo y la etiqueta de su tipo.
+- La rama sale de `staging` actualizada, y el PR va en borrador contra `staging` con `Closes #<número>`.
+- Toda duda es una pregunta al humano, también dentro del ciclo.
+- Solo el humano fusiona. Cuando el humano lo pide, el agente puede abrir un PR de `staging` a `main`, y lo fusiona el humano.
 
 ## Normas de la documentación
 
@@ -68,7 +64,7 @@ Si no puedes ejecutar `gh`, deja la rama subida y entrega al humano el texto de 
 - Añadir a git `.env`, entornos virtuales o cachés.
 - Introducir o procesar datos de pacientes.
 - Cambiar la finalidad prevista ([docs/INTENDED-PURPOSE.md](docs/INTENDED-PURPOSE.md)) o la constitución sin una issue de enmienda aprobada.
-- Empezar a trabajar sin el visto bueno del humano al plan.
+- Usar el simple mode del paquete delivery-workflow.
 
 ## Definición de «hecho»
 

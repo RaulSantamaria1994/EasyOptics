@@ -1,7 +1,7 @@
 # Constitución de EasyOptics
 
-- **Versión:** 1.1.4
-- **Fecha:** 2026-12-04
+- **Versión:** 2.0.0
+- **Fecha:** 2026-12-11
 
 Estos son los principios no negociables de EasyOptics. Obligan a todas las personas y a todos los agentes de IA que trabajan en el proyecto, y también al asistente que resulta de él. Si una tarea choca con un artículo, la tarea se detiene y se pregunta al humano. Un artículo solo cambia mediante una enmienda (ver [Gobernanza](#gobernanza)).
 
@@ -82,14 +82,14 @@ Cada artículo tiene tres partes: el principio, su justificación y cómo se ver
 
 ## Artículo VIII. Humano en el bucle
 
-**Principio.** Un agente de IA no fusiona, no hace push a `main` ni a `staging`, no toca secretos y no desactiva checks. Antes de trabajar, publica su plan en la issue y espera el visto bueno del humano. La fusión de `staging` en `main` solo ocurre cuando el humano la pide, y la hace el humano.
+**Principio.** Un agente de IA no fusiona, no hace push a `main` ni a `staging`, no toca secretos y no desactiva checks. Trabaja con el ciclo de entrega de [AGENTS.md](../AGENTS.md): deja la spec, el plan y las tareas en la issue y entrega el trabajo en un PR que revisa el humano. La fusión de `staging` en `main` solo ocurre cuando el humano la pide, y la hace el humano.
 
 **Justificación.** El proyecto se construye con agentes de IA. La supervisión humana es la garantía de que lo que entra en `staging`, y después en `main`, es correcto y está autorizado.
 
 **Verificación.**
 - Protección de `main` y de `staging` en GitHub: PR obligatorio y sin push directo, también para administradores.
 - Desde F2, un check de CI requerido en `main` rechaza todo PR cuya rama de origen no sea `staging`.
-- Revisión humana del plan en la issue y de cada PR.
+- Revisión humana de la spec en la issue y de cada PR.
 
 ## Artículo IX. Fases secuenciales; una issue, una rama y un PR por tarea
 
@@ -125,11 +125,11 @@ Cada artículo tiene tres partes: el principio, su justificación y cómo se ver
 
 ## Artículo XII. Independencia del agente de IA
 
-**Principio.** [AGENTS.md](../AGENTS.md) es la referencia común para cualquier agente. Ninguna regla ni paso del proceso depende de una herramienta o paquete concreto de un agente.
+**Principio.** [AGENTS.md](../AGENTS.md) es la referencia común para cualquier agente y recoge las reglas propias del proyecto. El ciclo de entrega de las tareas lo define el paquete [delivery-workflow](https://github.com/venturars/delivery-workflow), con su versión fijada en el repositorio. Solo trabajan en el proyecto los agentes que admite ese paquete: Claude Code, Cursor, Codex y opencode.
 
-**Justificación.** Así se puede cambiar de agente entre tareas sin perder reglas ni contexto. Las reglas se hacen cumplir con git y CI, no con funciones de un agente.
+**Justificación.** Un solo ciclo, versionado y común a todos los agentes admitidos, permite cambiar de agente entre tareas sin perder reglas ni contexto. Las reglas críticas se siguen haciendo cumplir con git y CI, no con funciones de un agente.
 
-**Verificación.** Revisión humana. Los adaptadores de cada agente (`CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md`…) solo remiten a `AGENTS.md`.
+**Verificación.** Revisión humana. Los adaptadores de cada agente (por ejemplo, `CLAUDE.md`) solo remiten a `AGENTS.md`. La versión del paquete solo cambia en su propia issue.
 
 ## Artículo XIII. Datos escalables y trazables
 
@@ -150,7 +150,7 @@ Cada artículo tiene tres partes: el principio, su justificación y cómo se ver
 **Justificación.** Un dato inventado en la documentación o en el producto es indistinguible de uno verificado y puede propagarse sin que nadie lo detecte.
 
 **Verificación.**
-- Revisión humana de cada plan y de cada PR.
+- Revisión humana de cada spec y de cada PR.
 - En el producto, la misma verificación que el artículo II, más tests que comprueban que el catálogo no devuelve parámetros no publicados (desde F6).
 
 ## Datos personales
@@ -182,3 +182,4 @@ Este análisis no constituye asesoramiento jurídico.
 | 1.1.2 | 2026-12-03 | PATCH: estado de la DPIA y enlace a su análisis (#17). |
 | 1.1.3 | 2026-12-03 | PATCH: enlaces a la arquitectura y al modelo de datos en los artículos X y XIII (#21). |
 | 1.1.4 | 2026-12-04 | PATCH: enlaces al plan de evaluación y al modelo de amenazas en los artículos III y V (#32). |
+| 2.0.0 | 2026-12-11 | MAJOR: el ciclo de entrega pasa a ser el paquete delivery-workflow. El agente ya no espera el visto bueno al plan antes de trabajar (artículo VIII) y solo trabajan los agentes que admite el paquete (artículo XII) (#245). |
