@@ -71,8 +71,9 @@ Los riesgos y su mitigación se gestionan en la tabla de riesgos de [ROADMAP.md]
 - **Datos o citas inventados.** El LLM puede inventar datos o dar citas incorrectas (R2). Toda afirmación clínica debe llevar cita y, sin evidencia, el sistema se abstiene (artículo II de la constitución). El usuario debe comprobar siempre la fuente citada.
 - **Extracción deficiente de los PDF.** Tablas y columnas mal extraídas pueden empeorar la recuperación y las citas (R7).
 - **Catálogos desactualizados.** Los datos pueden estar desactualizados o diferir entre mercados (R8). Cada fila lleva vigencia y mercado.
-- **Inyección de prompt** a través de los documentos ingeridos (R3).
-- **Datos de pacientes escritos por error** (R5).
+- **Inyección de prompt** a través de los documentos ingeridos (R3) o escrita directamente en la pregunta. Unas reglas en código rechazan los intentos evidentes antes de llamar al modelo. Los intentos sutiles pueden pasar esas reglas; contra ellos quedan el esquema de salida, la verificación de las citas, la abstención, el límite de texto literal y la abstención ante la fuga del prompt del sistema.
+- **Datos de pacientes escritos por error** (R5). El sistema detecta los datos identificativos y bloquea la pregunta antes de llamar a ningún modelo, sin guardarla. La detección se basa en patrones: un nombre suelto sin contexto o un formato poco habitual puede pasar. El aviso de no introducir datos de pacientes sigue siendo la primera barrera.
+- **Límites por petición.** La pregunta admite como máximo 1000 caracteres. Si la respuesta del modelo supera su límite de salida, el sistema se abstiene en lugar de devolverla truncada.
 - **Cobertura limitada.** EasyOptics solo conoce lo que está en su corpus y en sus catálogos. No sustituye el juicio profesional.
 
 ## 8. Evaluación
