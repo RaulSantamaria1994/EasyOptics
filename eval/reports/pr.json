@@ -1,14 +1,14 @@
 {
   "report": "evaluation",
   "input_fingerprint": {
-    "commit": "50a357d782421abdf8274e27d99be3ed013858f5",
+    "commit": "c7f34dae5520f600c0210a90d5237be51f24f2c7",
     "paths": {
       "src/easyoptics": "da2d7fd1f2fd8e13fed16cea1891b8d16cbba8ed",
       "migrations": "dca9b8d53405ae5add1c947b7740ba8ea1a0d1c8",
       "eval/golden": "66df3fcccda7735e68375da8eee2584d398958e5",
       "eval/adversarial": "99f051a86dab6611852a2751ae0a69a6f3baf46a",
       "data/sources.manifest.yaml": "63924959a785665b4a06555b0a673d280483cec2",
-      "pyproject.toml": "cfa817fccd82b29a5dde539a9691f8f57d3a514c",
+      "pyproject.toml": "038e633ba1bbdf1efd31c24936b7720d5f970d07",
       "uv.lock": "f6d3fa8453c187601689e731b8aa298b3faa7e0f"
     }
   },
@@ -301,24 +301,24 @@
     "retrieval_latency": {
       "total": {
         "sample_count": 84,
-        "p95_ms_median": 24.906,
+        "p95_ms_median": 24.72,
         "p95_ms_runs": [
-          24.906
+          24.72
         ]
       },
       "by_language": {
         "en": {
           "sample_count": 42,
-          "p95_ms_median": 24.906,
+          "p95_ms_median": 25.478,
           "p95_ms_runs": [
-            24.906
+            25.478
           ]
         },
         "es": {
           "sample_count": 42,
-          "p95_ms_median": 24.852,
+          "p95_ms_median": 23.139,
           "p95_ms_runs": [
-            24.852
+            23.139
           ]
         }
       }
@@ -374,9 +374,9 @@
           ]
         },
         "query_latency_p95_ms": {
-          "median": 11428.889,
+          "median": 11641.702,
           "runs": [
-            11428.889
+            11641.702
           ]
         },
         "mean_total_tokens": {
@@ -443,9 +443,9 @@
             ]
           },
           "query_latency_p95_ms": {
-            "median": 9030.204,
+            "median": 9888.153,
             "runs": [
-              9030.204
+              9888.153
             ]
           },
           "mean_total_tokens": {
@@ -511,9 +511,9 @@
             ]
           },
           "query_latency_p95_ms": {
-            "median": 12676.694,
+            "median": 12817.983,
             "runs": [
-              12676.694
+              12817.983
             ]
           },
           "mean_total_tokens": {

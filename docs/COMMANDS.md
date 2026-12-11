@@ -32,8 +32,28 @@ Este documento reúne los comandos reales para trabajar en local con el proyecto
 
 4. Configura las exclusiones locales en `.git/info/exclude` según [CONTRIBUTING.md](../CONTRIBUTING.md#exclusiones-locales-de-git).
 
+5. Añade a `.env` el token de GitHub del paquete delivery-workflow, que lleva el ciclo de las tareas (ver [AGENTS.md](../AGENTS.md)): un token clásico de tu cuenta con los permisos `repo` y `read:org`, en la línea `FORGE_TOKEN=…`. Comprueba el estado con `/check-status` desde Claude Code.
+
 > [!NOTE]
 > Si el puerto `5432` ya está ocupado en tu máquina (por ejemplo, por otro PostgreSQL), Docker Compose fallará con `port is already allocated`. Fija un puerto libre en `POSTGRES_PORT` dentro de `.env` y usa ese mismo puerto en `DATABASE_URL` y en `EASYOPTICS_TEST_DATABASE_URL`. [compose.yaml](../compose.yaml) enlaza el puerto solo en `127.0.0.1`.
+
+### Paquete delivery-workflow
+
+El paquete está instalado con [APM](https://github.com/microsoft/apm) y fijado en [apm.yml](../apm.yml) (#246). Sus skills y agentes están en `.claude/` dentro del repositorio, así que un clon nuevo no necesita `apm install`. [apm.lock.yaml](../apm.lock.yaml) registra el commit y los hashes de lo instalado, y [.mcp.json](../.mcp.json) configura el servidor MCP `eur-lex` del paquete.
+
+Cambiar la versión del paquete es una tarea propia, con su issue (artículo XII de la constitución):
+
+```bash
+apm install venturars/delivery-workflow#<tag> --target claude
+```
+
+Después de instalar:
+
+- borra el `.gitignore` que crea APM: las exclusiones son locales y `apm_modules/` ya está en ellas ([CONTRIBUTING.md](../CONTRIBUTING.md#exclusiones-locales-de-git));
+- añade a git los ficheros cambiados por nombre.
+
+> [!WARNING]
+> Con APM 0.39.3 y 0.40.1 en Windows, volver a instalar desde el lock (`apm install` o `apm install --frozen`) falla con «Content hash mismatch», aunque el tag no haya cambiado. Después de instalar, APM añade al paquete un `LICENSE` en cada skill y `.apm-pin`, y el hash deja de coincidir con el que guardó. No es un cambio del paquete. Mientras no se corrija, no hace falta volver a instalar: los ficheros de `.claude/` ya están en el repositorio.
 
 ## Base de datos
 

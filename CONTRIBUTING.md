@@ -52,6 +52,9 @@ __pycache__/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+
+# Copia de trabajo de APM (delivery-workflow)
+apm_modules/
 ```
 
 Comprueba que funciona: `git check-ignore -v .env data/prueba` debe mostrar las dos rutas, y `git check-ignore data/sources.manifest.yaml .env.example` no debe mostrar nada.
