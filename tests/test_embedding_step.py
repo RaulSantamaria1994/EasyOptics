@@ -33,7 +33,7 @@ def _simple_pdf(lines: list[tuple[str, int, str]]) -> bytes:
             text_line.replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)")
         )
         stream_parts.append(f"/{font_key} {size} Tf 1 0 0 1 72 {y} Tm ({escaped}) Tj")
-        y -= max(size + 6, 16)
+        y -= max(size + 6, 16) + 12  # a heading is not glued to the text above
     stream_parts.append("ET")
     stream_bytes = "\n".join(stream_parts).encode("latin-1")
 
