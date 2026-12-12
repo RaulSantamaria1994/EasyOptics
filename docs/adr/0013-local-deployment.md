@@ -69,7 +69,7 @@ Se mantiene la opción A del [ADR 0011](0011-data-storage-location.md) mientras 
 - **Bueno:** las consultas y los fragmentos no salen del equipo.
 - **Malo:** EasyOptics solo se puede usar desde la máquina del autor, con PostgreSQL, Ollama y la API en marcha.
 - **Malo:** hay tres piezas que arrancar y actualizar por separado.
-- **Malo:** los documentos fuente siguen teniendo una copia única, riesgo residual que ya recoge el [modelo de amenazas](../security/THREAT-MODEL.md), sección 12.
+- **Malo:** los documentos fuente siguen teniendo una copia única, riesgo residual que ya recoge el [modelo de amenazas](../security/THREAT-MODEL.md), sección 12. Se mitiga con las copias a mano de [COMMANDS.md](../COMMANDS.md#copias-de-seguridad).
 
 ### Confirmación
 
