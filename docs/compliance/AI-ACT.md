@@ -2,13 +2,15 @@
 
 Este análisis no constituye asesoramiento jurídico.
 
-> **Nota (#223, 2026-12-11).** La búsqueda en catálogos, el router y las fichas técnicas de fabricantes son ahora funcionalidades futuras, fuera de la finalidad prevista actual ([INTENDED-PURPOSE.md](../INTENDED-PURPOSE.md), sección 3.1). Lo que este análisis dice de ellas se aplicará cuando se incorporen, y la enmienda que las incorpore lo revisará.
+> **Nota (2026-12-11).** La búsqueda en catálogos, el router y las fichas técnicas de fabricantes son ahora funcionalidades futuras, fuera de la finalidad prevista actual ([INTENDED-PURPOSE.md](../INTENDED-PURPOSE.md), sección 3.1). Lo que este análisis dice de ellas se aplicará cuando se incorporen, y la enmienda que las incorpore lo revisará.
+
+> **Revisión CMP-011 (2026-12-12).** Revisión programada porque F9 fijó el despliegue, las trazas, las métricas y la conservación. Esta revisión no es la puesta en servicio ni un disparador de la sección 8 de [DPIA.md](DPIA.md).
 
 Este documento analiza cómo se aplica el Reglamento de Inteligencia Artificial a EasyOptics con la finalidad descrita en [INTENDED-PURPOSE.md](../INTENDED-PURPOSE.md). Si la finalidad cambia, el análisis deja de valer y hay que rehacerlo (artículo I de la [constitución](../CONSTITUTION.md)).
 
 ## 1. Fuentes
 
-Todas las fuentes se consultaron en EUR-Lex (eur-lex.europa.eu) el 2026-12-03.
+Todas las fuentes se consultaron en EUR-Lex (eur-lex.europa.eu) el 2026-12-12.
 
 | Norma | Identificador | Versión usada |
 |---|---|---|
@@ -26,6 +28,10 @@ Salvo que se diga otra cosa, cada artículo citado en este documento es del Regl
 | ¿Práctica prohibida (artículo 5)? | No | No |
 | ¿Alto riesgo? | No aplica | No por el anexo III. No por el anexo I, porque EasyOptics no es un producto sanitario ([MDR.md](MDR.md)) |
 | Obligaciones | Ninguna | Transparencia (artículo 50.1, 50.2 y 50.5) y alfabetización en IA (artículo 4) |
+
+Esta revisión confirma las conclusiones de F0: el AI Act no clasifica EasyOptics como alto riesgo, ni por el anexo I ni por el anexo III. Los hechos de F9 no reclasifican.
+
+El primer uso profesional sigue bloqueado por las licencias de las fuentes, no por el AI Act. El estado de CMP-019 está en [008-observability-deployment.md](../features/008-observability-deployment.md) (HU-008-06) y en [COPYRIGHT.md](COPYRIGHT.md). El análisis de derechos de autor queda en ese documento.
 
 ## 3. EasyOptics como sistema de IA
 
@@ -46,6 +52,8 @@ EasyOptics integra un modelo de IA de uso general de un tercero (artículo 3.63)
 
 EasyOptics es un proyecto personal, no comercial, de aprendizaje y portfolio ([README](../../README.md)). Nadie lo usa todavía para su finalidad prevista.
 
+Se despliega en la máquina del autor: PostgreSQL en Docker Compose, la API con uv y Ollama en el equipo. La API escucha solo en local ([ADR 0013](../adr/0013-local-deployment.md)). Los modelos se ejecutan en local y las consultas no se envían a un tercero.
+
 - El **artículo 2.8** dice que el reglamento no se aplica a ninguna actividad de investigación, prueba o desarrollo relativa a sistemas de IA antes de su introducción en el mercado o puesta en servicio. Las pruebas en condiciones reales no están cubiertas por esa exclusión.
 - No hay introducción en el mercado porque no hay actividad comercial (artículos 3.9 y 3.10).
 
@@ -54,6 +62,8 @@ EasyOptics es un proyecto personal, no comercial, de aprendizaje y portfolio ([R
 ### 4.3 Situación futura: uso en la práctica profesional del autor
 
 El autor es óptico-optometrista. Si usa EasyOptics en su ejercicio profesional:
+
+El despliegue es el mismo que en la situación actual ([ADR 0013](../adr/0013-local-deployment.md)): máquina del autor, PostgreSQL en Docker Compose, API con uv y Ollama en el equipo, API solo en local.
 
 - Hay **puesta en servicio para uso propio** (artículo 3.11). El autor ha desarrollado el sistema y lo usa con su propio nombre, así que es **proveedor** (artículo 3.3).
 - El uso es profesional, así que el autor es también **responsable del despliegue** (artículo 3.4). La exclusión del artículo 2.10, para personas físicas que usan sistemas de IA en una actividad puramente personal de carácter no profesional, no se aplica.
@@ -114,7 +124,7 @@ EasyOptics no hace ninguna de las dos cosas. **Conclusión:** no es de alto ries
 
 ### 7.1 Transparencia (artículo 50)
 
-- **Interacción con una IA (artículo 50.1).** El proveedor garantiza que el sistema se diseña de forma que las personas sepan que interactúan con un sistema de IA, salvo que resulte evidente para una persona razonablemente informada, atenta y perspicaz. El aviso actual de [INTENDED-PURPOSE.md](../INTENDED-PURPOSE.md) no lo dice expresamente. Se corrige en la issue #18.
+- **Interacción con una IA (artículo 50.1).** El proveedor garantiza que el sistema se diseña de forma que las personas sepan que interactúan con un sistema de IA, salvo que resulte evidente para una persona razonablemente informada, atenta y perspicaz. El aviso actual de [INTENDED-PURPOSE.md](../INTENDED-PURPOSE.md) no lo dice expresamente. Se corrige en ese aviso.
 - **Contenido sintético (artículo 50.2).** Los proveedores de sistemas de IA que generan contenido sintético de texto velan por que la salida esté marcada en un formato legible por máquina y sea detectable como generada de manera artificial. No se aplica cuando el sistema solo apoya la edición estándar o no altera sustancialmente los datos de entrada. Una respuesta de EasyOptics reformula y combina los fragmentos recuperados, así que no encaja con claridad en esa excepción. Por decisión del humano, el proyecto aplica la interpretación prudente y trata el artículo 50.2 como aplicable.
 - **Momento (artículo 50.5).** La información se facilita de manera clara y distinguible, a más tardar en la primera interacción, y cumple los requisitos de accesibilidad aplicables.
 - **No aplica el artículo 50.4.** Se refiere a los responsables del despliegue que publican texto generado para informar al público sobre asuntos de interés público, y EasyOptics no publica nada.
@@ -127,7 +137,7 @@ En la redacción del Ómnibus, los proveedores y responsables del despliegue ado
 
 Las obligaciones del artículo 53 recaen en el proveedor del modelo de uso general, no en EasyOptics. Entre ellas está la de entregar documentación a los proveedores de sistemas que integran el modelo (artículo 53.1.b). Esa documentación es una fuente para la ficha del sistema ([SYSTEM-CARD.md](../SYSTEM-CARD.md)).
 
-De momento, EasyOptics usa un modelo que se ejecuta en local ([ADR 0006](../adr/0006-llm-provider-abstraction.md), decisión provisional). Usarlo en local no cambia el papel del autor: sigue integrando un modelo de un tercero y sería «proveedor posterior» (artículo 3.68, sección 3).
+De momento, EasyOptics usa un modelo que se ejecuta en local ([ADR 0006](../adr/0006-llm-provider-abstraction.md), [ADR 0013](../adr/0013-local-deployment.md)). Usarlo en local no cambia el papel del autor: sigue integrando un modelo de un tercero y sería «proveedor posterior» (artículo 3.68, sección 3).
 
 El **artículo 53.2** dice que las obligaciones del apartado 1, letras a) y b), no se aplican a los proveedores de modelos que se divulguen con una licencia libre y de código abierto que permita el acceso, la utilización, la modificación y la distribución del modelo, y cuyos parámetros, incluidos los pesos, la información sobre la arquitectura y la información sobre el uso del modelo se pongan a disposición del público. La excepción no se aplica a los modelos de uso general con riesgo sistémico. Consulta del artículo en la versión consolidada de 2026-07-27 en EUR-Lex: 2026-12-04. EUR-Lex no muestra una versión consolidada posterior.
 
@@ -148,8 +158,8 @@ La tabla omite las fechas que no afectan a EasyOptics (artículo 113, letras b y
 
 Estos requisitos se aplican antes de la primera puesta en servicio, es decir, antes de cualquier uso profesional.
 
-- **CMP-008.** EasyOptics informa al usuario, de forma clara y distinguible y a más tardar en la primera interacción, de que interactúa con un sistema de IA y de que las respuestas las genera una IA (artículos 50.1 y 50.5). El texto se fija en el aviso de [INTENDED-PURPOSE.md](../INTENDED-PURPOSE.md) mediante la issue #18.
-- **CMP-009.** Cada respuesta generada de la API se marca como generada por IA en un formato legible por máquina (artículo 50.2). La solución técnica se decidió en F5 (#181): un objeto `ai_marking` en el cuerpo JSON de cada respuesta ([004-guideline-qa.md](../features/004-guideline-qa.md)).
+- **CMP-008.** EasyOptics informa al usuario, de forma clara y distinguible y a más tardar en la primera interacción, de que interactúa con un sistema de IA y de que las respuestas las genera una IA (artículos 50.1 y 50.5). El texto se fija en el aviso de [INTENDED-PURPOSE.md](../INTENDED-PURPOSE.md).
+- **CMP-009.** Cada respuesta generada de la API se marca como generada por IA en un formato legible por máquina (artículo 50.2). La solución técnica se decidió en F5: un objeto `ai_marking` en el cuerpo JSON de cada respuesta ([004-guideline-qa.md](../features/004-guideline-qa.md)).
 - **CMP-010.** Antes de la puesta en servicio se documentan en [SYSTEM-CARD.md](../SYSTEM-CARD.md) las capacidades, las limitaciones y los riesgos conocidos del sistema y del modelo elegido, como medida de alfabetización en IA (artículo 4).
 - **CMP-011.** Este análisis y el de protección de datos ([DPIA.md](DPIA.md)) se revisan, en una issue propia, cuando ocurra cualquiera de los disparadores de la sección 10.
 
@@ -169,5 +179,7 @@ Hay que rehacer este análisis si ocurre cualquiera de estas cosas:
 
 - [Finalidad prevista](../INTENDED-PURPOSE.md).
 - [Análisis de protección de datos](DPIA.md).
+- [Análisis de derechos de autor](COPYRIGHT.md).
 - [Ficha del sistema](../SYSTEM-CARD.md).
 - [Análisis de producto sanitario](MDR.md).
+- [Despliegue local](../adr/0013-local-deployment.md).

@@ -2,7 +2,9 @@
 
 Este análisis no constituye asesoramiento jurídico.
 
-> **Nota (#223, 2026-12-11).** La búsqueda en catálogos, el router y las fichas técnicas de fabricantes son ahora funcionalidades futuras, fuera de la finalidad prevista actual ([INTENDED-PURPOSE.md](../INTENDED-PURPOSE.md), sección 3.1). Lo que este análisis dice de ellas se aplicará cuando se incorporen, y la enmienda que las incorpore lo revisará.
+> **Nota (2026-12-11).** La búsqueda en catálogos, el router y las fichas técnicas de fabricantes son ahora funcionalidades futuras, fuera de la finalidad prevista actual ([INTENDED-PURPOSE.md](../INTENDED-PURPOSE.md), sección 3.1). Lo que este análisis dice de ellas se aplicará cuando se incorporen, y la enmienda que las incorpore lo revisará.
+
+> **Revisión CMP-011 (2026-12-12).** Revisión programada porque F9 fijó el despliegue, las trazas, las métricas y la conservación. Esta revisión no es la puesta en servicio ni un disparador de la sección 8.
 
 Este documento decide si EasyOptics necesita una evaluación de impacto relativa a la protección de datos (DPIA, o EIPD en la terminología de la AEPD). No es una DPIA completa: es el análisis previo que justifica por qué no hace falta en las situaciones descritas, y qué cambios obligarían a hacerla.
 
@@ -10,9 +12,9 @@ Este documento decide si EasyOptics necesita una evaluación de impacto relativa
 
 | Fuente | Identificador | Versión usada | Consulta |
 |---|---|---|---|
-| Reglamento (UE) 2016/679 (Reglamento General de Protección de Datos, RGPD) | CELEX 32016R0679 | Versión consolidada de 2016-05-04, CELEX 02016R0679-20160504. EUR-Lex no muestra ningún acto que lo modifique | EUR-Lex, 2026-12-03 |
-| Decisión de Ejecución (UE) 2023/1795 de la Comisión, relativa a la adecuación del Marco de Privacidad de Datos UE-EE. UU. | CELEX 32023D1795, ELI `http://data.europa.eu/eli/dec_impl/2023/1795/oj` | Texto publicado. EUR-Lex la muestra en vigor | EUR-Lex, 2026-12-03 |
-| AEPD, «Listas de tipos de tratamientos de datos que requieren evaluación de impacto relativa a protección de datos (art 35.4)» | `https://www.aepd.es/documento/listas-dpia-es-35-4.pdf` | El documento no indica fecha | Web de la AEPD, 2026-12-03 |
+| Reglamento (UE) 2016/679 (Reglamento General de Protección de Datos, RGPD) | CELEX 32016R0679 | Versión consolidada de 2016-05-04, CELEX 02016R0679-20160504. EUR-Lex no muestra ningún acto que lo modifique | 2026-12-12 |
+| Decisión de Ejecución (UE) 2023/1795 de la Comisión, relativa a la adecuación del Marco de Privacidad de Datos UE-EE. UU. | CELEX 32023D1795 | En vigor. Versión consolidada de 2023-09-20, CELEX 02023D1795-20230920, ELI `http://data.europa.eu/eli/dec_impl/2023/1795/2023-09-20` | 2026-12-12 |
+| AEPD, «Listas de tipos de tratamientos de datos que requieren evaluación de impacto relativa a protección de datos (art 35.4)» | `https://www.aepd.es/documento/listas-dpia-es-35-4.pdf` | El documento no indica fecha | 2026-12-12 |
 
 Salvo que se diga otra cosa, cada artículo citado en este documento es del RGPD.
 
@@ -21,10 +23,15 @@ Salvo que se diga otra cosa, cada artículo citado en este documento es del RGPD
 Los ha confirmado el humano o los fijan los documentos del proyecto:
 
 - **Usuario:** un único usuario, el autor del proyecto. Nadie más usa EasyOptics.
-- **Datos guardados:** EasyOptics no guarda datos personales.
+- **Datos guardados:** EasyOptics no guarda datos personales. Las trazas de más abajo son metadatos de la petición, sin el texto de la pregunta ni de la respuesta.
 - **Datos de pacientes:** está prohibido introducirlos. Los datos identificativos que escriba el usuario se detectan y no se guardan ni se registran (CMP-005 de [INTENDED-PURPOSE.md](../INTENDED-PURPOSE.md) y artículo VI de la [constitución](../CONSTITUTION.md)).
 - **Contenido del corpus y del catálogo:** guías clínicas, fichas técnicas y catálogos de productos. No contienen datos de pacientes.
-- **Modelos:** de momento, el LLM, el modelo de embeddings y el reranker se ejecutan en local, en la máquina del autor (decisión del humano en #29 y #31, [ADR 0006](../adr/0006-llm-provider-abstraction.md)). Si en el futuro se usa un proveedor externo, estará establecido en la Unión Europea o en Estados Unidos.
+- **Modelos:** de momento, el LLM, el modelo de embeddings y el reranker se ejecutan en local, en la máquina del autor (decisión del humano, [ADR 0006](../adr/0006-llm-provider-abstraction.md)). Si en el futuro se usa un proveedor externo, estará establecido en la Unión Europea o en Estados Unidos.
+- **Despliegue:** máquina del autor, PostgreSQL en Docker Compose, API con uv y Ollama en el equipo. La API no está expuesta: escucha en `127.0.0.1` ([ADR 0013](../adr/0013-local-deployment.md)).
+- **Trazas:** metadatos de cada consulta en `data/traces/queries.jsonl` (código propio, un objeto JSON por línea). Finalidad: reconstruir qué produjo una respuesta (SEC-008). Conservación: hasta borrado a mano, sin caducidad ni rotación. Campos que se guardan: `recorded_at` y `status`; en peticiones que no son HTTP 422, además tipo de respuesta, motivo de abstención, fuentes recuperadas sin `content`, versiones de los modelos cuando se usaron, tokens de generación y latencia de `retrieval` y `generation`. Campos que no se guardan: texto de la pregunta, texto de la respuesta, secretos, direcciones IP ni otros identificadores.
+- **Métricas:** derivadas de esas trazas con [query_metrics.py](../../scripts/query_metrics.py), que no guarda ni envía el resultado. Misma conservación.
+- **Copias de seguridad:** a mano en disco externo, sin `.env` ni `data/traces/` ([COMMANDS.md](../COMMANDS.md)).
+- **Medidas de seguridad de esos registros:** máquina del autor; API en `127.0.0.1`; trazas solo en local y sin envío a un servicio externo; copias de seguridad sin `data/traces/` ni `.env`; modelos en local, sin transferencia internacional de consultas.
 
 ## 3. Qué datos personales podrían tratarse
 
@@ -81,9 +88,13 @@ Se cumple como máximo un criterio (el 10). Con un solo criterio, la lista de la
 
 **Conclusión:** con los hechos de la sección 2, en la situación futura tampoco hace falta una DPIA.
 
+Esta revisión confirma las conclusiones de F0: con la finalidad y los hechos actuales la DPIA no es obligatoria en la situación de desarrollo personal ni en la de uso profesional del autor. Los hechos de F9 no reclasifican.
+
+El primer uso profesional sigue bloqueado por las licencias de las fuentes, no por la DPIA. El estado de CMP-019 está en [008-observability-deployment.md](../features/008-observability-deployment.md) (HU-008-06) y en [COPYRIGHT.md](COPYRIGHT.md). El análisis de derechos de autor queda en ese documento.
+
 ## 6. Proveedor de LLM y transferencias internacionales
 
-**Situación con modelos locales.** Mientras los modelos se ejecuten en la máquina del autor, las consultas no se envían a ningún tercero y no hay transferencia internacional. Esta sección se aplica si se pasa a un proveedor externo de LLM o de embeddings.
+**Situación con modelos locales.** Mientras los modelos se ejecuten en la máquina del autor, las consultas no se envían a ningún tercero y no hay transferencia internacional. Las trazas tampoco se envían a un servicio externo. Esta sección se aplica si se pasa a un proveedor externo de LLM o de embeddings.
 
 Con un proveedor externo, las consultas se enviarían a ese proveedor. Si una consulta contuviera datos personales, enviarla a un proveedor fuera de la Unión sería una transferencia internacional.
 
@@ -118,5 +129,8 @@ Hay que rehacer este análisis, y probablemente hacer una DPIA completa, si ocur
 
 - [Finalidad prevista](../INTENDED-PURPOSE.md).
 - [Análisis del AI Act](AI-ACT.md).
+- [Análisis de derechos de autor](COPYRIGHT.md).
 - [Ficha del sistema](../SYSTEM-CARD.md).
 - [Modelo de amenazas](../security/THREAT-MODEL.md).
+- [Despliegue local](../adr/0013-local-deployment.md).
+- [Observabilidad y despliegue](../features/008-observability-deployment.md).
