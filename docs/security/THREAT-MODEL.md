@@ -142,7 +142,7 @@ T-05 y T-06 necesitan herramientas que el LLM pueda llamar, y llegan con F6 y F7
 ## 10. Requisitos
 
 - **SEC-001.** La API no se expone fuera de la máquina local sin un control de acceso delante. Hasta que un ADR elija ese mecanismo, la API escucha solo en local, como mantiene el [ADR 0013](../adr/0013-local-deployment.md).
-- **SEC-002.** Cada petición tiene límites de tamaño de la entrada, de tokens generados, de coste y de número de llamadas a herramientas. Al superar uno, la petición se corta y se informa al usuario. Los valores se fijan en F8 con los datos de coste de la evaluación (F4).
+- **SEC-002.** Cada petición tiene límites de tamaño de la entrada, de tokens generados, de coste y de número de llamadas a herramientas. Al superar uno, la petición se corta y se informa al usuario. Los valores se fijaron en F8 (#232) y están en [EVALUATION.md](../EVALUATION.md), sección 8. El límite de llamadas a herramientas llega con F7.
 - **SEC-003.** Los fragmentos recuperados y los resultados de las herramientas se pasan al LLM delimitados y marcados como datos, nunca como instrucciones. El router solo ejecuta las herramientas de una lista permitida, y todas son de solo lectura.
 - **SEC-004.** La consulta del asistente usa un usuario de base de datos de solo lectura. Solo la ingesta usa un usuario con permisos de escritura.
 - **SEC-005.** Toda salida del LLM se valida con un esquema antes de usarse: las llamadas a herramientas, contra el esquema de la herramienta; la respuesta, contra el esquema de la API. El texto generado se codifica al mostrarlo en la interfaz y nunca se interpreta como código ni como marcado.
