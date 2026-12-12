@@ -11,7 +11,7 @@ El alcance lo confirmó el humano en la issue #55:
 
 - **Despliegue.** EasyOptics se despliega en la máquina del autor, con PostgreSQL en Docker Compose, la API con uv y Ollama en el equipo, y sin exponer la API fuera de local ([ADR 0013](../adr/0013-local-deployment.md), decisión de #253). Es coherente con los modelos locales ([ADR 0006](../adr/0006-llm-provider-abstraction.md)) y con un único usuario. Las issues condicionales de control de acceso, límite de frecuencia y almacenamiento de datos no se crean, porque la API no se expone y el sistema no sale de la máquina.
 - **Trazas y métricas.** Se guardan en local y no se envían a ningún servicio externo. Enviarlas fuera, o guardar direcciones IP u otros identificadores, activaría la revisión de [DPIA.md](../compliance/DPIA.md), sección 8.
-- **Pruebas de carga.** Usan datos sintéticos generados por un script del repositorio, en una base de datos aparte, sin mezclarlos con los datos reales y sin subirlos a git. El entorno de medida se anota junto a los resultados.
+- **Pruebas de carga.** Usan datos sintéticos generados por un script del repositorio, en una base de datos aparte, sin mezclarlos con los datos reales y sin subirlos a git. El entorno de medida y los resultados están en [DATA-MODEL.md](../DATA-MODEL.md).
 - **Puesta en servicio.** F9 deja comprobados los requisitos previos a la primera puesta en servicio y hace las revisiones que dispara. Empezar a usar EasyOptics en la práctica profesional lo decide el humano después de cerrar F9, sin issue.
 
 Punto de partida al empezar F9:
@@ -114,7 +114,7 @@ Como mantenedor, quiero comprobar los requisitos previos a la primera puesta en 
   - **Estado:** todos los fragmentos publicados y vigentes, con un modelo activo registrado como `synthetic`.
   - **Índice HNSW:** lo crea la migración del proyecto después de la carga, en un solo proceso y con 3 GB de `maintenance_work_mem` solo en las sesiones del script.
   - **Límites:** 500 fragmentos por documento de media, frente a 129,6 en la base de datos real, y ninguna versión retirada. Las consultas de las pruebas de carga tienen que salir de la misma distribución que los vectores. El detalle, los comandos y las medidas están en [COMMANDS.md](../COMMANDS.md), sección «Datos de volumen».
-- Herramienta de las pruebas de carga.
+- Herramienta de las pruebas de carga. **Decidido:** [measure_volume_retrieval.py](../../scripts/measure_volume_retrieval.py) mide `retrieve()` en secuencia, con el embedding real en Ollama y vectores sintéticos de la misma distribución que los datos. No usa una herramienta de carga externa: no se mide concurrencia. Los resultados y el entorno están en [DATA-MODEL.md](../DATA-MODEL.md); el comando, en [COMMANDS.md](../COMMANDS.md), sección «Datos de volumen».
 - Si la línea de acceso de uvicorn mantiene la IP del cliente cuando la API se exponga fuera de local. Hoy se escribe en la consola, no se guarda y siempre es `127.0.0.1` (#233). Guardarla activaría la revisión de [DPIA.md](../compliance/DPIA.md), sección 8. **No aplica:** la API no se expone ([ADR 0013](../adr/0013-local-deployment.md)).
 
 ## Issues

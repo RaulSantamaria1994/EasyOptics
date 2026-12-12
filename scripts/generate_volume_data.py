@@ -38,6 +38,8 @@ from alembic.config import Config
 from sqlalchemy.engine import URL, make_url
 from sqlalchemy.exc import ArgumentError
 
+from easyoptics.bootstrap import QUERY_DB_ENV_VAR
+
 VOLUME_URL_VAR = "EASYOPTICS_VOLUME_DATABASE_URL"
 DATABASE_URL_VAR = "DATABASE_URL"
 TEST_DATABASE_URL_VAR = "EASYOPTICS_TEST_DATABASE_URL"
@@ -711,8 +713,8 @@ def run(documents: int, chunks: int, seed: int, env: Mapping[str, str]) -> int:
     return 0
 
 
-def _redact(message: str, env: Mapping[str, str]) -> str:
-    """Remove the URLs and their passwords from an error message (RNF-02)."""
+def redact(message: str, env: Mapping[str, str]) -> str:
+    """Remove the URLs, their passwords and query-role secrets (RNF-02)."""
     secrets: list[str] = []
     for variable in (VOLUME_URL_VAR, DATABASE_URL_VAR, TEST_DATABASE_URL_VAR):
         url_text = env.get(variable)
@@ -725,9 +727,17 @@ def _redact(message: str, env: Mapping[str, str]) -> str:
             password = None
         if password:
             secrets.append(password)
+    query_password = env.get(QUERY_DB_ENV_VAR)
+    if query_password:
+        secrets.append(query_password)
     for secret in secrets:
         message = message.replace(secret, "***")
     return message
+
+
+def _redact(message: str, env: Mapping[str, str]) -> str:
+    """Backward-compatible alias for :func:`redact`."""
+    return redact(message, env)
 
 
 def build_parser() -> argparse.ArgumentParser:
