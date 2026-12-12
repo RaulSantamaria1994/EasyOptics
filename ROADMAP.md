@@ -15,7 +15,7 @@ El estado del proyecto vive en este archivo y en GitHub (issues, PRs y milestone
 | F4 Evaluación | [F4 Evaluación](https://github.com/RaulSantamaria1994/EasyOptics/milestone/5) | Completada |
 | F5 RAG de guías | [F5 RAG de guías](https://github.com/RaulSantamaria1994/EasyOptics/milestone/6) | Completada |
 | F8 Guardrails y seguridad | [F8 Guardrails](https://github.com/RaulSantamaria1994/EasyOptics/milestone/9) | Completada |
-| F9 Observabilidad y despliegue | [F9 Observabilidad](https://github.com/RaulSantamaria1994/EasyOptics/milestone/10) | En curso |
+| F9 Observabilidad y despliegue | [F9 Observabilidad](https://github.com/RaulSantamaria1994/EasyOptics/milestone/10) | Completada |
 | F6 Catálogos de productos | [F6 Catálogos (futuro)](https://github.com/RaulSantamaria1994/EasyOptics/milestone/7) | Futura |
 | F7 Router | [F7 Router (futuro)](https://github.com/RaulSantamaria1994/EasyOptics/milestone/8) | Futura |
 
@@ -192,12 +192,20 @@ Además de su criterio propio, ninguna fase se cierra hasta que:
 
 - **Objetivo:** operar el sistema con visibilidad y comprobar que cumple los objetivos de volumen.
 - **Entregables:**
-  - Trazas.
-  - Métricas.
-  - Pruebas de carga contra los objetivos del corpus y de la recuperación de `docs/DATA-MODEL.md` (NFR-003, NFR-004 y NFR-006).
-  - Despliegue.
+  - Documento de funcionalidad 008 revisado al empezar la fase (#251).
+  - ADR 0013 del despliegue en local (#253).
+  - Revisión del modelo de amenazas por el disparador del despliegue (#254).
+  - Trazas (#255).
+  - Métricas (#256).
+  - Datos sintéticos de volumen (#257).
+  - Pruebas de carga (#258): NFR-003, NFR-004 y NFR-006 cumplidos con la medida de 2026-12-12, en 5 pasadas de carga, no de evaluación ([docs/DATA-MODEL.md](docs/DATA-MODEL.md)).
+  - Despliegue según el ADR 0013 (#259).
+  - Ficha del sistema (#260).
+  - Comprobación previa a la puesta en servicio (#261): CMP-008 y CMP-009 cumplen; CMP-019 no.
+  - Revisión de los análisis del AI Act y de protección de datos (CMP-011, #262).
 - **Criterio de salida:** hay trazas y métricas, las pruebas de carga cumplen NFR-003, NFR-004 y NFR-006 de `docs/DATA-MODEL.md` y el sistema está desplegado.
-- **Estado:** En curso.
+- **Estado:** Completada el 2026-12-12 (#263).
+- El primer uso profesional sigue bloqueado por CMP-019, no por el criterio de salida de F9.
 
 ## Preguntas pendientes
 
