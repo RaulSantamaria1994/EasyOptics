@@ -101,6 +101,12 @@ Como mantenedor, quiero comprobar los requisitos previos a la primera puesta en 
 - [ ] El listado de fuentes no comerciales de 002 no muestra ninguna con contenido publicado, salvo las que tienen permiso o un análisis aprobado (CMP-019).
 - [ ] El análisis del AI Act y el de protección de datos se revisan en su propia issue (CMP-011).
 
+**Resultado de la comprobación previa a la puesta en servicio (2026-12-12):**
+
+- **CMP-008.** Cumple.
+- **CMP-009.** Cumple.
+- **CMP-019.** No cumple: hay 25 fuentes no comerciales con contenido publicado y 0 con permiso. No se ejecutó `retire`.
+
 ## Decisiones que se toman en la fase
 
 - Destino y forma del despliegue, y si la API se expone fuera de local. **Decidido en el [ADR 0013](../adr/0013-local-deployment.md):** en la máquina del autor, con PostgreSQL en Docker Compose, la API con uv y Ollama en el equipo, sin exponer la API. Los datos siguen en la carpeta local `data/`.
@@ -136,7 +142,7 @@ Se crean en GitHub al empezar F9, en su milestone. Las marcadas como «condition
 | 9 | Add access control and rate limiting (conditional) | feat | **No se crea.** Control de acceso y límite de frecuencia delante de la API, con tests | HU-008-05 | 3 |
 | 10 | Add data storage evolution ADR (conditional) | docs | **No se crea.** ADR nuevo sobre el almacenamiento de datos ([ADR 0011](../adr/0011-data-storage-location.md)) | HU-008-01 | 2 |
 | 11 | Complete the system card | docs | [SYSTEM-CARD.md](../SYSTEM-CARD.md) con capacidades, limitaciones, riesgos y resultados de la evaluación | HU-008-06 | 7 |
-| 12 | Check pre-service requirements | docs | Comprobación de CMP-008, CMP-009 y CMP-019, con el resultado en la issue | HU-008-06 | 11 |
+| 12 | Check pre-service requirements | docs | Comprobación de CMP-008, CMP-009 y CMP-019, con el resultado en HU-008-06 | HU-008-06 | 11 |
 | 13 | Review AI Act and data protection analyses | docs | Revisión de [AI-ACT.md](../compliance/AI-ACT.md) y [DPIA.md](../compliance/DPIA.md) antes de la puesta en servicio (CMP-011) | HU-008-06 | 12 |
 | 14 | Close phase F9 in roadmap | docs | Comprobar el criterio de salida de F9 y actualizar ROADMAP.md | Todas | 5, 8 y 13 |
 
