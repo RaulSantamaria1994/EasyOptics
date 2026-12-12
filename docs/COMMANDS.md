@@ -629,6 +629,202 @@ La única escritura es el estado de `document_version` en el segundo estado: mar
 
 Usa `check_target` del generador: solo se conecta a una base de datos cuyo nombre termina en `_volume` y es distinta de la real y de la de tests. Los resultados de la medida del 2026-12-12 están en [DATA-MODEL.md](DATA-MODEL.md).
 
+## Despliegue
+
+EasyOptics se despliega en la máquina del autor y sin exponer la API: PostgreSQL en Docker Compose, la API con uv y Ollama en el equipo ([ADR 0013](adr/0013-local-deployment.md)). Los comandos de esta sección y de «Copias de seguridad» son para Windows PowerShell 5.1 y se ejecutan en la raíz del clon que tiene el `.env`. Los secretos solo están en ese archivo (SEC-010).
+
+### Arrancar
+
+La primera vez, completa antes [Instalación](#instalación) y [Base de datos](#base-de-datos).
+
+1. Arranca PostgreSQL: `docker compose up -d --wait`.
+2. Comprueba que Ollama está en marcha y escucha solo en local ([Modelos locales](#modelos-locales-ollama)).
+3. Arranca la API a mano en su propia terminal ([Arranque](#arranque)).
+4. En otra terminal, comprueba que la API responde `ok`:
+
+   ```powershell
+   Invoke-RestMethod http://127.0.0.1:8000/health
+   ```
+
+   `/health` no consulta la base de datos ni Ollama. Para comprobar las tres piezas, haz una pregunta ([Consultar la API](#consultar-la-api)).
+
+La API no arranca sola con el equipo. PostgreSQL vuelve a arrancar con Docker si el contenedor no se paró a mano (`restart: unless-stopped` en [compose.yaml](../compose.yaml)).
+
+### Comprobar dónde escucha
+
+Con las tres piezas en marcha. Si cambiaste `EASYOPTICS_API_PORT`, `POSTGRES_PORT` o `EASYOPTICS_OLLAMA_PORT` en `.env`, usa tus puertos:
+
+```powershell
+Get-NetTCPConnection -State Listen -LocalPort 8000,5432,11434 | Select-Object LocalAddress,LocalPort
+```
+
+Cada puerto tiene que aparecer solo con la dirección `127.0.0.1` (SEC-001, SEC-013). [Get-NetTCPConnection](https://learn.microsoft.com/en-us/powershell/module/nettcpip/get-nettcpconnection) muestra también las direcciones IPv6. Si aparece `0.0.0.0` o `::`, para esa pieza y corrige su configuración.
+
+Si falta un puerto en la lista, esa pieza no está en marcha. Si no escucha ninguno, el comando da un error `ObjectNotFound`: ninguna de las tres piezas está en marcha.
+
+Al desplegar, comprueba además desde otro equipo de la red que `http://<IP del equipo>:11434/` no responde (T-17 del [modelo de amenazas](security/THREAT-MODEL.md)).
+
+### Parar
+
+1. Pulsa `Ctrl+C` en la terminal de la API.
+2. Cierra Ollama desde el icono de la bandeja del sistema (*Quit Ollama*).
+3. Para PostgreSQL conservando los datos:
+
+   ```powershell
+   docker compose down
+   ```
+
+> [!WARNING]
+> No añadas `-v`: borra el volumen con la base de datos.
+
+### Actualizar
+
+El despliegue sigue la rama `staging`.
+
+1. Para la API con `Ctrl+C`. PostgreSQL sigue en marcha.
+2. [Haz una copia](#hacer-una-copia) y [compruébala](#comprobar-una-copia).
+3. Mira si hay variables nuevas en `.env.example` y añádelas a tu `.env`. El comando no lee `.env`:
+
+   ```powershell
+   git switch staging
+   git fetch origin staging
+   git diff HEAD origin/staging -- .env.example
+   ```
+
+4. Trae los cambios y actualiza las dependencias y el contenedor:
+
+   ```powershell
+   git merge --ff-only origin/staging
+   uv sync --locked
+   docker compose up -d --wait
+   ```
+
+5. Aplica las migraciones: `uv run --env-file .env alembic upgrade head`.
+6. Si un ADR ha cambiado un modelo, descárgalo con `ollama pull <modelo>`. Los que usa la API son `qwen3:14b-q4_K_M` ([ADR 0012](adr/0012-local-model-runtime-and-models.md)) y `bge-m3:567m` ([ADR 0003](adr/0003-multilingual-embedding-model.md)). Un modelo de embeddings nuevo exige además los pasos del subcomando 7 de [Ingesta del corpus](#ingesta-del-corpus).
+7. Arranca la API y compruébala como en [Arrancar](#arrancar).
+
+Si un comando falla, no sigas con el siguiente. Cambiar de modelo, de versión de Ollama o de versión mayor de PostgreSQL es una tarea propia.
+
+## Copias de seguridad
+
+Las copias se hacen a mano, en un disco externo. Cada una es una carpeta con fecha que contiene un volcado de la base de datos (`easyoptics.dump`) y los archivos de `data/`.
+
+- **Cuándo:** después de cada cambio del corpus (ingesta, revisión, publicación, retirada o embeddings) y antes de cada actualización.
+- **Cuántas:** se guardan las dos últimas copias comprobadas. Las anteriores se borran a mano.
+- **Qué queda fuera:**
+  - `.env`, porque son secretos (SEC-010). Se rehace desde [.env.example](../.env.example).
+  - `data/traces/`, que no hace falta para recuperar el sistema.
+  - Los roles de PostgreSQL, que `pg_dump` no incluye. Los crea [10-create-roles.sh](../docker/initdb/10-create-roles.sh) con las contraseñas del `.env` actual. No uses `pg_dumpall`: guarda también los roles, con sus contraseñas salvo que se le indique lo contrario.
+  - Las bases de datos de tests y de volumen, que se pueden volver a generar.
+- **Cifrado:** no se exige cifrar el disco. Los documentos fuente son públicos y la copia no lleva secretos ni consultas.
+
+Los comandos se conectan desde dentro del contenedor, donde la imagen de PostgreSQL no pide contraseña, y `-w` impide que la pidan. Mantén las comillas simples: PowerShell 5.1 parte los argumentos que llevan comillas dobles dentro. El volcado sale del contenedor con `docker compose cp`, sin pasar por `>`, que lo corrompería.
+
+Después de cada comando de Docker, comprueba que `$LASTEXITCODE` es `0`. En robocopy, `8` o más es un fallo. Si algo falla, esa copia no vale.
+
+### Hacer una copia
+
+Con PostgreSQL en marcha y sin ninguna ingesta ni migración a medias, para que la base de datos y `data/` correspondan al mismo momento. Cambia `E:\EasyOptics` por la carpeta de tu disco externo:
+
+```powershell
+$dest = "E:\EasyOptics\$(Get-Date -Format yyyy-MM-dd-HHmm)"
+New-Item -ItemType Directory $dest | Out-Null
+docker compose exec -T db sh -c 'pg_dump -w -U $POSTGRES_USER -d $POSTGRES_DB -Fc -f /tmp/easyoptics.dump'
+docker compose cp db:/tmp/easyoptics.dump "$dest\easyoptics.dump"
+docker compose exec -T db rm /tmp/easyoptics.dump
+robocopy data "$dest\data" /E /R:2 /W:5 /XD "$PWD\data\traces"
+```
+
+### Comprobar una copia
+
+Restaura el volcado del disco externo en una base de datos temporal, `easyoptics_restore_check`, y la compara con la real, de la que solo lee. Hazlo justo después de la copia, antes de cambiar el corpus. En una terminal nueva, vuelve a dar a `$dest` la carpeta de la copia.
+
+1. Restaura en la base de datos temporal:
+
+   ```powershell
+   docker compose cp "$dest\easyoptics.dump" db:/tmp/restore.dump
+   docker compose exec -T db sh -c 'createdb -w -U $POSTGRES_USER -T template0 easyoptics_restore_check'
+   docker compose exec -T db sh -c 'pg_restore -w -U $POSTGRES_USER -d easyoptics_restore_check --single-transaction /tmp/restore.dump'
+   ```
+
+   No añadas `--create`: restauraría sobre la base de datos real. Si `createdb` falla porque la temporal ya existe de una prueba anterior, bórrala con el `dropdb` del paso 4 y repite.
+
+2. Compara la versión de las migraciones, los recuentos y el índice HNSW:
+
+   ```powershell
+   [Console]::InputEncoding = New-Object System.Text.UTF8Encoding $false
+   $sql = 'SELECT ''alembic_version '' || version_num FROM alembic_version
+   UNION ALL SELECT ''source '' || count(*) FROM source
+   UNION ALL SELECT ''document_version '' || status || '' '' || count(*) FROM document_version GROUP BY status
+   UNION ALL SELECT ''chunk '' || count(*) FROM chunk
+   UNION ALL SELECT ''embedding_model '' || count(*) FROM embedding_model
+   UNION ALL SELECT ''chunk_embedding '' || count(*) FROM chunk_embedding
+   UNION ALL SELECT ''index '' || indexname FROM pg_indexes WHERE indexname LIKE ''ix_chunk_embedding_hnsw_model_%''
+   ORDER BY 1;'
+   $real = $sql | docker compose exec -T db sh -c 'psql -X -w -At -v ON_ERROR_STOP=1 -U $POSTGRES_USER -d $POSTGRES_DB'
+   $copy = $sql | docker compose exec -T db sh -c 'psql -X -w -At -v ON_ERROR_STOP=1 -U $POSTGRES_USER -d easyoptics_restore_check'
+   $copy
+   Compare-Object $real $copy
+   'SELECT count(*) FROM chunk;' | docker compose exec -T db psql -X -w -At -U easyoptics_query -d easyoptics_restore_check
+   ```
+
+   `$copy` muestra los datos de la copia. `Compare-Object` no tiene que escribir nada. La última línea da el número de fragmentos y comprueba que el rol de consulta conserva su permiso de lectura. La primera línea evita que PowerShell añada una marca BOM al SQL si la consola usa UTF-8.
+
+3. Compara los archivos de `data/` por su hash. Tampoco tiene que escribir nada:
+
+   ```powershell
+   $source = Get-ChildItem data -Recurse -File | Where-Object { $_.FullName -notlike '*\data\traces\*' } | Get-FileHash
+   $copied = Get-ChildItem "$dest\data" -Recurse -File | Get-FileHash
+   Compare-Object $source $copied -Property Hash
+   ```
+
+4. Borra la base de datos temporal y el volcado del contenedor:
+
+   ```powershell
+   docker compose exec -T db sh -c 'dropdb -w -U $POSTGRES_USER easyoptics_restore_check'
+   docker compose exec -T db rm /tmp/restore.dump
+   ```
+
+### Recuperar desde una copia
+
+> [!WARNING]
+> Este procedimiento borra la base de datos actual y la sustituye por la de la copia. Lo ejecuta solo el humano, con una copia ya comprobada. Si la base de datos actual aún se puede leer, haz antes otra copia.
+
+1. Para la API y cualquier ingesta.
+2. En un equipo nuevo o con el volumen vacío, completa [Instalación](#instalación) y ejecuta `docker compose up -d --wait`, que crea los roles. `POSTGRES_USER` y `POSTGRES_DB` tienen que ser los de la copia; las contraseñas pueden ser nuevas.
+3. Con `$dest` en la carpeta de la copia, mira esos dos nombres en el volcado: `dbname` está en la cabecera, y el propietario, al final de cada línea.
+
+   ```powershell
+   docker compose cp "$dest\easyoptics.dump" db:/tmp/restore.dump
+   docker compose exec -T db pg_restore --list /tmp/restore.dump
+   ```
+
+4. Sustituye la base de datos y calcula las estadísticas del planificador, que el volcado no incluye:
+
+   ```powershell
+   docker compose exec -T db sh -c 'pg_restore -w -U $POSTGRES_USER -d postgres --clean --if-exists --create --exit-on-error /tmp/restore.dump'
+   docker compose exec -T db sh -c 'vacuumdb -w -U $POSTGRES_USER -d $POSTGRES_DB --analyze-only'
+   docker compose exec -T db rm /tmp/restore.dump
+   ```
+
+   `--create` recupera también los permisos de la propia base de datos, que solo deja conectarse a los dos roles de la aplicación.
+
+5. Recupera los archivos de `data/`. El manifiesto no se copia, porque vale el de git:
+
+   ```powershell
+   robocopy "$dest\data" data /E /R:2 /W:5 /XF sources.manifest.yaml
+   ```
+
+6. Aplica las migraciones, por si el código es más nuevo que la copia, y arranca como en [Arrancar](#arrancar).
+
+### Fuentes de las opciones
+
+Consultadas el 2026-12-12:
+
+- PostgreSQL 16: [pg_dump](https://www.postgresql.org/docs/16/app-pgdump.html), [pg_restore](https://www.postgresql.org/docs/16/app-pgrestore.html), [pg_dumpall](https://www.postgresql.org/docs/16/app-pg-dumpall.html), [createdb](https://www.postgresql.org/docs/16/app-createdb.html), [dropdb](https://www.postgresql.org/docs/16/app-dropdb.html), [vacuumdb](https://www.postgresql.org/docs/16/app-vacuumdb.html) y [psql](https://www.postgresql.org/docs/16/app-psql.html).
+- Docker: [docker compose cp](https://docs.docker.com/reference/cli/docker/compose/cp/) e [imagen postgres](https://hub.docker.com/_/postgres).
+- Microsoft Learn: [robocopy](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/robocopy).
+
 ## Arranque
 
 Arranca la API FastAPI mínima con el script definido en [pyproject.toml](../pyproject.toml) y la configuración leída del entorno desde [bootstrap.py](../src/easyoptics/bootstrap.py):
