@@ -19,6 +19,7 @@ from easyoptics.application.answer_evaluation import (
 from easyoptics.application.answering import (
     ANSWER_PROMPT_VERSION,
     AnswerQuestionUseCase,
+    build_api_traced_question_answerer,
     load_answer_prompt,
 )
 from easyoptics.application.embeddings import (
@@ -80,6 +81,7 @@ from easyoptics.infrastructure.corpus_validation_repository import (
 from easyoptics.infrastructure.embedding_repository import PostgresEmbeddingRepository
 from easyoptics.infrastructure.git_fingerprint import GitInputFingerprinter
 from easyoptics.infrastructure.golden_dataset import load_golden_dataset
+from easyoptics.infrastructure.jsonl_query_trace_recorder import JsonlQueryTraceRecorder
 from easyoptics.infrastructure.lexical_retriever import (
     DEFAULT_QUESTION_TS_CONFIG,
     PostgresLexicalRetriever,
@@ -154,10 +156,17 @@ def load_api_settings(environ: Mapping[str, str] = os.environ) -> ApiSettings:
 
 
 def api_server_config(
-    settings: ApiSettings, answerer: QuestionAnswerer
+    settings: ApiSettings,
+    answerer: QuestionAnswerer,
+    *,
+    record_rejected_request: Callable[[], None] | None = None,
 ) -> uvicorn.Config:
     """Build the server configuration for the API."""
-    return uvicorn.Config(create_app(answerer), host=settings.host, port=settings.port)
+    return uvicorn.Config(
+        create_app(answerer, record_rejected_request=record_rejected_request),
+        host=settings.host,
+        port=settings.port,
+    )
 
 
 def build_answer_use_case(
@@ -189,10 +198,43 @@ def build_answer_use_case(
     )
 
 
+def build_api_question_answerer(
+    environ: Mapping[str, str] = os.environ,
+) -> tuple[QuestionAnswerer, Callable[[], None]]:
+    """Wire the traced API answerer and the HTTP 422 trace callback."""
+    engine = create_engine(load_query_database_url(environ), pool_pre_ping=True)
+    embedding_model = build_embedding_model_from_env(environ)
+    if embedding_model is None:
+        raise SystemExit(
+            f"{EMBEDDING_MODEL_VAR} is not set. Copy .env.example to .env and "
+            "fill it in."
+        )
+    retriever = build_vector_retriever(
+        engine, embedding_model=embedding_model, use_active_model=True
+    )
+    recorder = JsonlQueryTraceRecorder(Path("data/traces"))
+    return build_api_traced_question_answerer(
+        recorder,
+        retriever,
+        build_llm_client(environ),
+        personal_data_detector=PatternPersonalDataDetector(),
+        out_of_scope_detector=RuleOutOfScopeDetector(),
+        injection_detector=RuleInjectionDetector(),
+        embedding_info=embedding_model.model_info,
+    )
+
+
 def serve_api() -> None:
     """Run the API: the `easyoptics-api` command."""
     settings = load_api_settings()
-    uvicorn.Server(api_server_config(settings, build_answer_use_case())).run()
+    answerer, record_rejected = build_api_question_answerer()
+    uvicorn.Server(
+        api_server_config(
+            settings,
+            answerer,
+            record_rejected_request=record_rejected,
+        )
+    ).run()
 
 
 def _load_role_database_url(

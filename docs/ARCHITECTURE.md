@@ -28,9 +28,9 @@ flowchart TB
 
 | Capa | Contenido | Puede depender de |
 |---|---|---|
-| `domain` | Entidades (producto, categoría, mercado, fuente, documento, fragmento, cita…) y puertos: `LLMClient`, `EmbeddingModel`, `CatalogRepository`, `ChunkRetriever`, `SourceRepository`. Sin dependencias de frameworks. | Nada |
+| `domain` | Entidades (producto, categoría, mercado, fuente, documento, fragmento, cita…) y puertos: `LLMClient`, `EmbeddingModel`, `CatalogRepository`, `ChunkRetriever`, `SourceRepository`, `QueryTraceRecorder`. Sin dependencias de frameworks. | Nada |
 | `application` | Casos de uso (responder una pregunta, buscar en el catálogo, ingerir una fuente), el router con tool calling y las herramientas que expone al LLM (búsqueda en guías y búsqueda en catálogo). | `domain` |
-| `infrastructure` | Implementaciones de los puertos: recuperación con pgvector, repositorio SQL del catálogo (SQLAlchemy 2), adaptadores de LLM y de embeddings, loaders y pipeline de ingesta. | `domain` |
+| `infrastructure` | Implementaciones de los puertos: recuperación con pgvector, repositorio SQL del catálogo (SQLAlchemy 2), adaptadores de LLM y de embeddings, adaptador JSONL de trazas de consulta, loaders y pipeline de ingesta. | `domain` |
 | `presentation` | Rutas de FastAPI (esquemas Pydantic de entrada y salida, aviso de finalidad) y CLI de ingesta. | `application` |
 | `bootstrap.py` | Raíz de composición: lee la configuración del entorno, construye los adaptadores concretos y los inyecta en los casos de uso. La usan tanto la API como la CLI. | Todas |
 
