@@ -108,7 +108,12 @@ Como mantenedor, quiero comprobar los requisitos previos a la primera puesta en 
 - Herramientas de trazas y de métricas, con su licencia (CMP-023), y dónde se guardan en local.
 - Si las trazas guardan el texto de la pregunta o de la respuesta. Guardar consultas activa la revisión de [DPIA.md](../compliance/DPIA.md), sección 8, y el detector de F8 no detecta un nombre suelto sin contexto ([007](007-guardrails.md)).
 - Cuánto tiempo se conservan las trazas y las métricas.
-- Forma de los datos sintéticos y del script que los genera.
+- Forma de los datos sintéticos y del script que los genera. **Decidido por el humano el 2026-12-12:**
+  - **Destino:** una base de datos aparte, `easyoptics_volume`, en el mismo contenedor que la real. [generate_volume_data.py](../../scripts/generate_volume_data.py) solo escribe en una base de datos vacía cuyo nombre termina en `_volume` y es distinto del de la real y del de la de tests. Se crea y se borra a mano; el script no borra nada.
+  - **Datos:** vectores sintéticos de 1024 dimensiones y norma 1, agrupados por documento y sección, y texto inventado, con semilla fija. La forma se ajusta con cifras agregadas de la base de datos real, medidas en solo lectura.
+  - **Estado:** todos los fragmentos publicados y vigentes, con un modelo activo registrado como `synthetic`.
+  - **Índice HNSW:** lo crea la migración del proyecto después de la carga, en un solo proceso y con 3 GB de `maintenance_work_mem` solo en las sesiones del script.
+  - **Límites:** 500 fragmentos por documento de media, frente a 129,6 en la base de datos real, y ninguna versión retirada. Las consultas de las pruebas de carga tienen que salir de la misma distribución que los vectores. El detalle, los comandos y las medidas están en [COMMANDS.md](../COMMANDS.md), sección «Datos de volumen».
 - Herramienta de las pruebas de carga.
 - Si la línea de acceso de uvicorn mantiene la IP del cliente cuando la API se exponga fuera de local. Hoy se escribe en la consola, no se guarda y siempre es `127.0.0.1` (#233). Guardarla activaría la revisión de [DPIA.md](../compliance/DPIA.md), sección 8. **No aplica:** la API no se expone ([ADR 0013](../adr/0013-local-deployment.md)).
 
