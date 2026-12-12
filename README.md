@@ -20,6 +20,61 @@ Python 3.12, uv, FastAPI, PostgreSQL 16 con pgvector, SQLAlchemy 2 con Alembic, 
 
 El proyecto avanza por fases secuenciales, de F0 Documentación a F9 Observabilidad y despliegue. F6 Catálogos y F7 Router son fases futuras, que van después de F9. El estado de cada fase, sus entregables y los riesgos están en [ROADMAP.md](ROADMAP.md).
 
+## Requisitos
+
+- [Python](https://www.python.org/downloads/) 3.12.
+- [uv](https://docs.astral.sh/uv/getting-started/installation/) para el entorno y las dependencias fijadas en `uv.lock`.
+- [Docker Compose](https://docs.docker.com/compose/install/) para PostgreSQL 16 con pgvector.
+- [Ollama](https://ollama.com/) para el modelo de generación y los embeddings en local.
+
+El detalle de cada herramienta está en [docs/COMMANDS.md](docs/COMMANDS.md).
+
+## Arranque
+
+Sigue las secciones Instalación y Arranque de [docs/COMMANDS.md](docs/COMMANDS.md), en ese orden.
+
+1. Instala las dependencias fijadas en `uv.lock` y los hooks de `pre-commit`:
+
+   ```bash
+   uv sync --locked
+   uv run pre-commit install
+   ```
+
+2. Crea tu archivo `.env` a partir de `.env.example` y rellena los valores (nunca lo subas a git):
+
+   - PowerShell:
+
+     ```powershell
+     Copy-Item .env.example .env
+     ```
+
+   - Bash:
+
+     ```bash
+     cp .env.example .env
+     ```
+
+3. Configura las exclusiones locales en `.git/info/exclude` según [CONTRIBUTING.md](CONTRIBUTING.md#exclusiones-locales-de-git).
+
+4. Añade a `.env` el token de GitHub del paquete delivery-workflow, en la línea `FORGE_TOKEN`. Los permisos y la comprobación están en [docs/COMMANDS.md](docs/COMMANDS.md).
+
+5. Arranca la API:
+
+   ```bash
+   uv run --env-file .env easyoptics-api
+   ```
+
+Por defecto escucha en `127.0.0.1:8000`. La base de datos, los modelos locales y el resto de comandos están en [docs/COMMANDS.md](docs/COMMANDS.md).
+
+## Cuando algo falla
+
+Estos casos están escritos en [docs/COMMANDS.md](docs/COMMANDS.md).
+
+| Qué ocurre | Qué hacer |
+| --- | --- |
+| El puerto `5432` está ocupado (`port is already allocated`) | Fija un puerto libre en `POSTGRES_PORT` dentro de `.env` y usa ese mismo puerto en `DATABASE_URL` y en `EASYOPTICS_TEST_DATABASE_URL`. |
+| La API no arranca | Faltan `EASYOPTICS_EMBEDDING_MODEL` o la contraseña del rol `easyoptics_query`. |
+
 ## Documentación
 
 Cada documento se enlaza cuando se crea. Los que aún no existen se indican con el encargo que los escribe:
@@ -35,6 +90,10 @@ Cada documento se enlaza cuando se crea. Los que aún no existen se indican con 
 - [Ficha del sistema](docs/SYSTEM-CARD.md)
 - Seguridad: [modelo de amenazas](docs/security/THREAT-MODEL.md) y [política de seguridad](SECURITY.md)
 - [Plan de evaluación](docs/EVALUATION.md)
+
+## Desarrollo con agentes
+
+Las reglas para agentes están en [AGENTS.md](AGENTS.md). El ciclo de entrega lo lleva el paquete `venturars/delivery-workflow` v4.4.0, fijado en [apm.yml](apm.yml). La rama de trabajo es `staging`. Lint, formato y tipado están en [docs/COMMANDS.md](docs/COMMANDS.md#lint-formato-y-tipado).
 
 ## Licencia
 

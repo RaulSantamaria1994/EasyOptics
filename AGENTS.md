@@ -78,6 +78,37 @@ Una tarea está hecha cuando se cumple todo lo siguiente:
 - [ ] La documentación afectada está actualizada.
 - [ ] El humano lo ha fusionado.
 
+## Documentos
+
+| Documento | Papel |
+| --- | --- |
+| [ROADMAP.md](ROADMAP.md) | Estado de las fases y sus entregables |
+| [docs/INTENDED-PURPOSE.md](docs/INTENDED-PURPOSE.md) | Finalidad prevista, usuarios y exclusiones |
+| [docs/CONSTITUTION.md](docs/CONSTITUTION.md) | Principios no negociables del proyecto |
+| [AGENTS.md](AGENTS.md) | Reglas para agentes de IA |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Cómo contribuir y exclusiones locales de git |
+| [docs/COMMANDS.md](docs/COMMANDS.md) | Comandos de instalación, arranque, tests y despliegue |
+| [docs/STYLE.md](docs/STYLE.md) | Guía de estilo de código y documentación |
+| [docs/GITHUB-SETTINGS.md](docs/GITHUB-SETTINGS.md) | Configuración del repositorio en GitHub |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Arquitectura en capas |
+| [docs/adr/](docs/adr/) | Decisiones de arquitectura (ADR) |
+| [docs/DATA-MODEL.md](docs/DATA-MODEL.md) | Modelo de datos del catálogo y del corpus |
+| [docs/compliance/README.md](docs/compliance/README.md) | Índice de los análisis de cumplimiento |
+| [docs/compliance/AI-ACT.md](docs/compliance/AI-ACT.md) | Análisis frente al AI Act |
+| [docs/compliance/DPIA.md](docs/compliance/DPIA.md) | Análisis previo de protección de datos |
+| [docs/compliance/MDR.md](docs/compliance/MDR.md) | Análisis frente al reglamento de productos sanitarios |
+| [docs/compliance/COPYRIGHT.md](docs/compliance/COPYRIGHT.md) | Análisis de derechos de autor |
+| [docs/compliance/LICENSING.md](docs/compliance/LICENSING.md) | Política de licencias |
+| [docs/compliance/DATA-SOURCES.md](docs/compliance/DATA-SOURCES.md) | Fuentes de datos, manifiesto e inventario |
+| [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) | Índice de requisitos del proyecto |
+| [docs/features/README.md](docs/features/README.md) | Índice de funcionalidades |
+| [docs/SYSTEM-CARD.md](docs/SYSTEM-CARD.md) | Ficha del sistema |
+| [docs/security/THREAT-MODEL.md](docs/security/THREAT-MODEL.md) | Modelo de amenazas |
+| [SECURITY.md](SECURITY.md) | Política para informar de vulnerabilidades |
+| [docs/EVALUATION.md](docs/EVALUATION.md) | Plan de evaluación |
+| [LICENSE](LICENSE) | Licencia MIT del código |
+| [NOTICE](NOTICE) | Avisos sobre documentos de terceros |
+
 ## Más información
 
 - Proceso de contribución: [CONTRIBUTING.md](CONTRIBUTING.md).
