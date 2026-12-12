@@ -523,6 +523,78 @@ Compara las etiquetas del experto con las del juez en [eval/calibration/judge-v1
 uv run python scripts/judge_agreement.py eval/calibration/judge-v1.json
 ```
 
+## Datos de volumen
+
+[scripts/generate_volume_data.py](../scripts/generate_volume_data.py) genera datos sintéticos para las pruebas de carga: 1 000 documentos (NFR-003) y 500 000 fragmentos con embedding (NFR-004), con su índice HNSW. Los guarda en una base de datos aparte, `easyoptics_volume`, del mismo contenedor que la real. No escribe archivos, no borra nada y no necesita Ollama ni GPU.
+
+### Generar los datos
+
+1. Rellena `EASYOPTICS_VOLUME_DATABASE_URL` en `.env`, con el mismo formato, servidor y usuario que `DATABASE_URL` y `easyoptics_volume` como base de datos.
+2. Arranca el contenedor con `docker compose up -d --wait`.
+3. Crea la base de datos vacía. El script aplica las migraciones:
+
+   ```bash
+   docker compose exec db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "CREATE DATABASE easyoptics_volume"'
+   ```
+
+4. Genera los datos:
+
+   ```bash
+   uv run --env-file .env python scripts/generate_volume_data.py
+   ```
+
+Al terminar escribe los recuentos leídos de la base de datos. Sale con `0` si son los pedidos y existe el índice, y con `1` en cualquier otro caso.
+
+| Opción | Por defecto | Uso |
+|---|---|---|
+| `--documents` | `1000` | Número de documentos |
+| `--chunks` | `500000` | Número total de fragmentos, al menos uno por documento |
+| `--seed` | `1` | Semilla. Con la misma semilla y el mismo volumen salen los mismos textos y vectores; las fechas y el grafo del índice pueden cambiar |
+
+### Qué rechaza
+
+Antes de conectar, el script se detiene si:
+
+- falta `EASYOPTICS_VOLUME_DATABASE_URL` o `DATABASE_URL`, o alguna de las URLs no es válida (puerto no numérico, `@` sin codificar en la contraseña) o lleva el parámetro `dbname`;
+- el nombre de la base de datos no termina en `_volume`;
+- el nombre coincide con el de `DATABASE_URL` o el de `EASYOPTICS_TEST_DATABASE_URL`, aunque cambien el servidor, el usuario o las mayúsculas;
+- el volumen no es positivo o hay menos fragmentos que documentos.
+
+Después de conectar, se detiene sin escribir si el esquema `public` ya tiene tablas.
+
+### Repetir o borrar
+
+El script solo escribe en una base de datos vacía. Para repetir la generación, también si se interrumpió, borra la base de datos y empieza en el paso 3. Para quitar los datos, basta con borrarla:
+
+```bash
+docker compose exec db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "DROP DATABASE easyoptics_volume"'
+```
+
+No se ha comprobado si Docker Desktop devuelve a Windows el espacio en disco al borrarla.
+
+### Espacio y tiempo
+
+Medido el 2026-12-12 en la máquina del autor, con PostgreSQL 16.16, pgvector 0.8.7 y Docker con 16 CPU y 15,18 GiB de memoria:
+
+| Volumen | Base de datos | Índice HNSW | Carga | Índice | Total |
+|---|---|---|---|---|---|
+| 100 documentos y 50 000 fragmentos | 846 MB | 391 MB | 41 s | 20 s | 63 s |
+| 1 000 documentos y 500 000 fragmentos | 8,15 GB | 3 906 MB | 7,4 min | 5,1 min | 12,6 min |
+
+A volumen completo, la carga y el índice se midieron en una ejecución y el total en otra.
+
+El índice se construye en un solo proceso, con 3 GB de `maintenance_work_mem` solo en las sesiones del script.
+
+### Qué no representan
+
+La forma de los datos sale de una medición de la base de datos real del 2026-12-12, con 42 documentos y 5 443 fragmentos publicados. Las similitudes medias entre vectores coinciden con las medidas, con una diferencia de 0,001 como máximo a volumen completo. Estas diferencias cuentan al leer los resultados de las pruebas de carga:
+
+- **Fragmentos por documento.** El volumen de los objetivos da 500 de media, frente a 129,6 en la base de datos real. La mediana es 392 y el máximo 3 511, frente a 103,5 y 464.
+- **Texto inventado.** Son palabras sin significado, con longitudes parecidas a las reales. Sirve para medir tiempos, no la calidad de la recuperación.
+- **Sin versiones retiradas.** Todos los fragmentos están publicados y vigentes. En la base de datos real, el modelo activo tiene 17 079 embeddings y solo 5 443 son de fragmentos publicados y vigentes; la consulta descarta el resto.
+- **Referencias.** El 26,8 % de los fragmentos está bajo un encabezado de referencias, que la consulta descarta, frente al 31,8 % real.
+- **Vectores sintéticos.** El modelo activo se registra como `synthetic`, con 1024 dimensiones. Las consultas de las pruebas de carga tienen que salir de la misma distribución, con las funciones del script: el embedding de una pregunta real no tiene relación con estos vectores. Para sacar una consulta nueva, llama a `document_vectors(semilla, índice, [0], corpus_direction(semilla))` con la semilla de la carga y un índice de documento igual o mayor que el número de documentos cargados: con un índice menor, el vector es uno de los guardados.
+
 ## Arranque
 
 Arranca la API FastAPI mínima con el script definido en [pyproject.toml](../pyproject.toml) y la configuración leída del entorno desde [bootstrap.py](../src/easyoptics/bootstrap.py):
