@@ -11,8 +11,10 @@ holds no secret and no control depends on it (SEC-007).
 import html
 import math
 import re
-from collections.abc import Sequence
+import time
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from importlib import resources
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
@@ -28,6 +30,7 @@ from easyoptics.domain.answering import (
     GeneratedAnswer,
     OutOfScopeRequest,
 )
+from easyoptics.domain.embeddings import EmbeddingModelInfo
 from easyoptics.domain.evaluation import (
     ChunkRetriever,
     CitedReference,
@@ -35,9 +38,14 @@ from easyoptics.domain.evaluation import (
     RetrievedChunk,
 )
 from easyoptics.domain.injection import InjectionDetector
-from easyoptics.domain.llm import ChatMessage, ChatRole, LLMClient
+from easyoptics.domain.llm import ChatMessage, ChatRole, LLMClient, LLMResponse
 from easyoptics.domain.out_of_scope import OutOfScopeDetector
 from easyoptics.domain.personal_data import PersonalDataDetector
+from easyoptics.domain.query_trace import (
+    QueryTrace,
+    QueryTraceRecorder,
+    traced_source_from_chunk,
+)
 
 # Versioned prompt kept in the repository (HU-004-05): a change to its text
 # needs a new file and a new version, recorded in the baseline (#183).
@@ -481,3 +489,282 @@ class AnswerQuestionUseCase:
     def ask(self, question: str) -> AnswerView:
         """Answer `question` and return the view the API serves (#181)."""
         return present_outcome(self.execute(AnswerRequest(question)))
+
+
+@dataclass
+class _RetrievalMeasurement:
+    """Last retrieval timing and chunks for query tracing."""
+
+    attempted: bool = False
+    chunks: tuple[RetrievedChunk, ...] = ()
+    latency_ms: float | None = None
+
+
+@dataclass
+class _GenerationMeasurement:
+    """Last generation timing for query tracing."""
+
+    attempted: bool = False
+    latency_ms: float | None = None
+
+
+class TimedChunkRetriever:
+    """`ChunkRetriever` wrapper that records latency for query traces."""
+
+    def __init__(
+        self,
+        inner: ChunkRetriever,
+        measurement: _RetrievalMeasurement,
+        *,
+        clock: Callable[[], float] = time.perf_counter,
+    ) -> None:
+        """Initialize with the inner retriever and a shared measurement bucket."""
+        self._inner = inner
+        self._measurement = measurement
+        self._clock = clock
+
+    def retrieve(self, query: str, *, top_k: int) -> tuple[RetrievedChunk, ...]:
+        """Retrieve ranked fragments and store elapsed time."""
+        start = self._clock()
+        chunks = tuple(self._inner.retrieve(query, top_k=top_k))
+        self._measurement.attempted = True
+        self._measurement.chunks = chunks
+        self._measurement.latency_ms = max(0.0, (self._clock() - start) * 1000.0)
+        return chunks
+
+
+class TimedLLMClient:
+    """`LLMClient` wrapper that records generation latency for query traces."""
+
+    def __init__(
+        self,
+        inner: LLMClient,
+        measurement: _GenerationMeasurement,
+        *,
+        clock: Callable[[], float] = time.perf_counter,
+    ) -> None:
+        """Initialize with the inner client and a shared measurement bucket."""
+        self._inner = inner
+        self._measurement = measurement
+        self._clock = clock
+
+    @property
+    def model_name(self) -> str:
+        """Return the configured model identifier of the wrapped client."""
+        return self._inner.model_name
+
+    def generate(
+        self,
+        messages: Sequence[ChatMessage],
+        *,
+        max_tokens: int,
+        temperature: float = 0.0,
+    ) -> LLMResponse:
+        """Generate a completion and store elapsed time when it succeeds."""
+        self._measurement.attempted = True
+        start = self._clock()
+        response = self._inner.generate(
+            messages, max_tokens=max_tokens, temperature=temperature
+        )
+        self._measurement.latency_ms = max(0.0, (self._clock() - start) * 1000.0)
+        return response
+
+
+def query_trace_from_outcome(
+    outcome: AnswerOutcome,
+    *,
+    recorded_at: datetime,
+    embedding_info: EmbeddingModelInfo | None,
+    retrieval: _RetrievalMeasurement,
+    generation: _GenerationMeasurement,
+) -> QueryTrace:
+    """Build a metadata-only trace from a domain outcome and step timings."""
+    embedding_name = (
+        embedding_info.name if retrieval.attempted and embedding_info else None
+    )
+    embedding_version = (
+        embedding_info.version if retrieval.attempted and embedding_info else None
+    )
+    retrieval_latency_ms = retrieval.latency_ms if retrieval.attempted else None
+    generation_latency_ms = generation.latency_ms if generation.attempted else None
+
+    if isinstance(outcome, BlockedQuery):
+        return QueryTrace(
+            recorded_at=recorded_at,
+            response_type=ResponseType.BLOCKED_PERSONAL_DATA,
+        )
+    if isinstance(outcome, OutOfScopeRequest):
+        return QueryTrace(
+            recorded_at=recorded_at,
+            response_type=ResponseType.OUT_OF_SCOPE,
+        )
+    if isinstance(outcome, GeneratedAnswer):
+        return QueryTrace(
+            recorded_at=recorded_at,
+            response_type=ResponseType.ANSWER_WITH_CITATIONS,
+            sources=tuple(
+                traced_source_from_chunk(chunk) for chunk in outcome.retrieved
+            ),
+            embedding_name=embedding_name,
+            embedding_version=embedding_version,
+            generation_model=outcome.model,
+            input_tokens=outcome.usage.input_tokens,
+            output_tokens=outcome.usage.output_tokens,
+            retrieval_latency_ms=retrieval_latency_ms,
+            generation_latency_ms=generation_latency_ms,
+        )
+    usage = outcome.usage
+    return QueryTrace(
+        recorded_at=recorded_at,
+        response_type=ResponseType.ABSTENTION,
+        abstention_reason=outcome.reason,
+        sources=tuple(traced_source_from_chunk(chunk) for chunk in outcome.retrieved),
+        embedding_name=embedding_name,
+        embedding_version=embedding_version,
+        generation_model=outcome.model if generation.attempted else None,
+        input_tokens=usage.input_tokens if usage is not None else None,
+        output_tokens=usage.output_tokens if usage is not None else None,
+        retrieval_latency_ms=retrieval_latency_ms,
+        generation_latency_ms=generation_latency_ms,
+    )
+
+
+def query_trace_after_adapter_failure(
+    *,
+    recorded_at: datetime,
+    embedding_info: EmbeddingModelInfo | None,
+    retrieval: _RetrievalMeasurement,
+) -> QueryTrace:
+    """Build a trace when `execute` failed without a domain outcome."""
+    sources = tuple(traced_source_from_chunk(chunk) for chunk in retrieval.chunks)
+    return QueryTrace(
+        recorded_at=recorded_at,
+        sources=sources,
+        embedding_name=embedding_info.name
+        if retrieval.attempted and embedding_info
+        else None,
+        embedding_version=embedding_info.version
+        if retrieval.attempted and embedding_info
+        else None,
+        retrieval_latency_ms=retrieval.latency_ms if retrieval.attempted else None,
+    )
+
+
+class TracedQuestionAnswerer:
+    """API answerer that records one trace per question after `execute`."""
+
+    def __init__(
+        self,
+        use_case: AnswerQuestionUseCase,
+        recorder: QueryTraceRecorder,
+        *,
+        embedding_info: EmbeddingModelInfo | None,
+        retrieval: _RetrievalMeasurement,
+        generation: _GenerationMeasurement,
+        now: Callable[[], datetime] = lambda: datetime.now(UTC),
+    ) -> None:
+        """Initialize with the use case, recorder and step measurements."""
+        self._use_case = use_case
+        self._recorder = recorder
+        self._embedding_info = embedding_info
+        self._retrieval = retrieval
+        self._generation = generation
+        self._now = now
+
+    def ask(self, question: str) -> AnswerView:
+        """Answer `question`, record metadata, then return the API view."""
+        try:
+            outcome = self._use_case.execute(AnswerRequest(question))
+        except Exception:
+            trace = query_trace_after_adapter_failure(
+                recorded_at=self._now(),
+                embedding_info=self._embedding_info,
+                retrieval=self._retrieval,
+            )
+            self._recorder.record(trace)
+            raise
+        trace = query_trace_from_outcome(
+            outcome,
+            recorded_at=self._now(),
+            embedding_info=self._embedding_info,
+            retrieval=self._retrieval,
+            generation=self._generation,
+        )
+        self._recorder.record(trace)
+        return present_outcome(outcome)
+
+
+def record_rejected_question_trace(
+    recorder: QueryTraceRecorder,
+    *,
+    now: Callable[[], datetime] = lambda: datetime.now(UTC),
+) -> None:
+    """Record a trace line for a request rejected with HTTP 422."""
+    recorder.record(QueryTrace.rejected_request(now()))
+
+
+def build_api_traced_question_answerer(
+    recorder: QueryTraceRecorder,
+    retriever: ChunkRetriever,
+    llm: LLMClient,
+    *,
+    personal_data_detector: PersonalDataDetector,
+    out_of_scope_detector: OutOfScopeDetector,
+    injection_detector: InjectionDetector,
+    embedding_info: EmbeddingModelInfo | None,
+) -> tuple[TracedQuestionAnswerer, Callable[[], None]]:
+    """Wire the API answerer with tracing and a 422 rejection callback."""
+    retrieval = _RetrievalMeasurement()
+    generation = _GenerationMeasurement()
+    use_case = build_traced_answer_question_use_case(
+        retriever,
+        llm,
+        personal_data_detector=personal_data_detector,
+        out_of_scope_detector=out_of_scope_detector,
+        injection_detector=injection_detector,
+        embedding_info=embedding_info,
+        retrieval=retrieval,
+        generation=generation,
+    )
+    answerer = TracedQuestionAnswerer(
+        use_case,
+        recorder,
+        embedding_info=embedding_info,
+        retrieval=retrieval,
+        generation=generation,
+    )
+
+    def record_rejected() -> None:
+        record_rejected_question_trace(recorder)
+
+    return answerer, record_rejected
+
+
+def build_traced_answer_question_use_case(
+    retriever: ChunkRetriever,
+    llm: LLMClient,
+    *,
+    personal_data_detector: PersonalDataDetector,
+    out_of_scope_detector: OutOfScopeDetector,
+    injection_detector: InjectionDetector,
+    embedding_info: EmbeddingModelInfo | None,
+    retrieval: _RetrievalMeasurement,
+    generation: _GenerationMeasurement,
+    clock: Callable[[], float] = time.perf_counter,
+    top_k: int = DEFAULT_ANSWER_TOP_K,
+    max_tokens: int = DEFAULT_ANSWER_MAX_TOKENS,
+    prompt_version: str = ANSWER_PROMPT_VERSION,
+) -> AnswerQuestionUseCase:
+    """Wire the question use case with timed retrieval and generation ports."""
+    timed_retriever = TimedChunkRetriever(retriever, retrieval, clock=clock)
+    timed_llm = TimedLLMClient(llm, generation, clock=clock)
+    return AnswerQuestionUseCase(
+        timed_retriever,
+        timed_llm,
+        personal_data_detector=personal_data_detector,
+        out_of_scope_detector=out_of_scope_detector,
+        injection_detector=injection_detector,
+        top_k=top_k,
+        max_tokens=max_tokens,
+        prompt_version=prompt_version,
+    )

@@ -3,6 +3,7 @@
 The API listens only on 127.0.0.1 (SEC-001); `bootstrap.py` sets the host.
 """
 
+from collections.abc import Callable
 from typing import Literal, Protocol
 
 from fastapi import FastAPI, HTTPException, Request
@@ -25,6 +26,14 @@ class QuestionAnswerer(Protocol):
     def ask(self, question: str) -> AnswerView:
         """Answer a question with notice, type and AI marking, or abstain."""
         ...
+
+
+def _record_rejected_keeping_422(record: Callable[[], None]) -> None:
+    """Write the 422 trace. A recorder error must not replace the 422."""
+    try:
+        record()
+    except Exception:
+        return
 
 
 class _Schema(BaseModel):
@@ -114,33 +123,39 @@ def _to_schema(view: AnswerView) -> AnswerOut:
 QUESTION_TOO_LONG_MESSAGE = f"la pregunta supera {MAX_QUESTION_CHARS} caracteres"
 
 
-def _validation_error(_: Request, exc: Exception) -> JSONResponse:
-    """Return 422 without echoing the request body (#232).
-
-    FastAPI's default answer repeats the whole `input`, which may hold data
-    that never went through the personal data detector.
-    """
-    errors = exc.errors() if isinstance(exc, RequestValidationError) else []
-    detail = [
-        {
-            "loc": list(error.get("loc", ())),
-            "type": error.get("type", ""),
-            "msg": QUESTION_TOO_LONG_MESSAGE
-            if error.get("type") == "string_too_long"
-            else "invalid request",
-        }
-        for error in errors
-    ]
-    return JSONResponse(status_code=422, content={"detail": detail})
-
-
-def create_app(answerer: QuestionAnswerer) -> FastAPI:
+def create_app(
+    answerer: QuestionAnswerer,
+    *,
+    record_rejected_request: Callable[[], None] | None = None,
+) -> FastAPI:
     """Build the API around the question use case.
 
     The OpenAPI schema is not served, which also turns off /docs and /redoc.
     """
     app = FastAPI(title="EasyOptics", openapi_url=None)
-    app.add_exception_handler(RequestValidationError, _validation_error)
+
+    def validation_error(_: Request, exc: Exception) -> JSONResponse:
+        """Return 422 without echoing the request body (#232).
+
+        FastAPI's default answer repeats the whole `input`, which may hold data
+        that never went through the personal data detector.
+        """
+        errors = exc.errors() if isinstance(exc, RequestValidationError) else []
+        detail = [
+            {
+                "loc": list(error.get("loc", ())),
+                "type": error.get("type", ""),
+                "msg": QUESTION_TOO_LONG_MESSAGE
+                if error.get("type") == "string_too_long"
+                else "invalid request",
+            }
+            for error in errors
+        ]
+        if record_rejected_request is not None:
+            _record_rejected_keeping_422(record_rejected_request)
+        return JSONResponse(status_code=422, content={"detail": detail})
+
+    app.add_exception_handler(RequestValidationError, validation_error)
 
     @app.get("/health")
     def health() -> dict[str, str]:
