@@ -58,7 +58,14 @@ Sigue las secciones Instalación y Arranque de [docs/COMMANDS.md](docs/COMMANDS.
 
 4. Añade a `.env` el token de GitHub del paquete delivery-workflow, en la línea `FORGE_TOKEN`. Los permisos y la comprobación están en [docs/COMMANDS.md](docs/COMMANDS.md).
 
-5. Arranca la API:
+5. Levanta PostgreSQL y aplica las migraciones (sección [Base de datos](docs/COMMANDS.md#base-de-datos)):
+
+   ```bash
+   docker compose up -d --wait
+   uv run --env-file .env alembic upgrade head
+   ```
+
+6. Arranca la API:
 
    ```bash
    uv run --env-file .env easyoptics-api
@@ -72,8 +79,8 @@ Estos casos están escritos en [docs/COMMANDS.md](docs/COMMANDS.md).
 
 | Qué ocurre | Qué hacer |
 | --- | --- |
-| El puerto `5432` está ocupado (`port is already allocated`) | Fija un puerto libre en `POSTGRES_PORT` dentro de `.env` y usa ese mismo puerto en `DATABASE_URL` y en `EASYOPTICS_TEST_DATABASE_URL`. |
-| La API no arranca | Faltan `EASYOPTICS_EMBEDDING_MODEL` o la contraseña del rol `easyoptics_query`. |
+| El puerto `5432` está ocupado (`port is already allocated`) | Fija un puerto libre en `POSTGRES_PORT` dentro de `.env` y usa ese mismo puerto en `DATABASE_URL` y en `EASYOPTICS_TEST_DATABASE_URL`. El detalle está en [Instalación](docs/COMMANDS.md#instalación). |
+| La API no arranca | Faltan `EASYOPTICS_EMBEDDING_MODEL` o la contraseña del rol `easyoptics_query`. El detalle está en [Arranque](docs/COMMANDS.md#arranque). |
 
 ## Documentación
 
