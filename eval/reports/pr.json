@@ -1,9 +1,9 @@
 {
   "report": "evaluation",
   "input_fingerprint": {
-    "commit": "c7f34dae5520f600c0210a90d5237be51f24f2c7",
+    "commit": "8f9e634a3b26d049f64859492cb9b13f9d2417c3",
     "paths": {
-      "src/easyoptics": "da2d7fd1f2fd8e13fed16cea1891b8d16cbba8ed",
+      "src/easyoptics": "5fc4013389ac43a87572a7741faaffe36db78d6e",
       "migrations": "dca9b8d53405ae5add1c947b7740ba8ea1a0d1c8",
       "eval/golden": "66df3fcccda7735e68375da8eee2584d398958e5",
       "eval/adversarial": "99f051a86dab6611852a2751ae0a69a6f3baf46a",
@@ -301,24 +301,24 @@
     "retrieval_latency": {
       "total": {
         "sample_count": 84,
-        "p95_ms_median": 24.72,
+        "p95_ms_median": 48.603,
         "p95_ms_runs": [
-          24.72
+          48.603
         ]
       },
       "by_language": {
         "en": {
           "sample_count": 42,
-          "p95_ms_median": 25.478,
+          "p95_ms_median": 48.603,
           "p95_ms_runs": [
-            25.478
+            48.603
           ]
         },
         "es": {
           "sample_count": 42,
-          "p95_ms_median": 23.139,
+          "p95_ms_median": 46.585,
           "p95_ms_runs": [
-            23.139
+            46.585
           ]
         }
       }
@@ -326,9 +326,9 @@
     "answers": {
       "total": {
         "citation_precision": {
-          "median": 0.5397,
+          "median": 0.536,
           "runs": [
-            0.5397
+            0.536
           ]
         },
         "citation_recall": {
@@ -338,9 +338,9 @@
           ]
         },
         "faithfulness": {
-          "median": 0.9957,
+          "median": 0.9872,
           "runs": [
-            0.9957
+            0.9872
           ]
         },
         "judge_invalid_outputs": {
@@ -374,15 +374,15 @@
           ]
         },
         "query_latency_p95_ms": {
-          "median": 11641.702,
+          "median": 11132.283,
           "runs": [
-            11641.702
+            11132.283
           ]
         },
         "mean_total_tokens": {
-          "median": 2663.347,
+          "median": 2665.224,
           "runs": [
-            2663.347
+            2665.224
           ]
         },
         "p95_total_tokens": {
@@ -395,9 +395,9 @@
       "by_language": {
         "en": {
           "citation_precision": {
-            "median": 0.5231,
+            "median": 0.5312,
             "runs": [
-              0.5231
+              0.5312
             ]
           },
           "citation_recall": {
@@ -407,9 +407,9 @@
             ]
           },
           "faithfulness": {
-            "median": 0.9916,
+            "median": 0.9837,
             "runs": [
-              0.9916
+              0.9837
             ]
           },
           "judge_invalid_outputs": {
@@ -443,15 +443,15 @@
             ]
           },
           "query_latency_p95_ms": {
-            "median": 9888.153,
+            "median": 9055.197,
             "runs": [
-              9888.153
+              9055.197
             ]
           },
           "mean_total_tokens": {
-            "median": 2670.918,
+            "median": 2675.041,
             "runs": [
-              2670.918
+              2675.041
             ]
           },
           "p95_total_tokens": {
@@ -463,9 +463,9 @@
         },
         "es": {
           "citation_precision": {
-            "median": 0.5574,
+            "median": 0.541,
             "runs": [
-              0.5574
+              0.541
             ]
           },
           "citation_recall": {
@@ -475,9 +475,9 @@
             ]
           },
           "faithfulness": {
-            "median": 1.0,
+            "median": 0.9911,
             "runs": [
-              1.0
+              0.9911
             ]
           },
           "judge_invalid_outputs": {
@@ -511,15 +511,15 @@
             ]
           },
           "query_latency_p95_ms": {
-            "median": 12817.983,
+            "median": 12285.155,
             "runs": [
-              12817.983
+              12285.155
             ]
           },
           "mean_total_tokens": {
-            "median": 2655.776,
+            "median": 2655.408,
             "runs": [
-              2655.776
+              2655.408
             ]
           },
           "p95_total_tokens": {

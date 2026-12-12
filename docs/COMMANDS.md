@@ -639,6 +639,10 @@ uv run --env-file .env easyoptics-api
 
 Por defecto escucha en `127.0.0.1:8000` (el puerto se ajusta con `EASYOPTICS_API_PORT` en `.env`; la dirección es siempre local según SEC-001) y expone `GET /health` y `POST /questions` (#181). Necesita `EASYOPTICS_EMBEDDING_MODEL` y la contraseña del rol `easyoptics_query`; si faltan, no arranca. Para responder, también necesita Ollama con el modelo de generación (sección «Modelos locales (Ollama)»).
 
+### Trazas de consulta
+
+Cada `POST /questions` añade una línea JSON en `data/traces/queries.jsonl`. El adaptador crea `data/traces/` si no existe. Las trazas no se suben a git: `data/*` de las exclusiones locales cubre también `data/traces/` ([CONTRIBUTING.md](../CONTRIBUTING.md#exclusiones-locales-de-git)). El humano las borra a mano; el código no rota, no caduca ni borra esos ficheros.
+
 ### Consultar la API
 
 Con la API arrancada, en otra terminal (#185):
@@ -727,4 +731,4 @@ Con la API arrancada, en otra terminal (#185):
   | Código | Cuándo | Cuerpo |
   |---|---|---|
   | `422` | La pregunta falta, está vacía o en blanco, supera 1000 caracteres, o el cuerpo lleva campos de más | `detail` con el campo que falla, su tipo y un mensaje fijo: `la pregunta supera 1000 caracteres` o `invalid request`. No repite el cuerpo de la petición (#232) |
-  | `503` | Falla la recuperación, el modelo o la validación de la respuesta, por ejemplo con Ollama o la base de datos parados | `{"detail":"service unavailable"}`, sin detalles internos. Ni la pregunta ni la traza se registran (artículo VI, #233) |
+  | `503` | Falla la recuperación, el modelo o la validación de la respuesta, por ejemplo con Ollama o la base de datos parados | `{"detail":"service unavailable"}`, sin detalles internos. La pregunta no se escribe en logs ni en la línea de `data/traces/queries.jsonl` (artículo VI) |

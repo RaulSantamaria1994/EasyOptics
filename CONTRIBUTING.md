@@ -38,7 +38,7 @@ El repositorio no incluye `.gitignore`. Cada copia local configura sus exclusion
 .env.*
 !.env.example
 
-# Datos: solo el manifiesto entra en git
+# Datos: solo el manifiesto entra en git; `data/traces/` queda fuera con el resto de `data/`
 data/*
 !data/sources.manifest.yaml
 
@@ -56,6 +56,8 @@ __pycache__/
 # Copia de trabajo de APM (delivery-workflow)
 apm_modules/
 ```
+
+La exclusión `data/*` cubre también `data/traces/`.
 
 Comprueba que funciona: `git check-ignore -v .env data/prueba` debe mostrar las dos rutas, y `git check-ignore data/sources.manifest.yaml .env.example` no debe mostrar nada.
 
