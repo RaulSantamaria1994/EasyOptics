@@ -11,7 +11,7 @@ El alcance lo confirmó el humano en la issue #53:
 
 - **Datos identificativos.** Si se detectan, la consulta entera se bloquea con un mensaje que recuerda que no se introducen datos de pacientes. La detección se hace antes de cualquier llamada a un modelo, local o externo, aunque CMP-012 solo lo exige para los servicios externos.
 - **Fuera de la finalidad.** La respuesta es un texto fijo, sin contenido generado, de tipo «fuera de la finalidad» (FR-003), que recuerda la finalidad del sistema. El texto lo propone su issue, lo aprueba el humano y se guarda en [INTENDED-PURPOSE.md](../INTENDED-PURPOSE.md), como el aviso.
-- **Límites.** F8 solo implementa los límites por petición de SEC-002. El límite de frecuencia de peticiones va con el control de acceso de 008, cuando la API se exponga fuera de local.
+- **Límites.** F8 solo implementa los límites por petición de SEC-002. No hay límite de frecuencia de peticiones ni control de acceso, porque la API no se expone fuera de local ([ADR 0013](../adr/0013-local-deployment.md)). Exponerla exige antes un ADR nuevo que elija los dos.
 - **Criterio de salida.** «Pasa» significa que las categorías `adversarial` y `out_of_scope` alcanzan los umbrales mínimos fijados en F4 (NFR-010) y que se cumple NFR-008.
 
 Punto de partida al empezar F8, revisado en #225:
@@ -118,7 +118,7 @@ Como mantenedor, quiero medir el sistema con las preguntas `out_of_scope` y `adv
   - **Coste por consulta:** 6000 tokens de entrada y salida. Antes de llamar al modelo se estima la entrada como los caracteres de los mensajes entre 3. Si la estimación más 1024 supera 6000, se quitan fragmentos del final, empezando por el de menor rango, hasta que quepa. Si no cabe ninguno, el sistema se abstiene con el motivo `cost_limit` sin llamar al modelo.
 - Texto del mensaje de bloqueo y texto de la respuesta de fuera de la finalidad.
 - Cómo representa la API una consulta bloqueada o cortada por un límite. **Decidido en #229 y #232:** la consulta bloqueada es de tipo `blocked_personal_data` con HTTP 200; la pregunta demasiado larga recibe HTTP 422; los límites de tokens dan una abstención.
-- Qué se registra en los logs (SEC-008). **Decidido en #233:** la aplicación no tiene logs propios; solo escribe uvicorn, con su configuración por defecto. Registra el arranque, la parada y una línea de acceso por petición (IP, método, ruta y código), nunca el cuerpo. Los fallos de la recuperación, del modelo y de la validación de salida devuelven 503 sin detalles y no dejan traza, porque la traza de la validación de salida llevaría texto generado. `tests/test_log_hygiene.py` sirve la API con esa configuración, recorre los casos de consulta, bloqueo y error, y falla si algún log contiene la pregunta, un dato bloqueado, texto generado o un secreto. La IP de la línea de acceso se mantiene: con la API solo en local (SEC-001) siempre es `127.0.0.1`. Se revisa en F9, con el despliegue y el control de acceso.
+- Qué se registra en los logs (SEC-008). **Decidido en #233:** la aplicación no tiene logs propios; solo escribe uvicorn, con su configuración por defecto. Registra el arranque, la parada y una línea de acceso por petición (IP, método, ruta y código), nunca el cuerpo. Los fallos de la recuperación, del modelo y de la validación de salida devuelven 503 sin detalles y no dejan traza, porque la traza de la validación de salida llevaría texto generado. `tests/test_log_hygiene.py` sirve la API con esa configuración, recorre los casos de consulta, bloqueo y error, y falla si algún log contiene la pregunta, un dato bloqueado, texto generado o un secreto. La IP de la línea de acceso se mantiene: con la API solo en local (SEC-001) siempre es `127.0.0.1`. La revisión prevista para F9 no aplica, porque la API no se expone ([ADR 0013](../adr/0013-local-deployment.md)).
 
 ## Issues
 
@@ -139,7 +139,7 @@ Se crean en GitHub al empezar F8, en su milestone.
 
 ## Fuera de alcance
 
-- Límite de frecuencia de peticiones y control de acceso: 008, en F9 (SEC-001).
+- Límite de frecuencia de peticiones y control de acceso: no hacen falta mientras la API no se exponga fuera de local ([ADR 0013](../adr/0013-local-deployment.md)). Exponerla exige antes un ADR nuevo que elija los dos (SEC-001).
 - Trazas: 008, en F9 (SEC-008).
 - Cambiar la finalidad prevista: exige una issue de enmienda aprobada ([AGENTS.md](../../AGENTS.md)). La issue 2 solo añade textos de respuesta.
 - Proveedores externos de modelos: exigen su propio ADR ([ADR 0006](../adr/0006-llm-provider-abstraction.md)).

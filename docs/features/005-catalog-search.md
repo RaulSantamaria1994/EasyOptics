@@ -18,9 +18,9 @@ El alcance lo confirmó el humano en la issue #49:
 
 | ID | Qué cubre esta funcionalidad |
 |---|---|
-| NFR-001 | Esquema e índices para 10 000 productos publicados ([DATA-MODEL.md](../DATA-MODEL.md)). La medición es de las pruebas de carga de 008 |
-| NFR-002 | Esquema e índices para 1 000 000 de filas de disponibilidad. La medición es de 008 |
-| NFR-005 | La evaluación mide la latencia p95 de la búsqueda sin LLM frente al objetivo de 200 ms. Con el volumen de NFR-001 y NFR-002 la mide 008 |
+| NFR-001 | Esquema e índices para 10 000 productos publicados ([DATA-MODEL.md](../DATA-MODEL.md)). Se comprueba con las pruebas de carga de F6 |
+| NFR-002 | Esquema e índices para 1 000 000 de filas de disponibilidad. Se comprueba con las pruebas de carga de F6 |
+| NFR-005 | La evaluación mide la latencia p95 de la búsqueda sin LLM frente al objetivo de 200 ms. Con el volumen de NFR-001 y NFR-002 la miden las pruebas de carga de F6 |
 | SEC-004 | La búsqueda usa el usuario de base de datos de solo lectura creado en [001](001-project-foundations.md). Solo el importador usa el de escritura |
 | CMP-002 | La función de búsqueda paramétrica en catálogos. La de guías es de 004 |
 | CMP-021 | Las condiciones de uso de cada fabricante se revisan y se registran antes de compilar sus datos, y cada fila guarda su fuente ([COPYRIGHT.md](../compliance/COPYRIGHT.md), sección 8) |
@@ -160,5 +160,4 @@ Se crean en GitHub al empezar F6, en su milestone.
 - Router que elige entre guías y catálogos: 006, en F7.
 - Ordenar o recomendar productos para una persona: cambiaría la finalidad (CMP-007 b).
 - Categorías distintas de lentes de contacto y lentes oftálmicas, salvo la de prueba.
-- Pruebas de carga con el volumen de NFR-001 y NFR-002: 008, en F9.
 - Fichas técnicas de fabricantes como documentos del corpus: siguen la ingesta de [002](002-source-ingestion.md).
