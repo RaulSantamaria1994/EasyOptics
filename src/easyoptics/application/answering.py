@@ -11,9 +11,10 @@ holds no secret and no control depends on it (SEC-007).
 import html
 import math
 import re
+import threading
 import time
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from importlib import resources
 
@@ -44,6 +45,7 @@ from easyoptics.domain.personal_data import PersonalDataDetector
 from easyoptics.domain.query_trace import (
     QueryTrace,
     QueryTraceRecorder,
+    RequestStatus,
     traced_source_from_chunk,
 )
 
@@ -492,20 +494,31 @@ class AnswerQuestionUseCase:
 
 
 @dataclass
-class _RetrievalMeasurement:
-    """Last retrieval timing and chunks for query tracing."""
+class _RetrievalMeasurement(threading.local):
+    """Retrieval timing and chunks of the request of the current thread."""
 
     attempted: bool = False
     chunks: tuple[RetrievedChunk, ...] = ()
     latency_ms: float | None = None
 
+    def reset(self) -> None:
+        """Clear the measurement of the current thread."""
+        self.attempted = False
+        self.chunks = ()
+        self.latency_ms = None
+
 
 @dataclass
-class _GenerationMeasurement:
-    """Last generation timing for query tracing."""
+class _GenerationMeasurement(threading.local):
+    """Generation timing of the request of the current thread."""
 
     attempted: bool = False
     latency_ms: float | None = None
+
+    def reset(self) -> None:
+        """Clear the measurement of the current thread."""
+        self.attempted = False
+        self.latency_ms = None
 
 
 class TimedChunkRetriever:
@@ -591,16 +604,19 @@ def query_trace_from_outcome(
     if isinstance(outcome, BlockedQuery):
         return QueryTrace(
             recorded_at=recorded_at,
+            status=RequestStatus.COMPLETED,
             response_type=ResponseType.BLOCKED_PERSONAL_DATA,
         )
     if isinstance(outcome, OutOfScopeRequest):
         return QueryTrace(
             recorded_at=recorded_at,
+            status=RequestStatus.COMPLETED,
             response_type=ResponseType.OUT_OF_SCOPE,
         )
     if isinstance(outcome, GeneratedAnswer):
         return QueryTrace(
             recorded_at=recorded_at,
+            status=RequestStatus.COMPLETED,
             response_type=ResponseType.ANSWER_WITH_CITATIONS,
             sources=tuple(
                 traced_source_from_chunk(chunk) for chunk in outcome.retrieved
@@ -616,6 +632,7 @@ def query_trace_from_outcome(
     usage = outcome.usage
     return QueryTrace(
         recorded_at=recorded_at,
+        status=RequestStatus.COMPLETED,
         response_type=ResponseType.ABSTENTION,
         abstention_reason=outcome.reason,
         sources=tuple(traced_source_from_chunk(chunk) for chunk in outcome.retrieved),
@@ -639,6 +656,7 @@ def query_trace_after_adapter_failure(
     sources = tuple(traced_source_from_chunk(chunk) for chunk in retrieval.chunks)
     return QueryTrace(
         recorded_at=recorded_at,
+        status=RequestStatus.FAILED,
         sources=sources,
         embedding_name=embedding_info.name
         if retrieval.attempted and embedding_info
@@ -661,6 +679,7 @@ class TracedQuestionAnswerer:
         embedding_info: EmbeddingModelInfo | None,
         retrieval: _RetrievalMeasurement,
         generation: _GenerationMeasurement,
+        check_view: Callable[[AnswerView], object],
         now: Callable[[], datetime] = lambda: datetime.now(UTC),
     ) -> None:
         """Initialize with the use case, recorder and step measurements."""
@@ -669,10 +688,18 @@ class TracedQuestionAnswerer:
         self._embedding_info = embedding_info
         self._retrieval = retrieval
         self._generation = generation
+        self._check_view = check_view
         self._now = now
 
     def ask(self, question: str) -> AnswerView:
-        """Answer `question`, record metadata, then return the API view."""
+        """Answer `question`, record metadata, then return the API view.
+
+        The measurements of the current thread are cleared first, so a trace
+        only holds data of its own request. `check_view` runs before the trace
+        is written: if it or the presentation fails, the line is `FAILED`.
+        """
+        self._retrieval.reset()
+        self._generation.reset()
         try:
             outcome = self._use_case.execute(AnswerRequest(question))
         except Exception:
@@ -690,17 +717,33 @@ class TracedQuestionAnswerer:
             retrieval=self._retrieval,
             generation=self._generation,
         )
+        try:
+            view = present_outcome(outcome)
+            self._check_view(view)
+        except Exception:
+            self._recorder.record(
+                replace(
+                    trace,
+                    status=RequestStatus.FAILED,
+                    response_type=None,
+                    abstention_reason=None,
+                )
+            )
+            raise
         self._recorder.record(trace)
-        return present_outcome(outcome)
+        return view
 
 
 def record_rejected_question_trace(
     recorder: QueryTraceRecorder,
     *,
+    question_too_long: bool,
     now: Callable[[], datetime] = lambda: datetime.now(UTC),
 ) -> None:
     """Record a trace line for a request rejected with HTTP 422."""
-    recorder.record(QueryTrace.rejected_request(now()))
+    recorder.record(
+        QueryTrace.rejected_request(now(), question_too_long=question_too_long)
+    )
 
 
 def build_api_traced_question_answerer(
@@ -712,7 +755,8 @@ def build_api_traced_question_answerer(
     out_of_scope_detector: OutOfScopeDetector,
     injection_detector: InjectionDetector,
     embedding_info: EmbeddingModelInfo | None,
-) -> tuple[TracedQuestionAnswerer, Callable[[], None]]:
+    check_view: Callable[[AnswerView], object],
+) -> tuple[TracedQuestionAnswerer, Callable[[bool], None]]:
     """Wire the API answerer with tracing and a 422 rejection callback."""
     retrieval = _RetrievalMeasurement()
     generation = _GenerationMeasurement()
@@ -732,10 +776,11 @@ def build_api_traced_question_answerer(
         embedding_info=embedding_info,
         retrieval=retrieval,
         generation=generation,
+        check_view=check_view,
     )
 
-    def record_rejected() -> None:
-        record_rejected_question_trace(recorder)
+    def record_rejected(question_too_long: bool) -> None:
+        record_rejected_question_trace(recorder, question_too_long=question_too_long)
 
     return answerer, record_rejected
 

@@ -839,6 +839,72 @@ Por defecto escucha en `127.0.0.1:8000` (el puerto se ajusta con `EASYOPTICS_API
 
 Cada `POST /questions` añade una línea JSON en `data/traces/queries.jsonl`. El adaptador crea `data/traces/` si no existe. Las trazas no se suben a git: `data/*` de las exclusiones locales cubre también `data/traces/` ([CONTRIBUTING.md](../CONTRIBUTING.md#exclusiones-locales-de-git)). El humano las borra a mano; el código no rota, no caduca ni borra esos ficheros.
 
+Cada línea lleva la fecha (`recorded_at`) y el resultado de la petición (`status`):
+
+| `status` | Cuándo |
+|---|---|
+| `completed` | La petición se respondió, también con una abstención, un bloqueo por datos personales o una respuesta de fuera de la finalidad |
+| `failed` | HTTP 503: falló la recuperación, el modelo o la validación de la salida |
+| `question_too_long` | HTTP 422 con el error `string_too_long`: la pregunta pasa de 1000 caracteres |
+| `invalid_request` | Cualquier otro HTTP 422 |
+
+Las líneas de un HTTP 422 solo tienen esos dos campos. Las demás añaden los metadatos que haya: tipo de respuesta, motivo de abstención, fuentes, modelos, tokens y latencias. Ninguna guarda el texto de la pregunta ni el de la respuesta.
+
+### Métricas de operación
+
+[query_metrics.py](../scripts/query_metrics.py) calcula las métricas a partir de las trazas y las escribe en JSON por la salida estándar:
+
+```bash
+uv run python scripts/query_metrics.py
+```
+
+Lee `data/traces/queries.jsonl`, relativo al directorio de trabajo. Para leer otro fichero, pasa su ruta como argumento. No necesita `.env`, la base de datos ni Ollama. Solo lee: no guarda las métricas ni las envía a ningún servicio.
+
+Ejemplo de salida con un fichero de prueba de seis líneas:
+
+```json
+{
+  "requests": 5,
+  "errors": 1,
+  "limits": {
+    "question_too_long": 1,
+    "output_limit": 0,
+    "cost_limit": 1
+  },
+  "latency_ms": {
+    "retrieval": {
+      "samples": 3,
+      "p95": 70.0
+    },
+    "generation": {
+      "samples": 1,
+      "p95": 9000.0
+    }
+  },
+  "tokens": {
+    "input": 100,
+    "output": 20
+  },
+  "lines_without_status": 1
+}
+```
+
+| Clave | Qué cuenta |
+|---|---|
+| `requests` | Líneas con `status`, sea cual sea su valor |
+| `errors` | Líneas con `failed` |
+| `limits` | Peticiones cortadas por cada límite de SEC-002: las líneas con `question_too_long` y las abstenciones con los motivos `output_limit` y `cost_limit` |
+| `latency_ms` | Por paso, número de muestras y p95 en milisegundos. Solo cuenta las peticiones en las que ese paso terminó. Sin muestras, el p95 es `null` |
+| `tokens` | Suma de los tokens de entrada y de salida de la generación |
+| `lines_without_status` | Líneas escritas antes de que existiera `status`. No entran en ninguna otra clave, porque su resultado no se puede deducir |
+
+La orden sale con 1 y escribe el error por la salida de errores en estos casos:
+
+- El fichero no existe o no se puede leer.
+- Una línea no es un objeto JSON o su `status` es desconocido. El error da el número de la línea, sin copiar su contenido.
+
+Si la API no puede escribir la traza de una petición, esa petición no aparece en las métricas.
+
 ### Consultar la API
 
 Con la API arrancada, en otra terminal (#185):
