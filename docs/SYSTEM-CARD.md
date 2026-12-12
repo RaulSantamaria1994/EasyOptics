@@ -68,7 +68,7 @@ Nada de esto se envía a un servicio externo. El formato y los comandos están e
 
 ## 6. Modelos
 
-EasyOptics usa dos modelos de terceros, sin entrenarlos ni ajustarlos. Los dos se ejecutan con Ollama en la máquina del autor.
+EasyOptics usa dos modelos de terceros, sin entrenarlos ni ajustarlos. Los dos se ejecutan con Ollama `v0.40.22` en la máquina del autor.
 
 | Uso | Modelo | Versión | Licencia | Decisión |
 |---|---|---|---|---|
@@ -113,7 +113,8 @@ Los riesgos y su mitigación se gestionan en la tabla de riesgos de [ROADMAP.md]
 - **Datos de pacientes escritos por error** (R5). La detección se basa en patrones: un nombre suelto sin contexto o un formato poco habitual puede pasar y llegar a los modelos locales. El aviso de no introducir datos de pacientes sigue siendo la primera barrera.
 - **Peticiones fuera de la finalidad sin detectar.** Las reglas pueden dejar pasar una petición sobre un caso concreto. La segunda barrera es el prompt, que pide abstenerse ante esos casos ([007](features/007-guardrails.md)).
 - **Límites por petición** (SEC-002). Una pregunta de más de 1000 caracteres se rechaza. Si la respuesta supera 1024 tokens, el sistema se abstiene en lugar de devolverla truncada. Para no pasar de 6000 tokens por consulta, descarta fragmentos empezando por el menos próximo.
-- **Ventana de contexto.** La aplicación no fija la de Ollama, que por defecto es de 4096 tokens en equipos con menos de 24 GiB de memoria gráfica ([documentación de Ollama](https://docs.ollama.com/context-length), consultada el 2026-12-12), menos que el límite de 6000 por consulta. La línea base queda por debajo, con un p95 de 3093 tokens. El comportamiento con consultas más largas que la ventana no está medido.
+- **Ventana de contexto.** El límite de 6000 tokens por consulta se aplica sobre una estimación, que puede quedarse corta en textos con muchas cifras o símbolos. Para cubrir ese caso, la aplicación pide a Ollama una ventana de 18 000 tokens. Una entrada que no cabe en ella termina en error, sin recortarse. Las dos cosas están medidas ([ADR 0012](adr/0012-local-model-runtime-and-models.md), sección 4).
+- **Memoria de la GPU.** Con esa ventana, los dos modelos caben enteros en la GPU de 16 GiB, pero con poco margen: 1142 MiB libres en la medida del 2026-12-12, con otras aplicaciones abiertas.
 - **Sin conversación.** Cada pregunta se responde por separado, sin memoria de las anteriores. El aviso y los textos fijos están solo en español.
 - **Dependencia de un solo equipo.** El sistema solo funciona en la máquina del autor, con PostgreSQL, Ollama y la API en marcha. La pérdida de los datos y sus copias de seguridad se tratan en el modelo de amenazas, sección 12.
 - **Catálogos desactualizados** (R8, futuro). Los datos de producto podrán quedar desactualizados o diferir entre mercados. Afecta a F6.

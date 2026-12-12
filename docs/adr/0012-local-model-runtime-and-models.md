@@ -44,15 +44,15 @@ Por decisión provisional del [ADR 0006](0006-llm-provider-abstraction.md) (#29 
 
 Decisiones confirmadas por el humano en la issue #125:
 
-### 1. Entorno de ejecución local: Ollama (`v0.40.21`)
+### 1. Entorno de ejecución local: Ollama (`v0.40.22`)
 
-Se elige **Ollama** (`ollama/ollama`, versión `v0.40.21`, ya instalada en el equipo del autor):
+Se elige **Ollama** (`ollama/ollama`), ya instalado en el equipo del autor. La versión fijada es la `v0.40.22`, que sustituye a la `v0.40.21` desde el 2026-12-12:
 
-- **Origen:** lanzamiento oficial en GitHub `https://github.com/ollama/ollama/releases/tag/v0.40.21` (publicado el `2026-12-04T03:20:31Z`).
-- **Licencia (`CMP-023`):** `MIT` (verificada en el repositorio `ollama/ollama`); **se acepta** según [LICENSING.md](../compliance/LICENSING.md), sección 2.
-- **Hashes SHA-256 verificados (`SEC-009`):**
-  - `OllamaSetup.exe` (instalador Windows): `sha256:613c3d713a2b2e40a24782a96a36748260e147c847d7be2d38a1666752db5cd2`
-  - `sha256sum.txt` de la release: `sha256:cf145626ee790b61dd1bfc468a3e3573399a33d6fb82ba1284fd160aed331724`
+- **Origen:** lanzamiento oficial en GitHub `https://github.com/ollama/ollama/releases/tag/v0.40.22` (publicado el `2026-12-05T16:41:42Z`).
+- **Licencia (`CMP-023`):** `MIT` (verificada en el archivo `LICENSE` de la etiqueta `v0.40.22`); **se acepta** según [LICENSING.md](../compliance/LICENSING.md), sección 2.
+- **Hashes SHA-256 verificados el 2026-12-12 (`SEC-009`):**
+  - `OllamaSetup.exe` (instalador Windows): `sha256:540e14f8a23d49aa0af3fdcd558e920834482b0c8dfcb8d61ae6356a923dd988`, igual en la API de GitHub y en `sha256sum.txt`.
+  - `sha256sum.txt` de la release: `sha256:713fa2b0f5534b87a617839cc74f15a3a59cf6834225a03a761e55165095a0d6`, calculado sobre el archivo descargado e igual al de la API de GitHub.
 - **Aislamiento de red (`SEC-013`):** la restricción del servicio a `127.0.0.1` y su comprobación desde otra máquina se realizan en la issue #126.
 
 ### 2. Modelo de generación y modelo juez: `qwen3:14b-q4_K_M`
@@ -75,16 +75,38 @@ La evaluación real corre **en la máquina del autor** ([EVALUATION.md](../EVALU
 - Los runners estándar de GitHub Actions (`ubuntu-latest`) carecen de GPU para ejecutar modelos locales de `14.8B` en tiempo razonable y no contienen ni las descargas locales ni los PDFs del corpus ([ADR 0011](0011-data-storage-location.md)).
 - En cada PR afectado, el autor ejecuta la evaluación en local y adjunta el informe de resultados; el check requerido de CI (#143) comprueba de forma determinista que el informe corresponde al último commit del PR y que cumple las tres reglas de regresión de [EVALUATION.md](../EVALUATION.md), sección 6.3 (incluida `NFR-008` sin tolerancia).
 
+### 4. Ventana de contexto: 18 000 tokens, pedida en cada petición
+
+La aplicación pide la ventana a Ollama (`num_ctx`) en cada petición de generación y del juez. No usa la de por defecto. Es una decisión del humano del 2026-12-12.
+
+- **De dónde sale:** el código multiplica el límite de 6000 tokens por consulta (`SEC-002`) por los 3 caracteres por token con que se estima la entrada (`LLM_CONTEXT_TOKENS`, en `answering.py`). Si cambia uno de los dos, la ventana cambia con él.
+- **Qué cubre:** el peor caso previsto, un token por carácter. El límite admite como mucho 14 928 caracteres de entrada. Con los 1024 tokens de respuesta son 15 952, y quedan 2048 para la plantilla de chat.
+- **Por qué no la de por defecto:** con menos de 24 GiB de VRAM es de 4096 tokens ([documentación de Ollama](https://docs.ollama.com/context-length), consultada el 2026-12-12), menos que el límite por consulta. Si la entrada no cabe, Ollama la recorta sin devolver error: conserva los primeros tokens, 4 en los registros de este equipo, y la mitad final del resto. Así se pierde casi todo el prompt del sistema.
+- **Por qué no 6000 ni 8192:** la estimación de 3 caracteres por token puede quedarse corta. De 113 fragmentos del corpus medidos con el tokenizador de Qwen3-14B, 5 tienen menos de 3 caracteres por token, con un mínimo de 2,18. La entrada más larga de los registros tiene 8219 tokens.
+- **Si la entrada no cabe:** la petición lleva `truncate` y `shift` a `false`. Ollama responde HTTP 400, el cliente lanza `OllamaError` y la API devuelve `503`. Sin esos campos valen `true`, y Ollama recorta la entrada o descarta parte de ella mientras genera.
+- **Fuente del recorte y de los dos campos:** la documentación no explica el recorte en `/api/chat`. Está en el código de la etiqueta `v0.40.22`, en `api/types.go` y `llm/llama_server.go`, consultado el 2026-12-12.
+
+Medidas del 2026-12-12 en el equipo del autor, con Ollama `0.40.22` y la ventana de 18 000 tokens:
+
+| Medida | Resultado |
+|---|---|
+| Entradas de 5027 y de 14 927 tokens | Procesadas completas, sin avisos de recorte ni de desplazamiento del contexto en el registro |
+| Entrada de 20 000 cifras | `OllamaError` (HTTP 400) |
+| `qwen3:14b-q4_K_M` y `bge-m3:567m` cargados a la vez | Los dos al 100 % en la GPU |
+| Memoria de la GPU con los dos modelos | 14 966 MiB usados y 1142 MiB libres, de 16 380 MiB. Antes de cargarlos, otras aplicaciones ocupaban 2553 MiB |
+| Velocidad de generación | 28,2 tokens por segundo |
+
 ### Consecuencias
 
 - **Bueno:** entorno (`MIT`) y pesos (`Apache-2.0`) sin restricciones comerciales ni de atribución adicionales; `qwen3:14b-q4_K_M` (`~8.64 GiB` de pesos) deja margen en `16 GiB` de VRAM para contexto y embeddings; el runner de CI sigue siendo rápido y sin secretos ni descargas pesadas.
-- **Malo:** la evaluación real depende de la disponibilidad de la máquina del autor, y actualizar la versión del runtime o del modelo exige verificar y registrar los nuevos hashes en este ADR.
+- **Malo:** la evaluación real depende de la disponibilidad de la máquina del autor, y actualizar la versión del runtime o del modelo exige verificar y registrar los nuevos hashes en este ADR. Con la ventana de 18 000 tokens, el margen de memoria de la GPU es estrecho y depende de lo que ocupen otras aplicaciones.
 
 ### Confirmación
 
 - En #126: comprobación de escucha exclusiva en `127.0.0.1` (`SEC-013`).
 - En #143: check de CI que valida la correspondencia del informe con el último commit y las reglas de regresión.
 - En F5: calibración del modelo juez frente al experto (`NFR-011`) y registro de las capacidades y limitaciones observadas en [SYSTEM-CARD.md](../SYSTEM-CARD.md), sección 6.
+- Al cambiar la versión de Ollama: repetir las medidas de la sección 4. `truncate` y `shift` no están en la documentación de `/api/chat`, y otra versión podría ignorarlos.
 
 ## Pros y contras de las opciones
 
@@ -106,7 +128,7 @@ La evaluación real corre **en la máquina del autor** ([EVALUATION.md](../EVALU
 
 ## Anexo: modelo reranker importado (#177, 2026-12-09)
 
-El [ADR 0004](0004-hybrid-search-with-reranker.md) prevé un reranker local. Se registra aquí, y no en un ADR nuevo, porque **el entorno de ejecución no cambia**: es el mismo Ollama `v0.40.21` (decisión humana en #177).
+El [ADR 0004](0004-hybrid-search-with-reranker.md) prevé un reranker local. Se registra aquí, y no en un ADR nuevo, porque **el entorno de ejecución no cambia**: era el mismo Ollama, entonces en la `v0.40.21` (decisión humana en #177).
 
 - **Por qué se importa:**
   - Ollama `v0.40.21` no tiene un endpoint de reranking: no hay ruta `rerank` en `server/routes.go` ni la capacidad correspondiente en `types/model/capability.go`.

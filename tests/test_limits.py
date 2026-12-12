@@ -18,6 +18,7 @@ from fastapi.testclient import TestClient
 from easyoptics.application.answering import (
     CHARS_PER_TOKEN_ESTIMATE,
     DEFAULT_ANSWER_MAX_TOKENS,
+    LLM_CONTEXT_TOKENS,
     MAX_QUERY_TOKENS,
     MAX_QUESTION_CHARS,
     AnswerQuestionUseCase,
@@ -127,6 +128,33 @@ def test_input_estimate_is_characters_divided_by_three() -> None:
     )
 
     assert estimate_input_tokens(messages) == 4
+
+
+def test_context_window_covers_the_largest_query() -> None:
+    """The longest input the limit admits, at one token per character, fits."""
+    max_chars = (MAX_QUERY_TOKENS - DEFAULT_ANSWER_MAX_TOKENS) * (
+        CHARS_PER_TOKEN_ESTIMATE
+    )
+    base = build_answer_messages("¿X?", [chunk(1, "")], system_prompt=PROMPT)
+    overhead = sum(len(message.content) for message in base)
+    largest = [chunk(1, "x" * (max_chars - overhead))]
+
+    kept = fit_to_token_budget(
+        "¿X?", largest, system_prompt=PROMPT, max_tokens=DEFAULT_ANSWER_MAX_TOKENS
+    )
+    over = fit_to_token_budget(
+        "¿X?",
+        [chunk(1, "x" * (max_chars - overhead + 1))],
+        system_prompt=PROMPT,
+        max_tokens=DEFAULT_ANSWER_MAX_TOKENS,
+    )
+    messages = build_answer_messages("¿X?", kept, system_prompt=PROMPT)
+    characters = sum(len(message.content) for message in messages)
+
+    assert kept == tuple(largest)
+    assert over == ()
+    assert characters == max_chars
+    assert characters + DEFAULT_ANSWER_MAX_TOKENS <= LLM_CONTEXT_TOKENS
 
 
 def test_fragments_that_fit_are_all_kept() -> None:

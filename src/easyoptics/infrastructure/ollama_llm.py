@@ -34,6 +34,7 @@ class OllamaLLMClient:
     def __init__(
         self,
         *,
+        context_tokens: int,
         model_name: str = DEFAULT_LLM_MODEL,
         expected_digest: str | None = DEFAULT_LLM_DIGEST,
         port: int = DEFAULT_OLLAMA_PORT,
@@ -52,6 +53,12 @@ class OllamaLLMClient:
             cleaned_digest = expected_digest.strip()
             if not cleaned_digest:
                 raise ValueError("expected_digest must not be blank when provided")
+        if (
+            isinstance(context_tokens, bool)
+            or not isinstance(context_tokens, int)
+            or context_tokens <= 0
+        ):
+            raise ValueError("context_tokens must be a positive integer")
         validate_ollama_port(port)
         if timeout <= 0:
             raise ValueError("timeout must be positive")
@@ -60,6 +67,7 @@ class OllamaLLMClient:
         self._port = port
         self._timeout = timeout
         self._think = think
+        self._context_tokens = context_tokens
         self._request_fn = (
             request_fn or LocalOllamaHttpClient(self._port, self._timeout).request
         )
@@ -109,7 +117,12 @@ class OllamaLLMClient:
             ],
             "stream": False,
             "think": self._think,
+            # Ollama v0.40.22 (`api/types.go`) defaults both to true, which
+            # trims the input silently; false makes it return HTTP 400 instead.
+            "truncate": False,
+            "shift": False,
             "options": {
+                "num_ctx": self._context_tokens,
                 "num_predict": max_tokens,
                 "temperature": temperature,
             },
