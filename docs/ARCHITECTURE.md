@@ -105,3 +105,4 @@ La ingesta es incremental e idempotente ([ADR 0009](adr/0009-incremental-idempot
 | [0010](adr/0010-embedding-versioning.md) | Versionado de los embeddings | Aceptado |
 | [0011](adr/0011-data-storage-location.md) | Dónde viven los datos | Aceptado |
 | [0012](adr/0012-local-model-runtime-and-models.md) | Entorno de ejecución local, modelos de generación y juez y lugar de la evaluación | Aceptado |
+| [0013](adr/0013-local-deployment.md) | Despliegue en la máquina del autor, sin exponer la API | Aceptado |

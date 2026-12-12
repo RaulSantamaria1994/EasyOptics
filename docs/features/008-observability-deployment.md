@@ -9,7 +9,7 @@ Operar EasyOptics con visibilidad y comprobar que cumple los objetivos de volume
 
 El alcance lo confirmó el humano en la issue #55:
 
-- **Despliegue.** Este documento parte de un despliegue en la máquina del autor, con Docker Compose y sin exponer la API fuera de local, coherente con los modelos locales ([ADR 0006](../adr/0006-llm-provider-abstraction.md)) y con un único usuario. El ADR de despliegue de F9 lo confirma o lo cambia. Las issues de control de acceso, límite de frecuencia y almacenamiento de datos son condicionales: solo se crean si ese ADR decide exponer la API o sacar el sistema de la máquina.
+- **Despliegue.** EasyOptics se despliega en la máquina del autor, con PostgreSQL en Docker Compose, la API con uv y Ollama en el equipo, y sin exponer la API fuera de local ([ADR 0013](../adr/0013-local-deployment.md), decisión de #253). Es coherente con los modelos locales ([ADR 0006](../adr/0006-llm-provider-abstraction.md)) y con un único usuario. Las issues condicionales de control de acceso, límite de frecuencia y almacenamiento de datos no se crean, porque la API no se expone y el sistema no sale de la máquina.
 - **Trazas y métricas.** Se guardan en local y no se envían a ningún servicio externo. Enviarlas fuera, o guardar direcciones IP u otros identificadores, activaría la revisión de [DPIA.md](../compliance/DPIA.md), sección 8.
 - **Pruebas de carga.** Usan datos sintéticos generados por un script del repositorio, en una base de datos aparte, sin mezclarlos con los datos reales y sin subirlos a git. El entorno de medida se anota junto a los resultados.
 - **Puesta en servicio.** F9 deja comprobados los requisitos previos a la primera puesta en servicio y hace las revisiones que dispara. Empezar a usar EasyOptics en la práctica profesional lo decide el humano después de cerrar F9, sin issue.
@@ -28,7 +28,7 @@ Punto de partida al empezar F9:
 |---|---|
 | NFR-003, NFR-004 | Pruebas de carga del corpus con 1 000 documentos y 500 000 fragmentos con embedding ([DATA-MODEL.md](../DATA-MODEL.md)) |
 | NFR-006 | Latencia p95 de la recuperación vectorial del modelo activo (la que usa la API), sin generación, con el volumen de NFR-003 y NFR-004 |
-| SEC-001 | La API sigue solo en local. Si el ADR de despliegue decide exponerla, antes se pone un control de acceso delante, con límite de frecuencia (T-01) |
+| SEC-001 | La API sigue solo en local (T-01, [ADR 0013](../adr/0013-local-deployment.md)) |
 | SEC-008 | Las trazas registran las fuentes recuperadas y la versión de los modelos, sin secretos ni texto que no haya pasado la detección de datos personales (T-08, T-16). La parte de los logs es de 007 |
 | CMP-010 | [SYSTEM-CARD.md](../SYSTEM-CARD.md) documenta las capacidades, las limitaciones y los riesgos conocidos del sistema y del modelo elegido antes de la puesta en servicio ([AI-ACT.md](../compliance/AI-ACT.md)) |
 
@@ -46,7 +46,7 @@ Como mantenedor, quiero decidir el despliegue en un ADR y revisar los documentos
 
 - [ ] Un ADR decide dónde y cómo se despliega EasyOptics y si la API se expone fuera de local.
 - [ ] El [modelo de amenazas](../security/THREAT-MODEL.md) se revisa en su propia issue, porque decidir el despliegue es un disparador de su sección 11.
-- [ ] Si el ADR decide sacar el sistema de la máquina, un ADR nuevo decide la evolución del almacenamiento de datos ([ADR 0011](../adr/0011-data-storage-location.md)).
+- [ ] Si el ADR decide sacar el sistema de la máquina, un ADR nuevo decide la evolución del almacenamiento de datos ([ADR 0011](../adr/0011-data-storage-location.md)). No aplica: el [ADR 0013](../adr/0013-local-deployment.md) lo mantiene en la máquina del autor.
 
 ### HU-008-02. Trazar cada consulta
 
@@ -86,8 +86,8 @@ Como mantenedor, quiero desplegar EasyOptics según el ADR para usarlo de forma 
 **Criterios de aceptación:**
 
 - [ ] El sistema arranca con la configuración del ADR, con los secretos solo en el entorno (SEC-010).
-- [ ] La API y el servicio de modelos siguen escuchando solo en local, salvo que el ADR decida otra cosa (SEC-001, SEC-013).
-- [ ] Si el ADR decide exponer la API, antes hay un control de acceso y un límite de frecuencia delante, con tests (issue condicional).
+- [ ] La API y el servicio de modelos siguen escuchando solo en local, como decide el [ADR 0013](../adr/0013-local-deployment.md) (SEC-001, SEC-013).
+- [ ] Si el ADR decide exponer la API, antes hay un control de acceso y un límite de frecuencia delante, con tests (issue condicional). No aplica: el [ADR 0013](../adr/0013-local-deployment.md) no la expone.
 - [ ] [COMMANDS.md](../COMMANDS.md) recoge cómo arrancar, parar y actualizar el despliegue.
 
 ### HU-008-06. Dejar lista la puesta en servicio
@@ -103,18 +103,18 @@ Como mantenedor, quiero comprobar los requisitos previos a la primera puesta en 
 
 ## Decisiones que se toman en la fase
 
-- Destino y forma del despliegue, y si la API se expone fuera de local.
-- Mecanismo de control de acceso y valores del límite de frecuencia, solo si se expone la API.
+- Destino y forma del despliegue, y si la API se expone fuera de local. **Decidido en el [ADR 0013](../adr/0013-local-deployment.md):** en la máquina del autor, con PostgreSQL en Docker Compose, la API con uv y Ollama en el equipo, sin exponer la API. Los datos siguen en la carpeta local `data/`.
+- Mecanismo de control de acceso y valores del límite de frecuencia, solo si se expone la API. **No aplica:** la API no se expone ([ADR 0013](../adr/0013-local-deployment.md)).
 - Herramientas de trazas y de métricas, con su licencia (CMP-023), y dónde se guardan en local.
 - Si las trazas guardan el texto de la pregunta o de la respuesta. Guardar consultas activa la revisión de [DPIA.md](../compliance/DPIA.md), sección 8, y el detector de F8 no detecta un nombre suelto sin contexto ([007](007-guardrails.md)).
 - Cuánto tiempo se conservan las trazas y las métricas.
 - Forma de los datos sintéticos y del script que los genera.
 - Herramienta de las pruebas de carga.
-- Si la línea de acceso de uvicorn mantiene la IP del cliente cuando la API se exponga fuera de local. Hoy se escribe en la consola, no se guarda y siempre es `127.0.0.1` (#233). Guardarla activaría la revisión de [DPIA.md](../compliance/DPIA.md), sección 8.
+- Si la línea de acceso de uvicorn mantiene la IP del cliente cuando la API se exponga fuera de local. Hoy se escribe en la consola, no se guarda y siempre es `127.0.0.1` (#233). Guardarla activaría la revisión de [DPIA.md](../compliance/DPIA.md), sección 8. **No aplica:** la API no se expone ([ADR 0013](../adr/0013-local-deployment.md)).
 
 ## Issues
 
-Se crean en GitHub al empezar F9, en su milestone. Las marcadas como «conditional» solo se crean si el ADR de despliegue decide exponer la API o sacar el sistema de la máquina.
+Se crean en GitHub al empezar F9, en su milestone. Las marcadas como «conditional» no se crean, porque el [ADR 0013](../adr/0013-local-deployment.md) no expone la API ni saca el sistema de la máquina.
 
 | # | Título (inglés) | Tipo | Alcance | Historias | Depende de |
 |---|---|---|---|---|---|
@@ -125,13 +125,13 @@ Se crean en GitHub al empezar F9, en su milestone. Las marcadas como «condition
 | 5 | Add operational metrics | feat | Métricas locales de latencia, errores, consumo y límites alcanzados | HU-008-03 | 4 |
 | 6 | Add synthetic volume data generator | test | Script que genera datos sintéticos al volumen de NFR-003 y NFR-004 en una base de datos aparte | HU-008-04 | 1 |
 | 7 | Add retrieval load tests | test | Pruebas de NFR-003, NFR-004 y NFR-006 con resultados y entorno anotados | HU-008-04 | 6 |
-| 8 | Deploy EasyOptics | chore | Despliegue según el ADR y comandos en [COMMANDS.md](../COMMANDS.md) | HU-008-05 | 3 y, si existe, 9 |
-| 9 | Add access control and rate limiting (conditional) | feat | Control de acceso y límite de frecuencia delante de la API, con tests | HU-008-05 | 3 |
-| 10 | Add data storage evolution ADR (conditional) | docs | ADR nuevo sobre el almacenamiento de datos ([ADR 0011](../adr/0011-data-storage-location.md)) | HU-008-01 | 2 |
+| 8 | Deploy EasyOptics | chore | Despliegue según el ADR y comandos en [COMMANDS.md](../COMMANDS.md) | HU-008-05 | 3 |
+| 9 | Add access control and rate limiting (conditional) | feat | **No se crea.** Control de acceso y límite de frecuencia delante de la API, con tests | HU-008-05 | 3 |
+| 10 | Add data storage evolution ADR (conditional) | docs | **No se crea.** ADR nuevo sobre el almacenamiento de datos ([ADR 0011](../adr/0011-data-storage-location.md)) | HU-008-01 | 2 |
 | 11 | Complete the system card | docs | [SYSTEM-CARD.md](../SYSTEM-CARD.md) con capacidades, limitaciones, riesgos y resultados de la evaluación | HU-008-06 | 7 |
 | 12 | Check pre-service requirements | docs | Comprobación de CMP-008, CMP-009 y CMP-019, con el resultado en la issue | HU-008-06 | 11 |
 | 13 | Review AI Act and data protection analyses | docs | Revisión de [AI-ACT.md](../compliance/AI-ACT.md) y [DPIA.md](../compliance/DPIA.md) antes de la puesta en servicio (CMP-011) | HU-008-06 | 12 |
-| 14 | Close phase F9 in roadmap | docs | Comprobar el criterio de salida de F9 y actualizar ROADMAP.md | Todas | 5, 8, 13 y, si existen, 9 y 10 |
+| 14 | Close phase F9 in roadmap | docs | Comprobar el criterio de salida de F9 y actualizar ROADMAP.md | Todas | 5, 8 y 13 |
 
 ## Fuera de alcance
 
