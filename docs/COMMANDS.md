@@ -299,7 +299,7 @@ uv run --env-file .env easyoptics-ingest --help
 
 ## Modelos locales (Ollama)
 
-Por decisión del [ADR 0012](adr/0012-local-model-runtime-and-models.md), el entorno de ejecución local es **Ollama** (`v0.40.21`) y el modelo inicial de generación y juez es `qwen3:14b-q4_K_M`. Según `SEC-013` y la amenaza `T-17` del [modelo de amenazas](security/THREAT-MODEL.md), el servicio solo debe aceptar conexiones desde la propia máquina (`127.0.0.1`).
+Por decisión del [ADR 0012](adr/0012-local-model-runtime-and-models.md), el entorno de ejecución local es **Ollama** (`v0.40.22`) y el modelo inicial de generación y juez es `qwen3:14b-q4_K_M`. Según `SEC-013` y la amenaza `T-17` del [modelo de amenazas](security/THREAT-MODEL.md), el servicio solo debe aceptar conexiones desde la propia máquina (`127.0.0.1`).
 
 ### Restringir el servicio a `127.0.0.1`
 
@@ -354,6 +354,19 @@ Aunque Ollama escucha por defecto en `127.0.0.1:11434`, fija explícitamente `OL
   ollama pull qwen3:14b-q4_K_M
   ollama list
   ```
+
+### Ventana de contexto y memoria de la GPU
+
+La aplicación pide a Ollama una ventana de 18 000 tokens en cada petición al modelo de generación y juez. No hay que configurarla en Ollama. El cálculo y las medidas están en el [ADR 0012](adr/0012-local-model-runtime-and-models.md), sección 4.
+
+Para comprobar que los modelos están enteros en la GPU, haz una pregunta ([Consultar la API](#consultar-la-api)) y, justo después, ejecuta:
+
+```powershell
+ollama ps
+```
+
+- `PROCESSOR` tiene que ser `100% GPU` en `qwen3:14b-q4_K_M` y en `bge-m3:567m`. Con otro valor, parte del modelo está en la CPU: cierra las aplicaciones que ocupen memoria de la GPU, descarga los dos modelos con `ollama stop <modelo>` y repite la prueba.
+- `CONTEXT` tiene que ser `18000` en `qwen3:14b-q4_K_M`. En `bge-m3:567m` es la de Ollama por defecto, porque la aplicación no la pide.
 
 ### Modelo reranker
 
@@ -984,7 +997,7 @@ Con la API arrancada, en otra terminal (#185):
 
   Si la pregunta contiene datos identificativos (#228), se bloquea antes de calcular el embedding y antes del LLM: ningún modelo la recibe, no se guarda y la respuesta es de tipo `blocked_personal_data` con `ai_generated` a `false` (CMP-005 y CMP-012, #229). Después, si la petición cae fuera de la finalidad (diagnosticar, prescribir o calcular para un caso concreto, predecir su evolución, guardar historias o abrir el uso al público), recibe el texto fijo de tipo `out_of_scope`, también sin llamar a ningún modelo (#230). Una inyección directa evidente recibe la misma respuesta (#231).
 
-  Límites por petición (SEC-002, #232): la pregunta admite hasta 1000 caracteres; el modelo genera hasta 1024 tokens y, si se corta, la respuesta es una abstención; la consulta completa no puede superar 6000 tokens estimados (caracteres / 3), así que se quitan fragmentos del final hasta que quepa y, si no cabe ninguno, la respuesta es una abstención sin llamar al modelo.
+  Límites por petición (SEC-002, #232): la pregunta admite hasta 1000 caracteres; el modelo genera hasta 1024 tokens y, si se corta, la respuesta es una abstención; la consulta completa no puede superar 6000 tokens estimados (caracteres / 3), así que se quitan fragmentos del final hasta que quepa y, si no cabe ninguno, la respuesta es una abstención sin llamar al modelo. La estimación puede quedarse corta en textos con muchas cifras o símbolos. La [ventana de contexto](#ventana-de-contexto-y-memoria-de-la-gpu) cubre hasta un token por carácter; si aun así la entrada no cabe, la API responde `503`.
 
   Una consulta tarda unos 11–15 s con el modelo local (p95 de #184). La primera tarda más, porque Ollama carga el modelo.
 

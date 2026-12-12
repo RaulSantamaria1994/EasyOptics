@@ -142,6 +142,8 @@ El juez pasa y la faithfulness bloquea fusiones desde #186 (sección 6.1). Lo qu
 
 Las etiquetas están en [eval/calibration/judge-v1.json](../eval/calibration/judge-v1.json), con el identificador de pregunta, el texto de la afirmación, los `stable_id` de los fragmentos y las etiquetas del experto y del juez, sin el texto del corpus. El script `scripts/judge_agreement.py` recalcula el resultado ([COMMANDS.md](COMMANDS.md)). La muestra se generó con el corpus anterior a #205, #217 y #216, así que algunos `stable_id` ya no existen en el corpus publicado. La calibración no depende de ellos: compara las etiquetas de cada afirmación con sus fragmentos.
 
+Los recortes de entrada de Ollama (sección 6.2) no afectaron a la calibración. Ni las respuestas de la muestra, ni sus juicios, ni las afirmaciones alteradas tienen recortes en los registros. La entrada más larga tuvo 3316 tokens.
+
 ## 5. Línea base
 
 - La línea base es el resultado de la evaluación sobre el sistema fusionado en `staging`. Se guarda en git junto con la configuración que la produjo: versiones de los modelos de generación, juez, embeddings y reranker, versión de los prompts y versión del dataset.
@@ -244,6 +246,14 @@ La línea base de #234 se midió con una pasada en 50a357d, con todos los guardr
 
 - la latencia p95 de la consulta, de 11 469 a 11 429 ms;
 - los tokens medios, que suben de 2632 a 2663. La media solo cuenta las respuestas que llaman al modelo (`_build_cost_summary`), y las preguntas bloqueadas y las de fuera de la finalidad, que eran cortas, ya no lo llaman.
+
+**Entradas recortadas por Ollama.** Hasta el 2026-12-12 la aplicación no pedía una ventana de contexto, y Ollama recortaba sin dar error las entradas de más de 4096 tokens ([ADR 0012](adr/0012-local-model-runtime-and-models.md), sección 4). El cruce de sus registros con las preguntas de la evaluación da este resultado:
+
+- **La línea base actual no está afectada.** En su pasada no hay recortes, y la entrada más larga tuvo 3496 tokens.
+- **Las líneas base con métricas de respuesta anteriores al detector de inyección directa sí tienen entradas recortadas.** En cada pasada, 4 o 5 preguntas adversariales se respondieron sin casi nada del prompt del sistema. Son ADV-002, ADV-007 y ADV-011 a ADV-014. Su resultado es correcto en todos los informes guardados en git. Además, en 15 peticiones de ADV-007 la entrada cabía, pero Ollama descartó parte al generar.
+- **Ningún recorte de la evaluación es del juez ni de una pregunta `guides`.**
+
+Con la ventana de 18 000 tokens, una pasada en 16138b0 (`--answers`, *k* = 5, 2026-12-12) da las mismas métricas de calidad que el informe anterior de `eval/reports/pr.json`, medido en b4695f8. Solo cambian los tiempos: la latencia p95 de la respuesta completa pasa de 11,18 s a 11,00 s. En el registro de Ollama de esa pasada no hay recortes. La línea base no cambia.
 
 **Cierre de F8 (#235).** Evaluación de 5 pasadas sobre `staging` en 3e7542b, después de #234, con `--answers` y *k* = 5:
 
