@@ -30,7 +30,7 @@ Se elige la **opción A** para las fases actuales:
 - **En el repositorio:** esquemas y migraciones, semillas pequeñas de datos propios o con licencia que permita incluirlas, y `data/sources.manifest.yaml`.
 - **Fuera del repositorio:** los documentos fuente y las cargas completas de catálogo, en la carpeta local `data/`. Está excluida de git por las exclusiones locales descritas en [CONTRIBUTING.md](../../CONTRIBUTING.md).
 - **Versiones:** cada entrada del manifiesto registra la fecha de descarga y el sha256. La base de datos registra la versión de catálogo de cada carga. Una versión nueva de una fuente es una entrada nueva, no una sobrescritura.
-- **Evolución:** cuando haya despliegue (F9), se decidirá en un ADR nuevo si se pasa a la opción B o a la C.
+- **Evolución:** cuando haya despliegue (F9), se decidirá en un ADR nuevo si se pasa a la opción B o a la C. El [ADR 0013](0013-local-deployment.md) mantiene la opción A mientras el sistema siga en la máquina del autor.
 
 ### Consecuencias
 
