@@ -28,6 +28,14 @@ class QuestionAnswerer(Protocol):
         ...
 
 
+def _record_rejected_keeping_422(record: Callable[[], None]) -> None:
+    """Write the 422 trace. A recorder error must not replace the 422."""
+    try:
+        record()
+    except Exception:
+        return
+
+
 class _Schema(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
@@ -144,10 +152,7 @@ def create_app(
             for error in errors
         ]
         if record_rejected_request is not None:
-            try:
-                record_rejected_request()
-            except Exception:
-                pass
+            _record_rejected_keeping_422(record_rejected_request)
         return JSONResponse(status_code=422, content={"detail": detail})
 
     app.add_exception_handler(RequestValidationError, validation_error)

@@ -361,6 +361,20 @@ def test_rejected_request_trace_has_no_response_type(tmp_path: Path) -> None:
     assert "latency_ms" not in row
 
 
+def test_rejected_request_keeps_422_if_recording_fails() -> None:
+    class UnusedAnswerer:
+        def ask(self, question: str) -> AnswerView:
+            raise AssertionError("422 must not call the answerer")
+
+    def boom() -> None:
+        raise OSError("cannot write trace")
+
+    client = TestClient(create_app(UnusedAnswerer(), record_rejected_request=boom))
+    response = client.post("/questions", json={"question": "x" * 1001})
+    assert response.status_code == 422
+    assert response.json()["detail"][0]["type"] == "string_too_long"
+
+
 def test_hygiene_cases_leave_nothing_in_the_traces(tmp_path: Path) -> None:
     statuses = []
     for port, _ in serve_traced(tmp_path):
