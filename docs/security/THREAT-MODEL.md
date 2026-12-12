@@ -1,6 +1,6 @@
 # Modelo de amenazas de EasyOptics
 
-Este documento cumple la verificación del artículo V de la [constitución](../CONSTITUTION.md): identifica las amenazas de EasyOptics, su mitigación, la fase en que se implanta y cómo se comprueba. Modela la arquitectura prevista en [ARCHITECTURE.md](../ARCHITECTURE.md), aunque hoy el repositorio solo contiene documentación.
+Este documento cumple la verificación del artículo V de la [constitución](../CONSTITUTION.md): identifica las amenazas de EasyOptics, su mitigación, la fase en que se implanta y cómo se comprueba. Modela la arquitectura prevista en [ARCHITECTURE.md](../ARCHITECTURE.md), incluidos el catálogo (F6) y el router (F7), que son fases futuras ([ROADMAP.md](../../ROADMAP.md)).
 
 La política para informar de vulnerabilidades está en [SECURITY.md](../../SECURITY.md).
 
@@ -8,7 +8,7 @@ La política para informar de vulnerabilidades está en [SECURITY.md](../../SECU
 
 | Fuente | Identificador | Versión usada | Consulta |
 |---|---|---|---|
-| OWASP Top 10 for LLM Applications 2025 | `https://genai.owasp.org/llm-top-10/` y la página de cada entrada (sección 8) | 2025. Documento publicado el 2024-11-17 (`https://genai.owasp.org/resource/owasp-top-10-for-llm-applications-2025/`) | Web de OWASP, 2026-12-04 |
+| OWASP Top 10 for LLM Applications 2025 | `https://genai.owasp.org/llm-top-10/` y la página de cada entrada (sección 9) | 2025. Documento publicado el 2024-11-17 (`https://genai.owasp.org/resource/owasp-top-10-for-llm-applications-2025/`) | Web de OWASP, 2026-12-04 |
 | Página del proyecto OWASP Top 10 for LLM Applications | `https://owasp.org/www-project-top-10-for-large-language-model-applications/` | Indica la versión 2025 como la última | Web de OWASP, 2026-12-04 |
 | Microsoft Learn, «Threats - Microsoft Threat Modeling Tool» (categorías STRIDE) | `https://learn.microsoft.com/en-us/azure/security/develop/threat-modeling-tool-threats` | Página actualizada el 2026-03-04 | Microsoft Learn, 2026-12-04 |
 
@@ -20,16 +20,16 @@ La política para informar de vulnerabilidades está en [SECURITY.md](../../SECU
 
 - EasyOptics no tiene gestión de usuarios: no hay cuentas, roles ni inicio de sesión.
 - Hay un único usuario, el autor ([DPIA.md](../compliance/DPIA.md), sección 2).
-- El asistente solo expone dos herramientas al LLM: búsqueda en guías y búsqueda en catálogo ([ARCHITECTURE.md](../ARCHITECTURE.md)). El LLM nunca escribe SQL ([ADR 0005](../adr/0005-sql-catalog-with-tool-calling.md)).
-- Los documentos fuente viven en una carpeta local `data/` fuera de git y se verifican por sha256 ([ADR 0011](../adr/0011-data-storage-location.md)).
+- EasyOptics se despliega en la máquina del autor y la API no se expone fuera de local ([ADR 0013](../adr/0013-local-deployment.md)). PostgreSQL se ejecuta en Docker Compose, la API con uv y Ollama en el equipo. Los tres escuchan solo en `127.0.0.1`.
+- El asistente previsto solo expone dos herramientas al LLM: búsqueda en guías y búsqueda en catálogo ([ARCHITECTURE.md](../ARCHITECTURE.md)). El LLM nunca escribe SQL ([ADR 0005](../adr/0005-sql-catalog-with-tool-calling.md)). Hoy no hay router ni herramientas: la API llama directamente al caso de uso de guías ([008](../features/008-observability-deployment.md)).
+- Los documentos fuente viven en una carpeta local `data/` fuera de git y se verifican por sha256 ([ADR 0011](../adr/0011-data-storage-location.md)). El [ADR 0013](../adr/0013-local-deployment.md) lo mantiene mientras el sistema siga en la máquina del autor.
 - Nada se publica sin validación automática y revisión del experto ([ADR 0009](../adr/0009-incremental-idempotent-ingestion.md)).
 - El proyecto no entrena ni ajusta modelos. Usa un LLM, un modelo de embeddings y un reranker de terceros.
 
-**Supuestos aún no decididos**, cada uno con su disparador de revisión (sección 11):
+**Puntos provisionales o sin decidir**, cada uno con su disparador de revisión (sección 11):
 
-- De momento, el LLM, el modelo de embeddings y el reranker se ejecutan en local, en la máquina del autor ([ADR 0006](../adr/0006-llm-provider-abstraction.md), decisión provisional de #29 y #31). El entorno de ejecución y los modelos se eligen en F4. Las amenazas que solo existen con un proveedor externo se marcan como tales.
-- El despliegue no está decidido (F9). Hasta entonces, EasyOptics se usa en local (SEC-001).
-- El mecanismo de control de acceso que exigirá cualquier exposición fuera de local se decide en F9.
+- De momento, el LLM, el modelo de embeddings y el reranker se ejecutan en local, en la máquina del autor ([ADR 0006](../adr/0006-llm-provider-abstraction.md), decisión provisional de #29 y #31). El entorno de ejecución es Ollama ([ADR 0012](../adr/0012-local-model-runtime-and-models.md)). Las amenazas que solo existen con un proveedor externo se marcan como tales.
+- El mecanismo de control de acceso no está elegido, porque la API no se expone. Exponerla exige antes un ADR nuevo que lo elija, junto con el límite de frecuencia ([ADR 0013](../adr/0013-local-deployment.md)).
 
 ## 3. Método
 
@@ -55,7 +55,7 @@ La política para informar de vulnerabilidades está en [SECURITY.md](../../SECU
 | Actor | Confianza | Motivación o riesgo |
 |---|---|---|
 | Usuario legítimo (el autor, óptico-optometrista) | Confiable, pero puede equivocarse | Escribir datos de un paciente por error (R5) |
-| Tercero que alcanza la API o el servicio local del modelo | No confiable | Usar el asistente o el modelo a cargo del autor, sacar el prompt o los documentos |
+| Tercero que alcanza la API, el servicio local del modelo o la base de datos | No confiable | Usar el asistente o el modelo a cargo del autor, sacar el prompt o los documentos, alterar los datos |
 | Autor o editor de un documento ingerido | No confiable en cuanto al contenido | Instrucciones ocultas en un PDF (inyección indirecta, R3) |
 | Proveedor externo de LLM o de embeddings, si se usa en el futuro | Confianza limitada por contrato | Recibiría las consultas y los fragmentos (CMP-012 y CMP-013) |
 | Proveedor de una dependencia o de un modelo | Confianza limitada | Componente vulnerable o malicioso |
@@ -82,29 +82,34 @@ flowchart LR
 | FC4 | Consultas de la aplicación y de la ingesta hacia la base de datos |
 | FC5 | Código, documentación, dependencias y modelos hacia el repositorio y la CI |
 
+Con el despliegue del [ADR 0013](../adr/0013-local-deployment.md), FC1, FC2 y FC4 quedan dentro de la máquina del autor.
+
 ## 7. Amenazas del sistema
 
 | ID | Frontera | STRIDE | Amenaza | Mitigación | Fase | Verificación |
 |---|---|---|---|---|---|---|
-| T-01 | FC1 | S, E, D | Como no hay gestión de usuarios, cualquiera que alcance la API puede usarla y gastar a cargo del autor | La API no se expone fuera de local sin un control de acceso delante (SEC-001). Límites por petición (SEC-002) | F2 (local) y F9 (control de acceso) | Revisión de la configuración del despliegue. Test de que la API escucha solo en local por defecto |
+| T-01 | FC1 | S, E, D | Como no hay gestión de usuarios, cualquiera que alcance la API puede usarla y gastar a cargo del autor | La API no se expone fuera de local ([ADR 0013](../adr/0013-local-deployment.md)). Exponerla exige antes un control de acceso delante (SEC-001). Límites por petición (SEC-002) | F2 (escucha solo en local) y F8 (límites) | Revisión de la configuración del despliegue (HU-008-05 de [008](../features/008-observability-deployment.md)). Tests de que la API escucha solo en `127.0.0.1` y de que el entorno solo cambia el puerto (`tests/test_api.py`) |
 | T-02 | FC1 | T, E | Inyección de prompt directa: el usuario intenta saltarse la finalidad prevista, la abstención o las citas | Las reglas de seguridad no dependen del prompt (SEC-007). Abstención y guardrails (CMP-015). Solo dos herramientas de lectura (SEC-003) | F5 y F8 | Preguntas adversariales y fuera de la finalidad en la evaluación (F4). Tests de los guardrails (F8) |
 | T-03 | FC3 | T | Inyección de prompt indirecta: un PDF ingerido contiene instrucciones que el LLM obedece al recuperarlo | Los fragmentos se envían al LLM delimitados y marcados como datos (SEC-003). Revisión del experto antes de publicar (ADR 0009) | F3, F5 y F8 | Documentos con instrucciones incrustadas en el dataset adversarial (F4) |
 | T-04 | FC3 | T | Envenenamiento del corpus o del catálogo: un documento alterado, sustituido o de origen no verificado | Solo entra lo que está en el manifiesto con licencia comprobada (artículo VII, CMP-017). Verificación del sha256 (ADR 0011). Staging, validación y revisión (ADR 0009) | F3 y F6 | Tests de la ingesta: rechaza lo que no está en el manifiesto o no coincide con su hash |
 | T-05 | FC4 | T, E | El LLM genera argumentos maliciosos para la herramienta de catálogo (inyección SQL) | Argumentos validados con Pydantic contra el registro de atributos y SQL parametrizado (artículo IV, ADR 0005). Usuario de base de datos de solo lectura en la consulta (SEC-004) | F2 y F6 | Bandit (F2). Tests de la herramienta con argumentos maliciosos (F6) |
 | T-06 | FC2 | E | El LLM pide una herramienta que no existe o hace una acción no prevista | El router solo ejecuta las herramientas de la lista permitida, todas de solo lectura (SEC-003). Llamadas validadas (SEC-005) | F7 | Tests del router con llamadas inválidas |
-| T-07 | FC2 | I | Solo con un proveedor externo: datos de un paciente escritos por error llegan al proveedor de LLM o de embeddings. Con modelos locales no salen del equipo | Detección y bloqueo de datos personales antes de cualquier llamada externa (CMP-012) | F8 | Tests de detección de PII (artículo VI) |
-| T-08 | FC1 | I | Datos personales o secretos quedan en logs o trazas | Logs y trazas sin texto de consulta o respuesta que no haya pasado la detección de PII, y sin secretos (SEC-008) | F8 y F9 | Tests que comprueban que no queda nada en los logs (artículo VI). Revisión humana de los logs |
-| T-09 | FC1, FC2 | D | Consumo descontrolado: consultas enormes, bucles de herramientas o muchas peticiones agotan los recursos de la máquina del autor o, con un proveedor externo, disparan el coste | Límites por petición de entrada, tokens, coste y llamadas a herramientas (SEC-002) | F8 | Tests de los límites. Coste por consulta como métrica (F4) |
-| T-10 | FC1 | I | Extracción del prompt del sistema | El prompt no contiene secretos ni nada que no pueda publicarse, y los controles no dependen de él (SEC-007) | F5 | Revisión humana del prompt en su PR |
+| T-07 | FC2 | I | Solo con un proveedor externo: datos de un paciente escritos por error llegan al proveedor de LLM o de embeddings. Con modelos locales no salen del equipo | Detección y bloqueo de datos personales antes de cualquier llamada externa (CMP-012). El bloqueo actúa antes de cualquier modelo, también de los locales ([007](../features/007-guardrails.md)) | F8 | Tests de detección de PII (artículo VI) |
+| T-08 | FC1 | I | Datos personales o secretos quedan en logs o trazas | Logs y trazas sin texto de consulta o respuesta que no haya pasado la detección de PII, y sin secretos (SEC-008). Las trazas se guardarán en local y no se enviarán a ningún servicio externo ([008](../features/008-observability-deployment.md)) | F8 (logs) y F9 (trazas) | Tests que comprueban que no queda nada en los logs (artículo VI, `tests/test_log_hygiene.py`) ni en las trazas (HU-008-02). Revisión humana de una muestra de los logs y de las trazas |
+| T-09 | FC1, FC2 | D | Consumo descontrolado: consultas enormes, bucles de herramientas o muchas peticiones agotan los recursos de la máquina del autor o, con un proveedor externo, disparan el coste | Límites por petición de entrada, tokens, coste y llamadas a herramientas (SEC-002). No hay límite de frecuencia mientras la API no se exponga ([ADR 0013](../adr/0013-local-deployment.md)) | F8 y F7 (llamadas a herramientas) | Tests de los límites (`tests/test_limits.py`). Coste por consulta como métrica (F4) |
+| T-10 | FC1 | I | Extracción del prompt del sistema | El prompt no contiene secretos ni nada que no pueda publicarse, y los controles no dependen de él (SEC-007). Rechazo de las peticiones evidentes de revelarlo y abstención si la respuesta repite más de 12 palabras seguidas de él ([007](../features/007-guardrails.md)) | F5 y F8 | Revisión humana del prompt en su PR. Tests de la inyección y de la fuga del prompt (`tests/test_injection.py`) |
 | T-11 | FC1 | T | La salida del LLM, no confiable, se usa sin validar: contenido activo en la interfaz o formato inesperado en la API | Salida validada con Pydantic y texto codificado al mostrarlo (SEC-005) | F5 | Tests de la API y de la interfaz con salidas maliciosas |
 | T-12 | FC1 | T | Desinformación: el LLM inventa datos o atribuye a una fuente algo que no dice | Fundamentación y abstención (artículo II). Cada cita se comprueba en código contra los fragmentos recuperados (SEC-006) | F5 | Faithfulness y exactitud de las citas en la evaluación (F4) |
 | T-13 | FC4 | I, E | Se recuperan fragmentos o productos en staging o retirados, o se mezclan embeddings de versiones distintas | La búsqueda solo usa lo publicado y vigente (ADR 0009). Versionado de embeddings ([ADR 0010](../adr/0010-embedding-versioning.md)) | F5 y F6 | Tests de recuperación con datos no publicados |
 | T-14 | FC2, FC4 | I | Robo de las credenciales de la base de datos o, con un proveedor externo, de su clave | Secretos solo en el entorno, nunca en git ni en el código (SEC-010) | F2 | gitleaks en la CI (F2) |
 | T-15 | FC2 | T | Solo con un proveedor externo: manipulación de las peticiones o respuestas en tránsito | Conexión cifrada con el proveedor. Llamadas a herramientas validadas (SEC-005) | F5 | Revisión del adaptador del proveedor en su PR |
-| T-16 | FC1 | R | No poder reconstruir qué fuentes y qué modelo produjeron una respuesta | Trazas con las fuentes recuperadas y la versión de modelo, sin datos personales (SEC-008) | F9 | Revisión de las trazas |
-| T-17 | FC2 | S, I, D | El servicio local de modelos queda accesible desde fuera de la máquina y un tercero lo usa directamente, sin pasar por la API ni por sus controles | El servicio local de modelos solo escucha en local (SEC-013) | F4 | Revisión de la configuración del servicio en el ADR de F4. Comprobación de que no responde desde otra máquina |
+| T-16 | FC1 | R | No poder reconstruir qué fuentes y qué modelo produjeron una respuesta | Trazas con las fuentes recuperadas y la versión de modelo, sin datos personales (SEC-008) | F9 | Revisión humana de una muestra de trazas (HU-008-02 de [008](../features/008-observability-deployment.md)) |
+| T-17 | FC2 | S, I, D | El servicio local de modelos queda accesible desde fuera de la máquina y un tercero lo usa directamente, sin pasar por la API ni por sus controles | El servicio local de modelos solo escucha en local (SEC-013) | F4 | Comprobación de escucha local de [COMMANDS.md](../COMMANDS.md), que se repite al desplegar (HU-008-05 de [008](../features/008-observability-deployment.md)). Comprobación de que no responde desde otra máquina |
+| T-18 | FC4 | T, I, D | PostgreSQL queda accesible desde fuera de la máquina y un tercero se conecta directamente, sin pasar por la API ni por la ingesta | El puerto se publica solo en `127.0.0.1` ([compose.yaml](../../compose.yaml), [ADR 0013](../adr/0013-local-deployment.md)) | F2 | Revisión humana de [compose.yaml](../../compose.yaml) |
 
 Con un único usuario y sin cuentas, el repudio entre usuarios no aplica. T-16 cubre la trazabilidad de las respuestas.
+
+T-05 y T-06 necesitan herramientas que el LLM pueda llamar, y llegan con F6 y F7. No hay interfaz de usuario prevista ([008](../features/008-observability-deployment.md)): la parte de la interfaz de T-11 y de SEC-005 se aplica cuando exista una.
 
 ## 8. Amenazas del proceso de desarrollo
 
@@ -128,7 +133,7 @@ Con un único usuario y sin cuentas, el repudio entre usuarios no aplica. T-16 c
 | [LLM03:2025 Supply Chain](https://genai.owasp.org/llmrisk/llm032025-supply-chain/) | Sí | D-05, D-06 | Dependencias, entorno de ejecución local y pesos de modelos de terceros |
 | [LLM04:2025 Data and Model Poisoning](https://genai.owasp.org/llmrisk/llm042025-data-and-model-poisoning/) | Sí, solo los datos de embeddings | T-03, T-04 | No se entrenan ni ajustan modelos. Sí se generan embeddings de documentos de terceros |
 | [LLM05:2025 Improper Output Handling](https://genai.owasp.org/llmrisk/llm052025-improper-output-handling/) | Sí | T-05, T-11 | La salida del LLM se usa como argumento de herramientas y se muestra al usuario |
-| [LLM06:2025 Excessive Agency](https://genai.owasp.org/llmrisk/llm062025-excessive-agency/) | Sí, acotado | T-06 | El router usa tool calling, pero solo con dos herramientas de lectura |
+| [LLM06:2025 Excessive Agency](https://genai.owasp.org/llmrisk/llm062025-excessive-agency/) | Sí, acotado | T-06 | El router previsto (F7) usa tool calling, pero solo con dos herramientas de lectura |
 | [LLM07:2025 System Prompt Leakage](https://genai.owasp.org/llmrisk/llm072025-system-prompt-leakage/) | Sí | T-10 | Hay prompts del sistema |
 | [LLM08:2025 Vector and Embedding Weaknesses](https://genai.owasp.org/llmrisk/llm082025-vector-and-embedding-weaknesses/) | Sí, en parte | T-04, T-13 | La recuperación usa pgvector. La fuga entre usuarios con distintos permisos no aplica: hay un único usuario y todo el corpus publicado es igual de accesible |
 | [LLM09:2025 Misinformation](https://genai.owasp.org/llmrisk/llm092025-misinformation/) | Sí | T-12 | Es el riesgo principal de un asistente de consulta clínica (R2) |
@@ -136,8 +141,8 @@ Con un único usuario y sin cuentas, el repudio entre usuarios no aplica. T-16 c
 
 ## 10. Requisitos
 
-- **SEC-001.** La API no se expone fuera de la máquina local sin un control de acceso delante. Hasta que el despliegue (F9) decida ese mecanismo en un ADR, la API escucha solo en local.
-- **SEC-002.** Cada petición tiene límites de tamaño de la entrada, de tokens generados, de coste y de número de llamadas a herramientas. Al superar uno, la petición se corta y se informa al usuario. Los valores se fijan en F8 con los datos de coste de la evaluación (F4).
+- **SEC-001.** La API no se expone fuera de la máquina local sin un control de acceso delante. Hasta que un ADR elija ese mecanismo, la API escucha solo en local, como mantiene el [ADR 0013](../adr/0013-local-deployment.md).
+- **SEC-002.** Cada petición tiene límites de tamaño de la entrada, de tokens generados, de coste y de número de llamadas a herramientas. Al superar uno, la petición se corta y se informa al usuario. Los valores se fijaron en F8 (#232) y están en [EVALUATION.md](../EVALUATION.md), sección 8. El límite de llamadas a herramientas llega con F7.
 - **SEC-003.** Los fragmentos recuperados y los resultados de las herramientas se pasan al LLM delimitados y marcados como datos, nunca como instrucciones. El router solo ejecuta las herramientas de una lista permitida, y todas son de solo lectura.
 - **SEC-004.** La consulta del asistente usa un usuario de base de datos de solo lectura. Solo la ingesta usa un usuario con permisos de escritura.
 - **SEC-005.** Toda salida del LLM se valida con un esquema antes de usarse: las llamadas a herramientas, contra el esquema de la herramienta; la respuesta, contra el esquema de la API. El texto generado se codifica al mostrarlo en la interfaz y nunca se interpreta como código ni como marcado.
@@ -152,7 +157,7 @@ Con un único usuario y sin cuentas, el repudio entre usuarios no aplica. T-16 c
 
 ## 11. Disparadores de revisión
 
-- Se decide el despliegue o se expone la API fuera de local (F9).
+- Se expone la API fuera de local, se saca el sistema de la máquina del autor o se cambia de otra forma el despliegue del [ADR 0013](../adr/0013-local-deployment.md).
 - Se elige el mecanismo de control de acceso o aparecen varios usuarios.
 - Se elige el entorno de ejecución local o se elige o cambia el LLM, el modelo de embeddings o el reranker.
 - Se pasa de los modelos locales a un proveedor externo.
@@ -161,12 +166,15 @@ Con un único usuario y sin cuentas, el repudio entre usuarios no aplica. T-16 c
 - Se añade cualquier funcionalidad de CMP-007.
 - La versión 2026 del OWASP Top 10 for LLM Applications tiene documento propio o la página del proyecto la declara vigente.
 
+**Disparadores atendidos.** La revisión del 2026-12-12 atiende dos: la decisión del despliegue ([ADR 0013](../adr/0013-local-deployment.md)) y la elección del entorno de ejecución y de los modelos ([ADR 0012](../adr/0012-local-model-runtime-and-models.md), con el reranker en su anexo, y, para los embeddings, [ADR 0003](../adr/0003-multilingual-embedding-model.md)). El despliegue no añade fronteras de confianza ni amenazas: mantiene la API, PostgreSQL y Ollama en la máquina del autor y sin exponer. T-18 cubre un hueco anterior a él. Todos los disparadores de la lista siguen vigentes.
+
 ## 12. Riesgos residuales
 
 - **Inyección de prompt.** OWASP indica que la RAG y el ajuste fino no la mitigan por completo (LLM01:2025). Las mitigaciones reducen su efecto: herramientas de solo lectura, controles en código y revisión de los documentos. No la eliminan.
 - **Desinformación.** La comprobación de citas (SEC-006) garantiza que la cita existe, no que el LLM la resuma bien. El usuario tiene que comprobar siempre la fuente, como dice el aviso de [INTENDED-PURPOSE.md](../INTENDED-PURPOSE.md).
 - **Proveedor externo.** Con los modelos locales actuales, las consultas y los fragmentos no salen del equipo. Si se pasa a un proveedor externo, saldrán hacia un tercero, y CMP-012 y CMP-013 limitarán qué sale y a quién.
-- **Copia única de los datos.** Los documentos fuente solo están en la máquina local ([ADR 0011](../adr/0011-data-storage-location.md)). Es un riesgo de disponibilidad, no de confidencialidad, porque las fuentes son públicas.
+- **Copia única de los datos.** Los documentos fuente y la base de datos solo están en la máquina del autor ([ADR 0011](../adr/0011-data-storage-location.md) y [ADR 0013](../adr/0013-local-deployment.md)). Es un riesgo de disponibilidad. En los documentos fuente no lo es de confidencialidad, porque las fuentes son públicas. La base de datos guarda el estado de revisión y publicación: perderla obliga a repetir la ingesta, la validación y la revisión del experto. Este riesgo no está aceptado: se decide con las copias de seguridad de `data/` y de la base de datos en la issue de despliegue (#259).
+- **Datos personales sin detectar.** El detector de datos personales se basa en patrones: un nombre suelto sin contexto o un formato poco habitual puede pasar ([SYSTEM-CARD.md](../SYSTEM-CARD.md), sección 7, y [007](../features/007-guardrails.md)). Esos datos llegan a los modelos locales y, con un proveedor externo, saldrían del equipo (T-07). También quedarían en los logs o en las trazas si guardaran el texto de la consulta (T-08).
 
 ## 13. Documentos relacionados
 

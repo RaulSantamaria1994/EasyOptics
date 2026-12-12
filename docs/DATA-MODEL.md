@@ -104,7 +104,35 @@ Objetivos confirmados por el humano el 2026-12-03. NFR-003, NFR-004 y NFR-006 se
 | NFR-005 | Latencia p95 de la búsqueda en catálogo con los volúmenes de NFR-001 y NFR-002, sin LLM | ≤ 200 ms |
 | NFR-006 | Latencia p95 de la recuperación, sin generación, con los volúmenes de NFR-003 y NFR-004 ([ADR 0004](adr/0004-hybrid-search-with-reranker.md), rechazado: la API usa solo búsqueda vectorial) | ≤ 1 s |
 
-El entorno de medida (hardware y configuración) se fija en F9 y se anota junto a los resultados.
+### Medida de NFR-003, NFR-004 y NFR-006
+
+El 2026-12-12 se midió `retrieve()` sobre `easyoptics_volume` con 1 000 documentos y 500 000 fragmentos (NFR-003 y NFR-004). Las 5 pasadas de 300 consultas de cada estado cumplieron NFR-006: el p95 del tiempo total quedó por debajo de 1 000 ms y cada consulta devolvió 5 resultados (`top_k`).
+
+**Qué incluye el tiempo.** El de `retrieve()` completo, con el embedding de la pregunta en Ollama. La búsqueda usa el modelo activo, el rol `easyoptics_query` y `top_k` = 5. Las consultas se lanzan de una en una. El vector de búsqueda es sintético, de la misma distribución que los datos cargados; el texto de la pregunta rota las `guides` del dataset dorado.
+
+| Estado | p95 de `total_ms` (ms) en las 5 pasadas |
+|---|---|
+| Todo vigente | 267,4 · 137,2 · 111,1 · 106,9 · 107,0 |
+| 67,4 % de fragmentos retirados | 109,5 · 107,8 · 111,3 · 107,4 · 108,0 |
+
+**Entorno de medida** (2026-12-12, máquina del autor, sin otra carga deliberada):
+
+| Ámbito | Dato |
+|---|---|
+| Equipo | MS-7E26; AMD Ryzen 7 7700 de 8 núcleos; 31,1 GiB de RAM física |
+| Sistema | Microsoft Windows NT 10.0.26300.0 |
+| Docker Engine | 29.10.1; 16 CPU y 15,18 GiB de memoria para el demonio |
+| PostgreSQL | 16.16 (Debian 16.16-1.pgdg12+1) |
+| pgvector | 0.8.7 |
+| Ollama | 0.40.22; embedding `bge-m3:567m` (proveedor ollama, 1024 dimensiones) |
+| Versión del modelo (`embedding_model.version`) | `7907646426070047a77226ac3e684fbbe8410524f7b4a74d02837e43f2146bab` |
+| Modelo activo (`active_model_id`) | 1 |
+| Herramientas | uv 0.13.12; Python 3.12.9 |
+| Semilla | 1 |
+| Búsqueda (código) | `hnsw.ef_search` = 40; `hnsw.iterative_scan` = `strict_order` |
+| Parámetros leídos en sesión de consulta | `hnsw.ef_search` = 40; `hnsw.iterative_scan` = `off`; `hnsw.max_scan_tuples` = 20 000 |
+
+**Límites.** Los datos son textos inventados y vectores sintéticos. El segundo estado retira las versiones con `id % 100 >= 32` (el 68 % de las versiones; el 67,4 % de los fragmentos), cerca del 68,1 % de fragmentos no vigentes en la base de datos real. La medida comprueba latencia y número de resultados; no mide recall semántico frente al corpus real. Una sola corrida, sin forzar caché fría. El comando está en [COMMANDS.md](COMMANDS.md), sección «Datos de volumen».
 
 ## Índices previstos
 
