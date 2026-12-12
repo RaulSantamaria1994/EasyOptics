@@ -81,7 +81,8 @@ def compute_metrics(lines: Iterable[str]) -> dict[str, object]:
         if "status" not in record:
             without_status += 1
             continue
-        if record["status"] not in known:
+        status = record["status"]
+        if not isinstance(status, str) or status not in known:
             raise InvalidTraceLine(number)
         measured.append(record)
 

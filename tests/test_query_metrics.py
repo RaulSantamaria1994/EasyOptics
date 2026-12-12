@@ -200,8 +200,16 @@ def test_missing_file(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> Non
         f"{{not json {SENTINEL}",
         json.dumps({"status": f"unknown-{SENTINEL}"}),
         json.dumps([SENTINEL]),
+        json.dumps({"status": [SENTINEL]}),
+        json.dumps({"status": {"valor": SENTINEL}}),
     ],
-    ids=["not-json", "unknown-status", "not-an-object"],
+    ids=[
+        "not-json",
+        "unknown-status",
+        "not-an-object",
+        "status-is-a-list",
+        "status-is-an-object",
+    ],
 )
 def test_invalid_line_reports_only_its_number(
     tmp_path: Path, capsys: pytest.CaptureFixture[str], bad_line: str
