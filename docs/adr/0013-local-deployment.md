@@ -19,7 +19,7 @@ Hay que decidir dónde se despliega, en qué forma y si la API se expone.
 ## Factores de decisión
 
 - **Un único usuario**, el autor ([DPIA.md](../compliance/DPIA.md)), y sin gestión de usuarios (`T-01`).
-- **Modelos locales.** El LLM, los embeddings y el reranker se ejecutan en la máquina del autor ([ADR 0006](0006-llm-provider-abstraction.md)), con Ollama y una GPU `NVIDIA GeForce RTX 4060 Ti` ([ADR 0012](0012-local-model-runtime-and-models.md)). El servicio de modelos solo acepta conexiones de la propia máquina (`SEC-013`).
+- **Modelos locales.** El LLM y los embeddings se ejecutan en la máquina del autor ([ADR 0006](0006-llm-provider-abstraction.md)), con Ollama y una GPU `NVIDIA GeForce RTX 4060 Ti` ([ADR 0012](0012-local-model-runtime-and-models.md)). El reranker también es local, pero solo se usa en la evaluación ([ADR 0004](0004-hybrid-search-with-reranker.md)). El servicio de modelos solo acepta conexiones de la propia máquina (`SEC-013`).
 - **Secretos solo en el entorno** (`SEC-010`).
 - **Poca operación** y nada que no haga falta todavía (YAGNI, artículo X de la [constitución](../CONSTITUTION.md)).
 
@@ -38,7 +38,7 @@ Hay que decidir dónde se despliega, en qué forma y si la API se expone.
 
 ## Decisión
 
-Decisiones confirmadas por el humano el 2026-12-12.
+Decisiones confirmadas por el humano en la issue #253, el 2026-12-12.
 
 ### 1. Destino y exposición: máquina del autor, sin exponer la API
 
