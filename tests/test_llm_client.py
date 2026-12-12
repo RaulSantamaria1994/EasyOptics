@@ -1,11 +1,13 @@
 """Unit tests for the `LLMClient` domain port, Ollama adapter, and wiring (#173)."""
 
+import json
 from collections.abc import Mapping
 from typing import Any
 
 import pytest
 from fakes import FakeLLMClient
 
+from easyoptics.application.answering import LLM_CONTEXT_TOKENS
 from easyoptics.bootstrap import build_llm_client
 from easyoptics.domain.llm import (
     ChatMessage,
@@ -25,6 +27,8 @@ from easyoptics.infrastructure.ollama_llm import (
     DEFAULT_LLM_MODEL,
     OllamaLLMClient,
 )
+
+CONTEXT_TOKENS = 9000
 
 
 class FakeOllamaChatServer:
@@ -121,7 +125,9 @@ def test_fake_llm_client_is_deterministic_and_enforces_max_tokens() -> None:
 
 def test_ollama_llm_client_verifies_digest_once_and_sends_chat_payload() -> None:
     server = FakeOllamaChatServer()
-    client: LLMClient = OllamaLLMClient(request_fn=server)
+    client: LLMClient = OllamaLLMClient(
+        context_tokens=CONTEXT_TOKENS, request_fn=server
+    )
     messages = [
         ChatMessage(role=ChatRole.SYSTEM, content="Responde solo con fuentes."),
         ChatMessage(role=ChatRole.USER, content="¿Qué indica TFOS DEWS III?"),
@@ -151,15 +157,30 @@ def test_ollama_llm_client_verifies_digest_once_and_sends_chat_payload() -> None
         ],
         "stream": False,
         "think": False,
-        "options": {"num_predict": 256, "temperature": 0.0},
+        "truncate": False,
+        "shift": False,
+        "options": {
+            "num_ctx": CONTEXT_TOKENS,
+            "num_predict": 256,
+            "temperature": 0.0,
+        },
     }
     assert server.calls[2][2] is not None
-    assert server.calls[2][2]["options"] == {"num_predict": 128, "temperature": 0.2}
+    assert server.calls[2][2]["options"] == {
+        "num_ctx": CONTEXT_TOKENS,
+        "num_predict": 128,
+        "temperature": 0.2,
+    }
 
 
 def test_ollama_llm_client_allows_enabling_think_and_missing_token_counts() -> None:
     server = FakeOllamaChatServer(prompt_eval_count=None, eval_count=None)
-    client = OllamaLLMClient(expected_digest=None, think=True, request_fn=server)
+    client = OllamaLLMClient(
+        context_tokens=CONTEXT_TOKENS,
+        expected_digest=None,
+        think=True,
+        request_fn=server,
+    )
     response = client.generate(
         [ChatMessage(role=ChatRole.USER, content="Hola")],
         max_tokens=64,
@@ -171,13 +192,18 @@ def test_ollama_llm_client_allows_enabling_think_and_missing_token_counts() -> N
 
 
 def test_ollama_llm_client_rejects_unexpected_or_missing_digest_sec_009() -> None:
-    bad_digest = OllamaLLMClient(request_fn=FakeOllamaChatServer(digest="other"))
+    bad_digest = OllamaLLMClient(
+        context_tokens=CONTEXT_TOKENS,
+        request_fn=FakeOllamaChatServer(digest="other"),
+    )
     with pytest.raises(OllamaError, match="SEC-009"):
         bad_digest.generate(
             [ChatMessage(role=ChatRole.USER, content="Hola")], max_tokens=16
         )
 
-    missing_model = OllamaLLMClient(request_fn=lambda _m, _p, _b: {"models": []})
+    missing_model = OllamaLLMClient(
+        context_tokens=CONTEXT_TOKENS, request_fn=lambda _m, _p, _b: {"models": []}
+    )
     with pytest.raises(OllamaError, match="SEC-009"):
         missing_model.generate(
             [ChatMessage(role=ChatRole.USER, content="Hola")], max_tokens=16
@@ -192,9 +218,16 @@ def test_ollama_llm_client_validates_inputs_and_malformed_responses() -> None:
         {"timeout": 0},
     ):
         with pytest.raises(ValueError):
-            OllamaLLMClient(**kwargs)
+            OllamaLLMClient(context_tokens=CONTEXT_TOKENS, **kwargs)
+    for bad_context in (0, -1, True, 4096.0, "4096"):
+        with pytest.raises(ValueError, match="context_tokens"):
+            OllamaLLMClient(context_tokens=bad_context)  # type: ignore[arg-type]
 
-    client = OllamaLLMClient(expected_digest=None, request_fn=FakeOllamaChatServer())
+    client = OllamaLLMClient(
+        context_tokens=CONTEXT_TOKENS,
+        expected_digest=None,
+        request_fn=FakeOllamaChatServer(),
+    )
     with pytest.raises(ValueError, match="messages"):
         client.generate([], max_tokens=10)
     for bad_max in (0, -5, True):
@@ -227,7 +260,11 @@ def test_ollama_llm_client_validates_inputs_and_malformed_responses() -> None:
         ) -> dict[str, Any]:
             return res
 
-        broken = OllamaLLMClient(expected_digest=None, request_fn=_respond)
+        broken = OllamaLLMClient(
+            context_tokens=CONTEXT_TOKENS,
+            expected_digest=None,
+            request_fn=_respond,
+        )
         with pytest.raises(OllamaError):
             broken.generate(
                 [ChatMessage(role=ChatRole.USER, content="Hola")], max_tokens=10
@@ -240,6 +277,7 @@ def test_bootstrap_wires_local_ollama_llm_client_on_loopback() -> None:
     assert default_client._port == DEFAULT_OLLAMA_PORT
     assert default_client._expected_digest == DEFAULT_LLM_DIGEST
     assert default_client._think is False
+    assert default_client._context_tokens == LLM_CONTEXT_TOKENS
     assert LOCAL_OLLAMA_HOST == "127.0.0.1"
     bound_client = default_client._request_fn.__self__  # type: ignore[attr-defined]
     assert isinstance(bound_client, LocalOllamaHttpClient)
@@ -247,3 +285,40 @@ def test_bootstrap_wires_local_ollama_llm_client_on_loopback() -> None:
     custom_client = build_llm_client({"EASYOPTICS_OLLAMA_PORT": "11435"}, think=True)
     assert custom_client._port == 11435
     assert custom_client._think is True
+    assert custom_client._context_tokens == LLM_CONTEXT_TOKENS
+
+
+class _RejectingConnection:
+    """Answers every request with HTTP 400, as Ollama does for a too long input."""
+
+    def request(self, method: str, path: str, body: object, headers: object) -> None:
+        self.path = path
+
+    def getresponse(self) -> Any:
+        class _Response:
+            status = 400
+
+            def read(self) -> bytes:
+                body = {"error": "the input length exceeds the context length"}
+                return json.dumps(body).encode("utf-8")
+
+        return _Response()
+
+    def close(self) -> None:
+        pass
+
+
+def test_ollama_llm_client_raises_when_the_input_does_not_fit() -> None:
+    http_client = LocalOllamaHttpClient(
+        DEFAULT_OLLAMA_PORT,
+        5.0,
+        connection_factory=lambda _h, _p, _t: _RejectingConnection(),  # type: ignore[arg-type,return-value]
+    )
+    client = OllamaLLMClient(
+        context_tokens=CONTEXT_TOKENS,
+        expected_digest=None,
+        request_fn=http_client.request,
+    )
+
+    with pytest.raises(OllamaError, match="HTTP 400"):
+        client.generate([ChatMessage(role=ChatRole.USER, content="x")], max_tokens=16)

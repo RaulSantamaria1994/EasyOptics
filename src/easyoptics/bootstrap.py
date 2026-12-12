@@ -18,6 +18,7 @@ from easyoptics.application.answer_evaluation import (
 )
 from easyoptics.application.answering import (
     ANSWER_PROMPT_VERSION,
+    LLM_CONTEXT_TOKENS,
     AnswerQuestionUseCase,
     build_api_traced_question_answerer,
     load_answer_prompt,
@@ -456,6 +457,7 @@ def build_llm_client(
         expected_digest=expected_digest,
         port=load_ollama_port(environ),
         think=think,
+        context_tokens=LLM_CONTEXT_TOKENS,
     )
 
 

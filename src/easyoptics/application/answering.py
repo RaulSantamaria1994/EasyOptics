@@ -67,6 +67,10 @@ MAX_QUESTION_CHARS = 1000
 MAX_QUERY_TOKENS = 6000
 # Conservative estimate of input tokens: characters of the messages / 3.
 CHARS_PER_TOKEN_ESTIMATE = 3
+# Context window requested from the LLM: the longest input the query limit
+# admits, counting one token per character (worst case), plus the response.
+# Equals `MAX_QUERY_TOKENS * CHARS_PER_TOKEN_ESTIMATE`.
+LLM_CONTEXT_TOKENS = MAX_QUERY_TOKENS * CHARS_PER_TOKEN_ESTIMATE
 
 _WORD = re.compile(r"\w+")
 
