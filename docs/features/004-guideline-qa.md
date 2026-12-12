@@ -232,4 +232,4 @@ Se crean en GitHub al empezar F5, en su milestone, junto con la issue 20 de [003
 - Búsqueda en catálogos: 005, en F6.
 - Interfaz de usuario: no hay ninguna prevista (decisión de #39).
 - Traducción del aviso o del texto de abstención: exige su propia issue.
-- Exponer la API fuera de local: 008, en F9 (SEC-001).
+- Exponer la API fuera de local: no se expone ([ADR 0013](../adr/0013-local-deployment.md)). Exponerla exige antes un ADR nuevo que elija el control de acceso y el límite de frecuencia (SEC-001).
