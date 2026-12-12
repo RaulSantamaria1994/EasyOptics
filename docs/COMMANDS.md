@@ -555,7 +555,7 @@ Al terminar escribe los recuentos leídos de la base de datos. Sale con `0` si s
 
 Antes de conectar, el script se detiene si:
 
-- falta `EASYOPTICS_VOLUME_DATABASE_URL` o `DATABASE_URL`, o alguna de las URLs no es válida;
+- falta `EASYOPTICS_VOLUME_DATABASE_URL` o `DATABASE_URL`, o alguna de las URLs no es válida (puerto no numérico, `@` sin codificar en la contraseña) o lleva el parámetro `dbname`;
 - el nombre de la base de datos no termina en `_volume`;
 - el nombre coincide con el de `DATABASE_URL` o el de `EASYOPTICS_TEST_DATABASE_URL`, aunque cambien el servidor, el usuario o las mayúsculas;
 - el volumen no es positivo o hay menos fragmentos que documentos.
@@ -593,7 +593,7 @@ La forma de los datos sale de una medición de la base de datos real del 2026-12
 - **Texto inventado.** Son palabras sin significado, con longitudes parecidas a las reales. Sirve para medir tiempos, no la calidad de la recuperación.
 - **Sin versiones retiradas.** Todos los fragmentos están publicados y vigentes. En la base de datos real, el modelo activo tiene 17 079 embeddings y solo 5 443 son de fragmentos publicados y vigentes; la consulta descarta el resto.
 - **Referencias.** El 26,8 % de los fragmentos está bajo un encabezado de referencias, que la consulta descarta, frente al 31,8 % real.
-- **Vectores sintéticos.** El modelo activo se registra como `synthetic`, con 1024 dimensiones. Las consultas de las pruebas de carga tienen que salir de la misma distribución, con las funciones del script: el embedding de una pregunta real no tiene relación con estos vectores.
+- **Vectores sintéticos.** El modelo activo se registra como `synthetic`, con 1024 dimensiones. Las consultas de las pruebas de carga tienen que salir de la misma distribución, con las funciones del script: el embedding de una pregunta real no tiene relación con estos vectores. Para sacar una consulta nueva, llama a `document_vectors(semilla, índice, [0], corpus_direction(semilla))` con la semilla de la carga y un índice de documento igual o mayor que el número de documentos cargados: con un índice menor, el vector es uno de los guardados.
 
 ## Arranque
 

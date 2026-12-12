@@ -13,6 +13,8 @@ from alembic import command
 from easyoptics.infrastructure.vector_retriever import REFERENCE_HEADING_PATTERN
 
 PASSWORD = uuid4().hex  # made up on every run, never a real one
+# Pieces of a made-up password that holds "@" and ":", which no message may show.
+PIECES = (uuid4().hex[:12], uuid4().hex[:12], uuid4().hex[:12])
 VOLUME_URL = f"postgresql+psycopg://owner:{PASSWORD}@db-a:5432/easyoptics_volume"
 DEV_URL = f"postgresql+psycopg://owner:{PASSWORD}@db-a:5432/easyoptics"
 TEST_URL = f"postgresql+psycopg://owner:{PASSWORD}@db-a:5432/easyoptics_test"
@@ -82,6 +84,15 @@ UNSAFE_TARGETS = {
     "no database name": _env(
         **{gvd.VOLUME_URL_VAR: f"postgresql+psycopg://o:{PASSWORD}@db-a:5432"}
     ),
+    "dbname parameter in the volume url": _env(
+        **{gvd.VOLUME_URL_VAR: f"{VOLUME_URL}?dbname=easyoptics"}
+    ),
+    "dbname parameter in the development url": _env(
+        **{gvd.DATABASE_URL_VAR: f"{DEV_URL}?sslmode=prefer&dbname=other"}
+    ),
+    "dbname parameter in the test url": _env(
+        **{gvd.TEST_DATABASE_URL_VAR: f"{TEST_URL}?dbname=other"}
+    ),
 }
 
 
@@ -98,6 +109,64 @@ def test_unsafe_target_is_rejected_before_connecting(
     assert no_connection == []
     assert captured.err.startswith("error:")
     assert PASSWORD not in captured.out + captured.err
+
+
+def _malformed(kind: str) -> str:
+    first, second, third = PIECES
+    return {
+        "port not a number": f"postgresql+psycopg://o:{first}@db-a:54x2/x_volume",
+        "at sign and colon in the password": (
+            f"postgresql+psycopg://o:{first}@{second}:{third}@db-a:5432/x_volume"
+        ),
+        "at sign in the password": (
+            f"postgresql+psycopg://o:{first}@{second}@db-a/x_volume"
+        ),
+    }[kind]
+
+
+@pytest.mark.parametrize(
+    "variable", [gvd.VOLUME_URL_VAR, gvd.DATABASE_URL_VAR, gvd.TEST_DATABASE_URL_VAR]
+)
+@pytest.mark.parametrize(
+    "kind",
+    [
+        "port not a number",
+        "at sign and colon in the password",
+        "at sign in the password",
+    ],
+)
+def test_malformed_url_is_rejected_without_showing_any_part_of_it(
+    variable: str,
+    kind: str,
+    no_connection: list[str],
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    code = gvd.main(
+        ["--documents", "2", "--chunks", "4"], _env(**{variable: _malformed(kind)})
+    )
+
+    captured = capsys.readouterr()
+    shown = captured.out + captured.err
+    assert code == 1
+    assert no_connection == []
+    assert captured.err == f"error: {variable} is not a valid database URL.\n"
+    assert not any(piece in shown for piece in PIECES)
+    assert "db-a" not in shown
+
+
+def test_redact_survives_a_malformed_url_and_hides_the_other_urls() -> None:
+    other = uuid4().hex
+    env = _env(
+        **{
+            gvd.VOLUME_URL_VAR: _malformed("at sign and colon in the password"),
+            gvd.DATABASE_URL_VAR: f"postgresql+psycopg://o:{other}@db-a/easyoptics",
+        }
+    )
+    message = f"failed: {env[gvd.VOLUME_URL_VAR]} and {other}"
+
+    redacted = gvd._redact(message, env)
+
+    assert redacted == "failed: *** and ***"
 
 
 def test_check_target_accepts_a_distinct_volume_database() -> None:
@@ -289,3 +358,47 @@ def test_texts_come_from_the_invented_vocabulary() -> None:
         assert set(body) <= words
         # The text is cut at its length, so the last word may be a prefix.
         assert any(word.startswith(last) for word in words)
+
+
+class _FakeConnection:
+    def __enter__(self) -> "_FakeConnection":
+        return self
+
+    def __exit__(self, *args: object) -> None:
+        return None
+
+    def commit(self) -> None:
+        return None
+
+    def execute(self, *args: object, **kwargs: object) -> None:
+        return None
+
+
+def test_counts_that_do_not_match_the_request_exit_with_one(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr(psycopg, "connect", lambda *a, **k: _FakeConnection())
+    monkeypatch.setattr(command, "upgrade", lambda *a, **k: None)
+    monkeypatch.setattr(gvd, "require_empty_schema", lambda conn: None)
+    monkeypatch.setattr(gvd, "load_data", lambda conn, seed, plans: None)
+    monkeypatch.setattr(gvd, "read_counts", lambda conn: gvd.Counts(2, 3, 4, True))
+
+    code = gvd.main(["--documents", "2", "--chunks", "4"], _env())
+
+    captured = capsys.readouterr()
+    assert code == 1
+    assert "do not match" in captured.err
+    assert PASSWORD not in captured.out + captured.err
+
+
+def test_matching_counts_exit_with_zero(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr(psycopg, "connect", lambda *a, **k: _FakeConnection())
+    monkeypatch.setattr(command, "upgrade", lambda *a, **k: None)
+    monkeypatch.setattr(gvd, "require_empty_schema", lambda conn: None)
+    monkeypatch.setattr(gvd, "load_data", lambda conn, seed, plans: None)
+    monkeypatch.setattr(gvd, "read_counts", lambda conn: gvd.Counts(2, 4, 4, True))
+
+    assert gvd.main(["--documents", "2", "--chunks", "4"], _env()) == 0
+    assert capsys.readouterr().err == ""

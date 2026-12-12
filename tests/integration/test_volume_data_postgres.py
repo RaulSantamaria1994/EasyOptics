@@ -202,7 +202,9 @@ def test_vector_retriever_works_on_generated_data(
 ) -> None:
     assert _generate(env) == 0
     plans = gvd.plan_documents(SEED, DOCUMENTS, CHUNKS)
-    query = next(gvd.document_vectors(SEED, 0, [0], gvd.corpus_direction(SEED)))
+    # A document index past the loaded ones gives a vector of the same distribution
+    # that is not stored (docs/COMMANDS.md, "Datos de volumen").
+    query = next(gvd.document_vectors(SEED, DOCUMENTS, [0], gvd.corpus_direction(SEED)))
     retriever = build_vector_retriever(
         query_engine,
         embedding_model=_SyntheticQueryEmbedder(query),

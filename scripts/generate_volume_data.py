@@ -156,9 +156,14 @@ class Counts:
 def database_name(url_text: str, variable: str) -> str:
     """Return the database name of a URL without echoing the URL on failure."""
     try:
-        name = make_url(url_text).database
-    except ArgumentError:
+        url = make_url(url_text)
+    except (ArgumentError, ValueError):
         raise VolumeError(f"{variable} is not a valid database URL.") from None
+    if "@" in (url.host or ""):  # an unescaped "@" in the password
+        raise VolumeError(f"{variable} is not a valid database URL.")
+    if "dbname" in url.query:  # it would win over the name in the path
+        raise VolumeError(f"{variable} must not have a 'dbname' parameter.")
+    name = url.database
     if not name:
         raise VolumeError(f"{variable} has no database name.")
     return name
@@ -640,11 +645,14 @@ def load_data(
             if position % _PROGRESS_EVERY == 0 or position == len(plans):
                 print(f"Loaded {position} of {len(plans)} documents.", flush=True)
         # COPY wrote the identity values: move the sequences past them.
-        for table in ("document_version", "chunk"):
-            conn.execute(
-                f"SELECT setval(pg_get_serial_sequence('{table}', 'id'), "  # nosec B608
-                f"(SELECT max(id) FROM {table}))"
-            )
+        conn.execute(
+            "SELECT setval(pg_get_serial_sequence('document_version', 'id'), "
+            "(SELECT max(id) FROM document_version))"
+        )
+        conn.execute(
+            "SELECT setval(pg_get_serial_sequence('chunk', 'id'), "
+            "(SELECT max(id) FROM chunk))"
+        )
 
 
 def read_counts(conn: psycopg.Connection[tuple[object, ...]]) -> Counts:
@@ -704,17 +712,19 @@ def run(documents: int, chunks: int, seed: int, env: Mapping[str, str]) -> int:
 
 
 def _redact(message: str, env: Mapping[str, str]) -> str:
-    """Remove the URL and its password from an error message (RNF-02)."""
-    url_text = env.get(VOLUME_URL_VAR)
-    if not url_text:
-        return message
-    secrets = [url_text]
-    try:
-        password = make_url(url_text).password
-    except ArgumentError:
-        password = None
-    if password:
-        secrets.append(password)
+    """Remove the URLs and their passwords from an error message (RNF-02)."""
+    secrets: list[str] = []
+    for variable in (VOLUME_URL_VAR, DATABASE_URL_VAR, TEST_DATABASE_URL_VAR):
+        url_text = env.get(variable)
+        if not url_text:
+            continue
+        secrets.append(url_text)
+        try:
+            password = make_url(url_text).password
+        except (ArgumentError, ValueError):
+            password = None
+        if password:
+            secrets.append(password)
     for secret in secrets:
         message = message.replace(secret, "***")
     return message
