@@ -45,7 +45,7 @@ Cada requisito de [REQUIREMENTS.md](../REQUIREMENTS.md) está asignado al menos 
 | NFR-005 | 005, comprobado con las pruebas de carga de F6 |
 | NFR-006 | 004 y 008 |
 | NFR-007 a NFR-011 | 003 |
-| SEC-001 | 001 (la API escucha solo en local) y 008 (control de acceso al exponerla) |
+| SEC-001 | 001 (la API escucha solo en local) y 008 (la API sigue solo en local, [ADR 0013](../adr/0013-local-deployment.md)) |
 | SEC-002 | 007 |
 | SEC-003 | 004 (fragmentos como datos) y 006 (lista permitida de herramientas) |
 | SEC-004 | 001 (usuarios de base de datos), 002 (uso de `easyoptics_ingest` en la ingesta), 003 (consulta vectorial con `easyoptics_query` y embeddings con `easyoptics_ingest`) y 005 |

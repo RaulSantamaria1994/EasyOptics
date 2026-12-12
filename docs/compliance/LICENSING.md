@@ -78,7 +78,7 @@ El humano las aprobó como excepciones por paquete en la issue indicada.
 | typing-extensions | PSF-2.0 | SQLAlchemy, Alembic, psycopg, FastAPI, Pydantic y mypy | #71, y en #64 para su uso en ejecución |
 | cffi | MIT-0 | cryptography ← pdfminer.six | #96 |
 
-La sección 4 de la LGPL-3.0 («Combined Works») solo impone obligaciones al transmitir una obra que combina la biblioteca: un aviso, una copia de la licencia y la posibilidad de sustituir la biblioteca ([texto de la LGPL-3.0](https://www.gnu.org/licenses/lgpl-3.0.txt), consultado el 2026-12-05). Hoy psycopg no se transmite: el repositorio solo contiene código propio, y uv instala psycopg desde PyPI en cada máquina. Si el ADR de despliegue de F9 decide distribuir el sistema empaquetado, por ejemplo en una imagen de Docker, ese ADR se encarga de cumplir la sección 4.
+La sección 4 de la LGPL-3.0 («Combined Works») solo impone obligaciones al transmitir una obra que combina la biblioteca: un aviso, una copia de la licencia y la posibilidad de sustituir la biblioteca ([texto de la LGPL-3.0](https://www.gnu.org/licenses/lgpl-3.0.txt), consultado el 2026-12-05). Hoy psycopg no se transmite: el repositorio solo contiene código propio, y uv instala psycopg desde PyPI en cada máquina. El sistema no se distribuye empaquetado ([ADR 0013](../adr/0013-local-deployment.md)), así que la sección 4 no se activa. Empaquetar la API en un contenedor exige antes un ADR nuevo y, si se distribuye esa imagen, hay que cumplir la sección 4.
 
 ### 3.2 Componentes fuera de Python
 
@@ -95,7 +95,7 @@ Estos componentes no aparecen en el SBOM de Python, así que la comprobación au
 | llama.cpp | `v1.1.1` | MIT | Conversión única del reranker a GGUF, fuera del proyecto ([ADR 0012](../adr/0012-local-model-runtime-and-models.md), anexo) | #177 |
 
 - **Licencia:** la PostgreSQL License es permisiva y está aprobada por la OSI, pero no está en la tabla de la sección 2. Por eso la aprobó el humano.
-- **Paquetes de Debian:** la imagen se clasifica por sus componentes principales. Los paquetes del sistema base no se revisan uno a uno. Se escaneará la imagen completa si el sistema sale de la máquina del autor, según lo que decida el ADR de despliegue de F9.
+- **Paquetes de Debian:** la imagen se clasifica por sus componentes principales. Los paquetes del sistema base no se revisan uno a uno. La imagen completa no se escanea, porque el sistema se queda en la máquina del autor ([ADR 0013](../adr/0013-local-deployment.md)). Sacarlo de ella exige antes un ADR nuevo y ese escaneo.
 
 ## 4. Requisitos
 

@@ -17,7 +17,7 @@ El alcance lo confirmó el humano en la issue #41:
 
 | ID | Qué cubre esta funcionalidad |
 |---|---|
-| SEC-001 | La API escucha solo en local por defecto y un test lo comprueba (T-01). El control de acceso para exponerla es de 008 |
+| SEC-001 | La API escucha solo en local por defecto y un test lo comprueba (T-01). No se expone fuera de local ([ADR 0013](../adr/0013-local-deployment.md)): exponerla exige antes un ADR nuevo que elija el control de acceso |
 | SEC-004 | Crea el usuario de base de datos de solo lectura para la consulta y el de escritura para la ingesta. Su uso es de 002 y 005 |
 | SEC-009 | Dependencias con versión fijada en el lockfile de uv, pip-audit en la CI y SBOM. Los modelos son de 002, 003 y 004 |
 | SEC-010 | La configuración y los secretos se leen solo del entorno (`.env.example`). gitleaks en pre-commit y en la CI (T-14 y D-01) |
@@ -158,7 +158,7 @@ Se crean en GitHub al empezar F2, en su milestone.
 ## Fuera de alcance
 
 - Rutas reales de la API: las de las guías son de 004 y las de los catálogos, de 005.
-- Control de acceso para exponer la API fuera de local: 008 (SEC-001).
+- Control de acceso para exponer la API fuera de local: la API no se expone ([ADR 0013](../adr/0013-local-deployment.md)). Exponerla exige antes un ADR nuevo que elija el control de acceso y el límite de frecuencia (SEC-001).
 - Tablas del corpus, de los fragmentos y del catálogo: 002 y 005.
 - Modelos de LLM, de embeddings y de reranker, y su entorno de ejecución local: 003 y 004 (SEC-009 y SEC-013).
 - Evaluación frente a la línea base como check requerido: 003, desde F4.
