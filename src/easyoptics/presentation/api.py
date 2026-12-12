@@ -28,10 +28,12 @@ class QuestionAnswerer(Protocol):
         ...
 
 
-def _record_rejected_keeping_422(record: Callable[[], None]) -> None:
+def _record_rejected_keeping_422(
+    record: Callable[[bool], None], *, question_too_long: bool
+) -> None:
     """Write the 422 trace. A recorder error must not replace the 422."""
     try:
-        record()
+        record(question_too_long)
     except Exception:
         return
 
@@ -88,7 +90,7 @@ class AnswerOut(_Schema):
     ai_marking: AiMarkingOut
 
 
-def _to_schema(view: AnswerView) -> AnswerOut:
+def to_schema(view: AnswerView) -> AnswerOut:
     """Validate the outgoing view with the response schema (SEC-005)."""
     return AnswerOut.model_validate(
         {
@@ -126,7 +128,7 @@ QUESTION_TOO_LONG_MESSAGE = f"la pregunta supera {MAX_QUESTION_CHARS} caracteres
 def create_app(
     answerer: QuestionAnswerer,
     *,
-    record_rejected_request: Callable[[], None] | None = None,
+    record_rejected_request: Callable[[bool], None] | None = None,
 ) -> FastAPI:
     """Build the API around the question use case.
 
@@ -152,7 +154,12 @@ def create_app(
             for error in errors
         ]
         if record_rejected_request is not None:
-            _record_rejected_keeping_422(record_rejected_request)
+            _record_rejected_keeping_422(
+                record_rejected_request,
+                question_too_long=any(
+                    error.get("type") == "string_too_long" for error in errors
+                ),
+            )
         return JSONResponse(status_code=422, content={"detail": detail})
 
     app.add_exception_handler(RequestValidationError, validation_error)
@@ -172,7 +179,7 @@ def create_app(
         generated text into uvicorn's log (#233, SEC-008).
         """
         try:
-            return _to_schema(answerer.ask(body.question))
+            return to_schema(answerer.ask(body.question))
         except Exception as exc:  # noqa: BLE001 - adapters raise their own errors
             raise HTTPException(status_code=503, detail="service unavailable") from exc
 
