@@ -18,6 +18,7 @@ def _source_payload(source: TracedSource) -> dict[str, object]:
 def _trace_payload(trace: QueryTrace) -> dict[str, object]:
     payload: dict[str, object] = {
         "recorded_at": trace.recorded_at.isoformat(),
+        "status": trace.status.value,
     }
     if trace.response_type is not None:
         payload["response_type"] = trace.response_type.value

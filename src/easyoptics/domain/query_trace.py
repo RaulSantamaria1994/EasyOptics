@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 from datetime import datetime
+from enum import StrEnum
 from typing import Protocol, Self
 
 from easyoptics.domain.answering import AbstentionReason
@@ -28,11 +29,21 @@ def traced_source_from_chunk(chunk: RetrievedChunk) -> TracedSource:
     )
 
 
+class RequestStatus(StrEnum):
+    """How a `POST /questions` request ended (metrics, HU-008-03)."""
+
+    COMPLETED = "completed"
+    FAILED = "failed"
+    QUESTION_TOO_LONG = "question_too_long"
+    INVALID_REQUEST = "invalid_request"
+
+
 @dataclass(frozen=True, slots=True)
 class QueryTrace:
     """Metadata for one `POST /questions` (no question or answer body)."""
 
     recorded_at: datetime
+    status: RequestStatus
     response_type: ResponseType | None = None
     abstention_reason: AbstentionReason | None = None
     sources: tuple[TracedSource, ...] = ()
@@ -45,9 +56,16 @@ class QueryTrace:
     generation_latency_ms: float | None = None
 
     @classmethod
-    def rejected_request(cls, recorded_at: datetime) -> Self:
+    def rejected_request(
+        cls, recorded_at: datetime, *, question_too_long: bool
+    ) -> Self:
         """Trace for a request rejected by HTTP 422 validation."""
-        return cls(recorded_at=recorded_at)
+        status = (
+            RequestStatus.QUESTION_TOO_LONG
+            if question_too_long
+            else RequestStatus.INVALID_REQUEST
+        )
+        return cls(recorded_at=recorded_at, status=status)
 
 
 class QueryTraceRecorder(Protocol):

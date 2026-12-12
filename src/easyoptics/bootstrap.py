@@ -109,7 +109,7 @@ from easyoptics.infrastructure.regression_config import load_regression_config
 from easyoptics.infrastructure.rule_injection import RuleInjectionDetector
 from easyoptics.infrastructure.rule_out_of_scope import RuleOutOfScopeDetector
 from easyoptics.infrastructure.vector_retriever import PostgresVectorRetriever
-from easyoptics.presentation.api import QuestionAnswerer, create_app
+from easyoptics.presentation.api import QuestionAnswerer, create_app, to_schema
 from easyoptics.presentation.cli import execute_cli
 from easyoptics.presentation.eval_cli import execute_eval_cli
 
@@ -159,7 +159,7 @@ def api_server_config(
     settings: ApiSettings,
     answerer: QuestionAnswerer,
     *,
-    record_rejected_request: Callable[[], None] | None = None,
+    record_rejected_request: Callable[[bool], None] | None = None,
 ) -> uvicorn.Config:
     """Build the server configuration for the API."""
     return uvicorn.Config(
@@ -200,7 +200,7 @@ def build_answer_use_case(
 
 def build_api_question_answerer(
     environ: Mapping[str, str] = os.environ,
-) -> tuple[QuestionAnswerer, Callable[[], None]]:
+) -> tuple[QuestionAnswerer, Callable[[bool], None]]:
     """Wire the traced API answerer and the HTTP 422 trace callback."""
     engine = create_engine(load_query_database_url(environ), pool_pre_ping=True)
     embedding_model = build_embedding_model_from_env(environ)
@@ -221,6 +221,7 @@ def build_api_question_answerer(
         out_of_scope_detector=RuleOutOfScopeDetector(),
         injection_detector=RuleInjectionDetector(),
         embedding_info=embedding_model.model_info,
+        check_view=to_schema,
     )
 
 
