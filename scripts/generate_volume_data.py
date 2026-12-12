@@ -212,7 +212,8 @@ def check_target(env: Mapping[str, str]) -> str:
 
 def _rng(seed: int, *parts: object) -> random.Random:
     """Return a generator derived from the seed and the given parts."""
-    return random.Random(":".join(str(part) for part in (seed, *parts)))
+    # Reproducible test data, not security: the same seed must give the same data.
+    return random.Random(":".join(str(part) for part in (seed, *parts)))  # nosec B311
 
 
 def _allocate(total: int, weights: Sequence[float]) -> list[int]:
@@ -249,7 +250,8 @@ class Vocabulary:
 
     def __init__(self) -> None:
         """Build the words and the cumulative weights used to draw them."""
-        rng = random.Random("easyoptics-volume-vocabulary")
+        # Reproducible test data, not security: the vocabulary is always the same.
+        rng = random.Random("easyoptics-volume-vocabulary")  # nosec B311
         words: dict[str, None] = {}
         while len(words) < VOCABULARY_SIZE:
             syllables = rng.choices(range(3), weights=(2, 4, 2))[0] + 1
