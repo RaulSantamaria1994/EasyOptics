@@ -88,6 +88,7 @@ Una tarea está hecha cuando se cumple todo lo siguiente:
 | [AGENTS.md](AGENTS.md) | Reglas para agentes de IA |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Cómo contribuir y exclusiones locales de git |
 | [docs/COMMANDS.md](docs/COMMANDS.md) | Comandos de instalación, arranque, tests y despliegue |
+| [docs/USAGE.md](docs/USAGE.md) | Recorrido de uso diario |
 | [docs/STYLE.md](docs/STYLE.md) | Guía de estilo de código y documentación |
 | [docs/GITHUB-SETTINGS.md](docs/GITHUB-SETTINGS.md) | Configuración del repositorio en GitHub |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Arquitectura en capas |

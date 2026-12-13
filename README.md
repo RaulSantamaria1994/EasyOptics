@@ -71,7 +71,7 @@ Sigue las secciones Instalación y Arranque de [docs/COMMANDS.md](docs/COMMANDS.
    uv run --env-file .env easyoptics-api
    ```
 
-Por defecto escucha en `127.0.0.1:8000`. La base de datos, los modelos locales y el resto de comandos están en [docs/COMMANDS.md](docs/COMMANDS.md).
+Por defecto escucha en `127.0.0.1:8000`. El recorrido diario está en [docs/USAGE.md](docs/USAGE.md). La base de datos, los modelos locales y el resto de comandos están en [docs/COMMANDS.md](docs/COMMANDS.md).
 
 ## Cuando algo falla
 
@@ -90,6 +90,7 @@ Cada documento se enlaza cuando se crea. Los que aún no existen se indican con 
 - [Finalidad prevista](docs/INTENDED-PURPOSE.md)
 - [Constitución del proyecto](docs/CONSTITUTION.md)
 - Guía para agentes y para contribuir: [AGENTS.md](AGENTS.md) y [CONTRIBUTING.md](CONTRIBUTING.md)
+- Recorrido diario: [docs/USAGE.md](docs/USAGE.md)
 - Comandos, estilo y configuración de GitHub: [docs/COMMANDS.md](docs/COMMANDS.md), [docs/STYLE.md](docs/STYLE.md) y [docs/GITHUB-SETTINGS.md](docs/GITHUB-SETTINGS.md)
 - [Arquitectura](docs/ARCHITECTURE.md), [decisiones (ADR)](docs/adr/) y [modelo de datos](docs/DATA-MODEL.md)
 - [Cumplimiento normativo](docs/compliance/README.md): [AI Act](docs/compliance/AI-ACT.md), [protección de datos](docs/compliance/DPIA.md) [producto sanitario (MDR)](docs/compliance/MDR.md), [derechos de autor](docs/compliance/COPYRIGHT.md), [licencias](docs/compliance/LICENSING.md) y [fuentes de datos](docs/compliance/DATA-SOURCES.md)
