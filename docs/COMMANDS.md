@@ -10,8 +10,6 @@ Este documento reúne los comandos reales para trabajar en local con el proyecto
    uv sync --locked
    ```
 
-   El extra `notebook` (JupyterLab, ipywidgets y httpx) no entra en esa instalación. Se usa solo para el cuaderno de demostración, más abajo.
-
 2. Instala los hooks locales de `pre-commit` (Ruff, mypy y gitleaks):
 
    ```bash
@@ -1006,8 +1004,7 @@ Con la API arrancada, en otra terminal (#185):
 - **Notebook de demostración.** Cliente HTTP con widgets, no la interfaz de producto. Con la API en marcha:
 
   ```bash
-  uv sync --locked --extra notebook
-  uv run --extra notebook jupyter lab notebooks/guideline_qa.ipynb
+  uv run --with jupyterlab --with ipywidgets --with httpx jupyter lab notebooks/guideline_qa.ipynb
   ```
 
   El cuaderno llama a `GET /health` y a `POST /questions` en `127.0.0.1:8000`. Muestra el aviso de finalidad, el tipo, la respuesta, las citas y el marcado de IA. Vacía las salidas de las celdas antes de un commit ([CONTRIBUTING.md](../CONTRIBUTING.md#exclusiones-locales-de-git)).

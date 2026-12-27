@@ -97,11 +97,10 @@ El cuerpo es JSON con un único campo, `question`. Ejemplo con la pregunta G-BCL
 Con la API en marcha:
 
 ```bash
-uv sync --locked --extra notebook
-uv run --extra notebook jupyter lab notebooks/guideline_qa.ipynb
+uv run --with jupyterlab --with ipywidgets --with httpx jupyter lab notebooks/guideline_qa.ipynb
 ```
 
-El extra `notebook` no se instala con `uv sync --locked`. El detalle está en [Consultar la API](COMMANDS.md#consultar-la-api).
+JupyterLab, ipywidgets y httpx se instalan al vuelo; no entran en `uv sync --locked`. El detalle está en [Consultar la API](COMMANDS.md#consultar-la-api).
 
 ## GPU y ventana de contexto
 

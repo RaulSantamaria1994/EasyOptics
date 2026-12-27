@@ -1,1 +1,1 @@
-"""Presentation adapters: FastAPI, ingestion CLI and evaluation CLI."""
+"""Presentation layer: FastAPI routes and the ingestion CLI (docs/ARCHITECTURE.md)."""
