@@ -10,6 +10,8 @@ Este documento reúne los comandos reales para trabajar en local con el proyecto
    uv sync --locked
    ```
 
+   El extra `notebook` (JupyterLab, ipywidgets y httpx) no entra en esa instalación. Se usa solo para el cuaderno de demostración, más abajo.
+
 2. Instala los hooks locales de `pre-commit` (Ruff, mypy y gitleaks):
 
    ```bash
@@ -1000,6 +1002,15 @@ Con la API arrancada, en otra terminal (#185):
   Límites por petición (SEC-002, #232): la pregunta admite hasta 1000 caracteres; el modelo genera hasta 1024 tokens y, si se corta, la respuesta es una abstención; la consulta completa no puede superar 6000 tokens estimados (caracteres / 3), así que se quitan fragmentos del final hasta que quepa y, si no cabe ninguno, la respuesta es una abstención sin llamar al modelo. La estimación puede quedarse corta en textos con muchas cifras o símbolos. La [ventana de contexto](#ventana-de-contexto-y-memoria-de-la-gpu) cubre hasta un token por carácter; si aun así la entrada no cabe, la API responde `503`.
 
   Una consulta tarda unos 11–15 s con el modelo local (p95 de #184). La primera tarda más, porque Ollama carga el modelo.
+
+- **Notebook de demostración.** Cliente HTTP con widgets, no la interfaz de producto. Con la API en marcha:
+
+  ```bash
+  uv sync --locked --extra notebook
+  uv run --extra notebook jupyter lab notebooks/guideline_qa.ipynb
+  ```
+
+  El cuaderno llama a `GET /health` y a `POST /questions` en `127.0.0.1:8000`. Muestra el aviso de finalidad, el tipo, la respuesta, las citas y el marcado de IA. Vacía las salidas de las celdas antes de un commit ([CONTRIBUTING.md](../CONTRIBUTING.md#exclusiones-locales-de-git)).
 
 - **Errores:**
 

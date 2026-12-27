@@ -87,8 +87,21 @@ El cuerpo es JSON con un único campo, `question`. Ejemplo con la pregunta G-BCL
   ```powershell
   $body = @{ question = '¿Qué tendencia muestran los datos globales de 20 años (2003–2022) de BCLA CLEAR Presbyopia sobre la adaptación de lentes de contacto en présbitas?' } | ConvertTo-Json
   $response = Invoke-WebRequest -UseBasicParsing -Method Post -Uri http://127.0.0.1:8000/questions -ContentType 'application/json; charset=utf-8' -Body ([System.Text.Encoding]::UTF8.GetBytes($body))
-  [System.Text.Encoding]::UTF8.GetString($response.RawContentStream.ToArray()) | ConvertFrom-Json
-  ```
+    [System.Text.Encoding]::UTF8.GetString($response.RawContentStream.ToArray()) | ConvertFrom-Json
+    ```
+
+## Notebook de demostración
+
+[`notebooks/guideline_qa.ipynb`](../notebooks/guideline_qa.ipynb) es un cliente de demostración: widgets que envían la pregunta a `POST /questions` y muestran el aviso, el tipo, la respuesta, las citas y el marcado de IA. No es la interfaz de producto (FR-002 sigue aplazado).
+
+Con la API en marcha:
+
+```bash
+uv sync --locked --extra notebook
+uv run --extra notebook jupyter lab notebooks/guideline_qa.ipynb
+```
+
+El extra `notebook` no se instala con `uv sync --locked`. El detalle está en [Consultar la API](COMMANDS.md#consultar-la-api).
 
 ## GPU y ventana de contexto
 

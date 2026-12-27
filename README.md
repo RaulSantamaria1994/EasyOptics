@@ -71,7 +71,7 @@ Sigue las secciones Instalación y Arranque de [docs/COMMANDS.md](docs/COMMANDS.
    uv run --env-file .env easyoptics-api
    ```
 
-Por defecto escucha en `127.0.0.1:8000`. El recorrido diario está en [docs/USAGE.md](docs/USAGE.md). La base de datos, los modelos locales y el resto de comandos están en [docs/COMMANDS.md](docs/COMMANDS.md).
+Por defecto escucha en `127.0.0.1:8000`. El recorrido diario está en [docs/USAGE.md](docs/USAGE.md), incluido el notebook de demostración de la consulta. La base de datos, los modelos locales y el resto de comandos están en [docs/COMMANDS.md](docs/COMMANDS.md).
 
 ## Cuando algo falla
 

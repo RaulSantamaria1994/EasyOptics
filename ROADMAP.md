@@ -23,6 +23,12 @@ Estados posibles: Pendiente, En curso, Completada y Futura. Una fase «Futura» 
 
 Las fases se trabajan en el orden de esta tabla. Al cerrar F5, el humano pospuso F6 y F7 (#223): después de F5 van F8 y F9, y F6 y F7 quedan para el futuro con su numeración.
 
+El trabajo no planificado posterior a F9, que no pertenece a F6 ni a F7, se registra aparte:
+
+| Trabajo | Milestone | Estado |
+|---|---|---|
+| Demostración Jupyter | [Post-F9 demostración](https://github.com/RaulSantamaria1994/EasyOptics/milestone/11) | En curso |
+
 ## Criterio de salida común
 
 Además de su criterio propio, ninguna fase se cierra hasta que:
@@ -206,6 +212,16 @@ Además de su criterio propio, ninguna fase se cierra hasta que:
 - **Criterio de salida:** hay trazas y métricas, las pruebas de carga cumplen NFR-003, NFR-004 y NFR-006 de `docs/DATA-MODEL.md` y el sistema está desplegado.
 - **Estado:** Completada el 2026-12-12 (#263).
 - El primer uso profesional sigue bloqueado por CMP-019, no por el criterio de salida de F9.
+
+### Post-F9 demostración
+
+- **Objetivo:** recorrer la consulta profesional con un cliente de demostración y dejar escrito que `presentation` son adaptadores HTTP y CLI, no visualización.
+- **Entregables:**
+  - Cuaderno [`notebooks/guideline_qa.ipynb`](notebooks/guideline_qa.ipynb) con widgets que llaman a `GET /health` y `POST /questions` en `127.0.0.1`.
+  - Extra opcional `notebook` en `pyproject.toml` (`jupyterlab`, `ipywidgets`, `httpx`).
+  - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) describe `presentation` como adaptadores (FastAPI, CLI de ingesta y CLI de evaluación) y sitúa el cuaderno fuera de las capas.
+- **Criterio de salida:** el cuaderno muestra aviso de finalidad, tipo, respuesta, citas y marcado de IA. FR-002 sigue aplazado: el cuaderno no es la interfaz de producto.
+- **Estado:** En curso.
 
 ## Preguntas pendientes
 

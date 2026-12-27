@@ -12,7 +12,7 @@ Este documento describe la arquitectura en capas a la que obliga el artículo X 
 
 ```mermaid
 flowchart TB
-    presentation["presentation<br/>FastAPI · CLI de ingesta"]
+    presentation["presentation<br/>FastAPI · CLI de ingesta · CLI de evaluación"]
     bootstrap["bootstrap.py<br/>raíz de composición"]
     application["application<br/>casos de uso · router · herramientas"]
     domain["domain<br/>entidades · puertos"]
@@ -31,8 +31,8 @@ flowchart TB
 | `domain` | Entidades (producto, categoría, mercado, fuente, documento, fragmento, cita…) y puertos: `LLMClient`, `EmbeddingModel`, `CatalogRepository`, `ChunkRetriever`, `SourceRepository`, `QueryTraceRecorder`. Sin dependencias de frameworks. | Nada |
 | `application` | Casos de uso (responder una pregunta, buscar en el catálogo, ingerir una fuente), el router con tool calling y las herramientas que expone al LLM (búsqueda en guías y búsqueda en catálogo). | `domain` |
 | `infrastructure` | Implementaciones de los puertos: recuperación con pgvector, repositorio SQL del catálogo (SQLAlchemy 2), adaptadores de LLM y de embeddings, adaptador JSONL de trazas de consulta, loaders y pipeline de ingesta. | `domain` |
-| `presentation` | Rutas de FastAPI (esquemas Pydantic de entrada y salida, aviso de finalidad) y CLI de ingesta. | `application` |
-| `bootstrap.py` | Raíz de composición: lee la configuración del entorno, construye los adaptadores concretos y los inyecta en los casos de uso. La usan tanto la API como la CLI. | Todas |
+| `presentation` | Adaptadores de entrada y salida, no visualización: FastAPI (`api.py`: `GET /health` y `POST /questions`, esquemas Pydantic y aviso de finalidad), CLI de ingesta (`cli.py`) y CLI de evaluación (`eval_cli.py`). | `application` |
+| `bootstrap.py` | Raíz de composición: lee la configuración del entorno, construye los adaptadores concretos y los inyecta en los casos de uso. La usan la API y las CLI de ingesta y de evaluación. | Todas |
 
 La regla de dependencias la comprueba [tests/test_layers.py](../tests/test_layers.py), un test de pytest que lee los imports con el módulo `ast` de la biblioteca estándar (#67). Además:
 
@@ -40,6 +40,8 @@ La regla de dependencias la comprueba [tests/test_layers.py](../tests/test_layer
 - cualquier módulo de `easyoptics` fuera de las cuatro capas, de `bootstrap.py` y de los `__init__.py` hace fallar el test.
 
 Si cambia esta tabla, cambia también el test.
+
+`presentation` traduce HTTP y CLI a casos de uso. No pinta tablas ni gráficos. El cuaderno [`notebooks/guideline_qa.ipynb`](../notebooks/guideline_qa.ipynb) es un cliente HTTP de demostración: vive fuera de `src/easyoptics/`, no forma parte de las capas y llama a la API en `127.0.0.1`. [tests/test_layers.py](../tests/test_layers.py) solo inspecciona `src/`.
 
 ## Flujos principales
 
