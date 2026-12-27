@@ -92,7 +92,7 @@ El cuerpo es JSON con un único campo, `question`. Ejemplo con la pregunta G-BCL
 
 ## Notebook de demostración
 
-[`notebooks/guideline_qa.ipynb`](../notebooks/guideline_qa.ipynb) es un cliente de demostración: widgets que envían la pregunta a `POST /questions` y muestran el aviso, el tipo, la respuesta, las citas y el marcado de IA. No es la interfaz de producto (FR-002 sigue aplazado).
+[`notebooks/guideline_qa.ipynb`](../notebooks/guideline_qa.ipynb) es un cliente de demostración: widgets que envían la pregunta a `POST /questions`, muestran el aviso, el tipo, la respuesta, las citas y el marcado de IA, calculan las métricas de operación (incluida la clave `tokens`) y comprueban GPU y ventana de contexto. No es la interfaz de producto (FR-002 sigue aplazado).
 
 Con la API en marcha:
 

@@ -217,10 +217,10 @@ Además de su criterio propio, ninguna fase se cierra hasta que:
 
 - **Objetivo:** recorrer la consulta profesional con un cliente de demostración y dejar escrito que `presentation` son adaptadores HTTP y CLI, no visualización.
 - **Entregables:**
-  - Cuaderno [`notebooks/guideline_qa.ipynb`](notebooks/guideline_qa.ipynb) con widgets que llaman a `GET /health` y `POST /questions` en `127.0.0.1`.
+  - Cuaderno [`notebooks/guideline_qa.ipynb`](notebooks/guideline_qa.ipynb) con widgets que llaman a `GET /health` y `POST /questions` en `127.0.0.1`, calculan las métricas de operación (tokens incluidos) y comprueban GPU y ventana de contexto.
   - Apertura con `uv run --with jupyterlab --with ipywidgets --with httpx`, sin extra en `pyproject.toml`.
   - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) describe `presentation` como adaptadores (FastAPI, CLI de ingesta y CLI de evaluación) y sitúa el cuaderno fuera de las capas.
-- **Criterio de salida:** el cuaderno muestra aviso de finalidad, tipo, respuesta, citas y marcado de IA. FR-002 sigue aplazado: el cuaderno no es la interfaz de producto.
+- **Criterio de salida:** el cuaderno muestra aviso de finalidad, tipo, respuesta, citas, marcado de IA, métricas de operación (tokens) y `ollama ps`. FR-002 sigue aplazado: el cuaderno no es la interfaz de producto.
 - **Estado:** En curso.
 
 ## Preguntas pendientes

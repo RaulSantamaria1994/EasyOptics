@@ -41,7 +41,7 @@ La regla de dependencias la comprueba [tests/test_layers.py](../tests/test_layer
 
 Si cambia esta tabla, cambia también el test.
 
-`presentation` traduce HTTP y CLI a casos de uso. No pinta tablas ni gráficos. El cuaderno [`notebooks/guideline_qa.ipynb`](../notebooks/guideline_qa.ipynb) es un cliente HTTP de demostración: vive fuera de `src/easyoptics/`, no forma parte de las capas y llama a la API en `127.0.0.1`. [tests/test_layers.py](../tests/test_layers.py) solo inspecciona `src/`.
+`presentation` traduce HTTP y CLI a casos de uso. No pinta tablas ni gráficos. El cuaderno [`notebooks/guideline_qa.ipynb`](../notebooks/guideline_qa.ipynb) es un cliente de demostración: vive fuera de `src/easyoptics/`, no forma parte de las capas, llama a la API en `127.0.0.1` y calcula las métricas de operación con [`scripts/query_metrics.py`](../scripts/query_metrics.py). [tests/test_layers.py](../tests/test_layers.py) solo inspecciona `src/`.
 
 ## Flujos principales
 

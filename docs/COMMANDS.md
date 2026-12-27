@@ -1007,7 +1007,7 @@ Con la API arrancada, en otra terminal (#185):
   uv run --with jupyterlab --with ipywidgets --with httpx jupyter lab notebooks/guideline_qa.ipynb
   ```
 
-  El cuaderno llama a `GET /health` y a `POST /questions` en `127.0.0.1:8000`. Muestra el aviso de finalidad, el tipo, la respuesta, las citas y el marcado de IA. Vacía las salidas de las celdas antes de un commit ([CONTRIBUTING.md](../CONTRIBUTING.md#exclusiones-locales-de-git)).
+  El cuaderno llama a `GET /health` y a `POST /questions` en `127.0.0.1:8000`. Muestra el aviso de finalidad, el tipo, la respuesta, las citas y el marcado de IA. Calcula las métricas de operación con [query_metrics.py](../scripts/query_metrics.py) (peticiones, límites, latencias y tokens) y ejecuta `ollama ps` para GPU y ventana de contexto. Vacía las salidas de las celdas antes de un commit ([CONTRIBUTING.md](../CONTRIBUTING.md#exclusiones-locales-de-git)).
 
 - **Errores:**
 
