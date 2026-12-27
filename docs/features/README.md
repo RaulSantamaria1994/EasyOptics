@@ -72,7 +72,7 @@ Cada requisito de [REQUIREMENTS.md](../REQUIREMENTS.md) está asignado al menos 
 
 | Requisito | Motivo |
 |---|---|
-| FR-002 | No hay interfaz de usuario prevista: por ahora EasyOptics es solo una API. Se aplica cuando exista una interfaz, que exigirá su propia funcionalidad y su fase (decisión del humano en #39) |
+| FR-002 | No hay interfaz de usuario prevista: EasyOptics es una API. El cuaderno de `notebooks/` es un cliente de demostración, no esa interfaz. FR-002 se aplica cuando exista una interfaz de producto, que exigirá su propia funcionalidad y su fase (decisión del humano en #39) |
 | SEC-011 | Regla del proceso de desarrollo, en [AGENTS.md](../../AGENTS.md) |
 | CMP-016, CMP-022 | Revisiones de documentos cuando ocurre un disparador. Se hacen en su propia issue |
 | CMP-001 | Define los usuarios previstos. Lo aplican los roles de esta página y la finalidad de todo el sistema |

@@ -63,6 +63,8 @@ Comprueba que funciona: `git check-ignore -v .env data/prueba` debe mostrar las 
 
 Como estas reglas no viajan con el repositorio, antes de cada commit revisa `git status` y añade los archivos por nombre. Nunca uses `git add -A` ni `git add .`.
 
+Los cuadernos de `notebooks/` sí entran en git. Antes de cada commit, vacía las salidas de las celdas para que el texto de las preguntas no quede en el repositorio.
+
 ## Ramas
 
 Formato: `<número de issue>-<tipo>-<descripción-corta>`, en inglés y en kebab-case.
